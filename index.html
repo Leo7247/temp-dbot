@@ -3,651 +3,730 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parley Bot — Wispbyte Code Patcher</title>
+<title>Parley Bot — Master Patcher v5.0 (Discord OAuth2 + Admin Settings)</title>
 <style>
   :root {
-    --bg-darkest: #202225;
-    --bg-dark: #2f3136;
-    --bg-main: #36393f;
-    --bg-input: #202225;
-    --border: #40444b;
-    --text: #dcddde;
-    --muted: #8e9297;
-    --blurple: #5865f2;
-    --blurple-hover: #4752c4;
-    --green: #3ba55c;
-    --red: #ed4245;
-    --yellow: #faa61a;
+    --bg0: #202225; --bg1: #2f3136; --bg2: #36393f; --line: #40444b;
+    --txt: #dcddde; --mut: #8e9297; --accent: #5865f2; --ok: #3ba55c; --bad: #ed4245; --warn: #faa61a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg-darkest);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 32px 16px;
-  }
-  .wrap { max-width: 820px; margin: 0 auto; }
-  .header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
-  }
-  .header h1 { font-size: 20px; font-weight: 700; color: #fff; }
-  .badge {
-    background: var(--blurple); color: #fff; font-size: 12px; font-weight: 600;
-    padding: 4px 10px; border-radius: 4px;
-  }
-  .card {
-    background: var(--bg-dark); border: 1px solid var(--border);
-    border-radius: 6px; padding: 20px; margin-bottom: 18px;
-  }
-  .card h2 { font-size: 15px; color: #fff; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .4px; }
-  .dropzone {
-    border: 2px dashed var(--border); border-radius: 6px; padding: 36px 20px;
-    text-align: center; cursor: pointer; background: var(--bg-main); transition: border-color .15s;
-  }
-  .dropzone.over, .dropzone:hover { border-color: var(--blurple); }
-  .dropzone p { font-size: 14px; color: var(--text); margin-bottom: 6px; }
-  .dropzone small { color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
-  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
-  input[type="text"], input[type="number"] {
-    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
-    color: #fff; padding: 9px 11px; border-radius: 4px; font-size: 14px;
-  }
-  input:focus { outline: none; border-color: var(--blurple); }
-  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-  button {
-    border: none; border-radius: 4px; padding: 10px 18px; font-size: 14px; font-weight: 600;
-    cursor: pointer; color: #fff; background: var(--blurple);
-  }
-  button:hover:not(:disabled) { background: var(--blurple-hover); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg0); color: var(--txt); padding: 24px 16px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
+  h1 { font-size: 20px; color: #fff; }
+  .badge { background: var(--ok); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
+  .card { background: var(--bg1); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 14px; text-transform: uppercase; color: #fff; margin-bottom: 12px; letter-spacing: .4px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab { background: var(--bg2); color: var(--mut); border: 1px solid var(--line); padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .dz { position: relative; border: 2px dashed var(--line); border-radius: 6px; padding: 28px 16px; text-align: center; background: var(--bg2); cursor: pointer; }
+  .dz:hover, .dz.over { border-color: var(--accent); }
+  #fileInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 5; font-size: 0; }
+  .dz-btn { display: inline-block; margin-top: 10px; background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+  .fallback { margin-top: 10px; font-size: 13px; color: var(--mut); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  label.browse { background: #4f545c; color: #fff; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; }
+  textarea, input { width: 100%; background: var(--bg0); color: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .full { grid-column: 1 / -1; }
+  label.lbl { display: block; font-size: 11px; font-weight: 700; color: var(--mut); text-transform: uppercase; margin-bottom: 5px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button.ok { background: var(--ok); }
+  button.sm { padding: 6px 12px; font-size: 12px; background: #4f545c; }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  button.green { background: var(--green); }
-  button.green:hover:not(:disabled) { background: #2d8049; }
-  .log {
-    background: #18191c; border: 1px solid var(--border); border-radius: 4px;
-    padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px; line-height: 1.6; max-height: 220px; overflow-y: auto; white-space: pre-wrap;
-  }
-  .ok { color: #57f287; }
-  .warn { color: var(--yellow); }
-  .err { color: var(--red); }
+  .log { background: #18191c; border: 1px solid var(--line); border-radius: 4px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.55; max-height: 240px; overflow-y: auto; white-space: pre-wrap; }
+  .ok-t { color: #57f287; } .warn-t { color: var(--warn); } .err-t { color: var(--bad); }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
+  <div class="head">
     <div>
-      <h1>Parley Bot — Wispbyte Dashboard Patcher</h1>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px;">Upgrades Section 12.5 in index.js for Carl-bot Dashboard, Vercel Proxy, Direct Port &amp; Admin Panel</div>
+      <h1>Parley Bot — Master Patcher v5.0</h1>
+      <div style="font-size:13px;color:var(--mut);margin-top:4px;">Patches raw <code>index 15.js</code> with inline Bot Token, Discord OAuth2 Bridge v5.0, and Live Admin Settings storage</div>
     </div>
-    <span class="badge">v2.0 PATCHER</span>
+    <span class="badge">v5.0 OAUTH2 + LIVE KEYS</span>
   </div>
 
   <div class="card">
-    <h2>1. Upload Your Bot File (index.js / index 15.js)</h2>
-    <div id="dropzone" class="dropzone">
-      <p><strong>Click to choose</strong> or drag and drop your <code>index.js</code> here</p>
-      <small>Processed 100% locally in your browser — your bot file never leaves your device.</small>
-      <input id="fileInput" type="file" accept=".js" hidden>
+    <h2>1. Load Your Raw Bot File (index 15.js / index.js)</h2>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tUpload">Upload File</button>
+      <button type="button" class="tab" id="tPaste">Paste Code Manually</button>
+    </div>
+    <div id="pUpload">
+      <div class="dz" id="dz">
+        <input id="fileInput" type="file">
+        <p style="color:#fff;"><strong>Tap / click here</strong> or drag your <code>index 15.js</code></p>
+        <span class="dz-btn">Choose index.js File</span>
+      </div>
+      <div class="fallback">
+        <span>Backup picker:</span>
+        <label for="fileAlt" class="browse">Browse Files</label>
+        <input id="fileAlt" type="file" style="position:absolute;left:-9999px;width:1px;height:1px;">
+      </div>
+    </div>
+    <div id="pPaste" class="hidden">
+      <textarea id="pasteBox" rows="8" placeholder="Paste full index 15.js code here..."></textarea>
+      <div class="row" style="margin-top:10px;"><button type="button" id="btnLoadPaste">Load Pasted Code</button></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>2. Patch Configuration</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;">2. Core Bot Startup Settings (All Other Keys Editable in Website Admin Panel)</h2>
+      <button type="button" class="sm" id="btnToggle">Show Keys</button>
+    </div>
     <div class="grid">
-      <div>
-        <label>Default Fallback Port (Wispbyte auto-uses SERVER_PORT / PORT)</label>
-        <input id="cfgPort" type="number" value="15345">
+      <div class="full">
+        <label class="lbl">Discord Bot Token (Required for Bot Login)</label>
+        <input id="botToken" class="sec" type="password" placeholder="Paste Discord Bot Token">
       </div>
       <div>
-        <label>Admin Panel Password</label>
-        <input id="cfgAdminPass" type="text" value="398247">
+        <label class="lbl">Initial Admin Panel Password</label>
+        <input id="adminPass" class="sec" type="password" value="398247">
       </div>
       <div>
-        <label>Default Allowed CORS Origins (comma-separated or *)</label>
-        <input id="cfgOrigins" type="text" value="*">
+        <label class="lbl">Wispbyte Bridge Port</label>
+        <input id="port" type="number" value="15345">
       </div>
       <div>
-        <label>Optional Default API Secret (leave blank to read env)</label>
-        <input id="cfgSecret" type="text" placeholder="Set DASHBOARD_API_SECRET in Wispbyte Env">
+        <label class="lbl">Allowed CORS Origins</label>
+        <input id="origins" type="text" value="*">
+      </div>
+      <div>
+        <label class="lbl">Optional Discord Client ID (or set in Admin UI)</label>
+        <input id="clientId" type="text" placeholder="Can also be set later in admin.html">
+      </div>
+      <div>
+        <label class="lbl">Optional Discord Client Secret (or set in Admin UI)</label>
+        <input id="clientSecret" class="sec" type="password" placeholder="Can also be set later in admin.html">
+      </div>
+      <div class="full">
+        <label class="lbl">Optional Discord Redirect URI (or set in Admin UI)</label>
+        <input id="redirectUri" type="text" placeholder="e.g. https://your-site.vercel.app/">
       </div>
     </div>
-    <div class="btn-row">
-      <button id="btnPatch" class="green" disabled>Patch &amp; Download index.js</button>
-      <button id="btnCopy" disabled>Copy Patched Bridge Only</button>
+    <div class="row">
+      <button type="button" id="btnPatch" class="ok" disabled>Patch Everything &amp; Download index.js</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>3. Diagnostics &amp; Output</h2>
-    <div id="log" class="log">Waiting for index.js upload...</div>
+    <h2>3. Patch Log</h2>
+    <div id="log" class="log">Ready. Select your index 15.js above.</div>
   </div>
 </div>
 
 <script>
-let sourceCode = '';
-let sourceName = 'index.js';
-let patchedCode = '';
+let srcCode = '';
+const C_START = '// === PARLEY_CONFIG_START ===';
+const C_END = '// === PARLEY_CONFIG_END ===';
+const $ = id => document.getElementById(id);
 
-const dropzone = document.getElementById('dropzone');
-const fileInput = document.getElementById('fileInput');
-const btnPatch = document.getElementById('btnPatch');
-const btnCopy = document.getElementById('btnCopy');
-const logEl = document.getElementById('log');
-
-function addLog(msg, cls = '') {
-  const line = document.createElement('div');
-  if (cls) line.className = cls;
-  line.textContent = msg;
-  logEl.appendChild(line);
-  logEl.scrollTop = logEl.scrollHeight;
+function log(m, c = '') {
+  const d = document.createElement('div');
+  if (c) d.className = c;
+  d.textContent = m;
+  $('log').appendChild(d);
+  $('log').scrollTop = $('log').scrollHeight;
 }
 
-function clearLog() { logEl.innerHTML = ''; }
+$('tUpload').onclick = () => { $('tUpload').classList.add('active'); $('tPaste').classList.remove('active'); $('pUpload').classList.remove('hidden'); $('pPaste').classList.add('hidden'); };
+$('tPaste').onclick = () => { $('tPaste').classList.add('active'); $('tUpload').classList.remove('active'); $('pPaste').classList.remove('hidden'); $('pUpload').classList.add('hidden'); };
+$('btnToggle').onclick = () => {
+  const show = $('botToken').type === 'password';
+  document.querySelectorAll('.sec').forEach(el => el.type = show ? 'text' : 'password');
+  $('btnToggle').textContent = show ? 'Hide Keys' : 'Show Keys';
+};
 
-function buildBridgeBlock(portVal, adminPass, allowedOrigins, defaultSecret) {
-  const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  return `// ==========================================
-// 12.5 PARLEY DASHBOARD BRIDGE v2.0 (GitHub Pages x Vercel / Direct Wispbyte / Tunnel)
-// ==========================================
-const DASHBOARD_API_SECRET = (process.env.DASHBOARD_API_SECRET || '${esc(defaultSecret)}').trim();
-const DASHBOARD_ADMIN_PASSWORD = (process.env.DASHBOARD_ADMIN_PASSWORD || '${esc(adminPass)}').trim();
-const DASHBOARD_PORT = Number(process.env.DASHBOARD_PORT || process.env.SERVER_PORT || process.env.PORT || ${Number(portVal) || 15345});
-const DASHBOARD_ALLOWED_ORIGINS = (process.env.DASHBOARD_ALLOWED_ORIGIN || '${esc(allowedOrigins)}')
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean);
-const DASHBOARD_MAX_BODY = 256 * 1024;
-
-// Live console log ring buffer for Admin Panel
-const DASHBOARD_LOG_BUFFER = [];
-(function hookDashboardLogs() {
-    if (global.__parleyLogsHooked) return;
-    global.__parleyLogsHooked = true;
-    for (const level of ['log', 'warn', 'error']) {
-        const orig = console[level].bind(console);
-        console[level] = (...args) => {
-            const text = args.map(a => (typeof a === 'string' ? a : (a?.stack || JSON.stringify(a)))).join(' ');
-            DASHBOARD_LOG_BUFFER.push({ ts: Date.now(), level, text: text.slice(0, 600) });
-            if (DASHBOARD_LOG_BUFFER.length > 150) DASHBOARD_LOG_BUFFER.shift();
-            orig(...args);
-        };
-    }
-})();
-
-function dashboardJson(res, status, payload, extraHeaders = {}) {
-    const body = JSON.stringify(payload);
-    res.writeHead(status, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
-        'Content-Length': Buffer.byteLength(body),
-        ...extraHeaders
-    });
-    res.end(body);
+function loadSource(name, text) {
+  srcCode = String(text || '');
+  $('log').innerHTML = '';
+  if (!srcCode.trim()) return log('[ERROR] File is empty.', 'err-t');
+  log('Loaded ' + name + ' (' + srcCode.length.toLocaleString() + ' bytes)', 'ok-t');
+  $('btnPatch').disabled = false;
 }
 
-function dashboardSafeEqual(a, b) {
-    if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
-    const aa = Buffer.from(a);
-    const bb = Buffer.from(b);
-    return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
+function readFile(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadSource(f.name, r.result);
+  r.onerror = () => log('[ERROR] Read failed — use Paste Code Manually.', 'err-t');
+  r.readAsText(f);
 }
 
-function dashboardCors(req) {
-    const origin = req.headers.origin || '';
-    const headers = {
-        'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Admin-Password, X-Discord-Token',
-        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS'
-    };
-    if (DASHBOARD_ALLOWED_ORIGINS.includes('*')) {
-        headers['Access-Control-Allow-Origin'] = origin || '*';
-        headers['Vary'] = 'Origin';
-        return { allowed: true, headers };
-    }
-    if (!origin) return { allowed: true, headers };
-    if (DASHBOARD_ALLOWED_ORIGINS.includes(origin)) {
-        headers['Access-Control-Allow-Origin'] = origin;
-        headers['Vary'] = 'Origin';
-        return { allowed: true, headers };
-    }
-    return { allowed: false, headers };
-}
+$('fileInput').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+$('fileAlt').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+$('dz').ondragover = e => { e.preventDefault(); $('dz').classList.add('over'); };
+$('dz').ondragleave = () => $('dz').classList.remove('over');
+$('dz').ondrop = e => { e.preventDefault(); $('dz').classList.remove('over'); readFile(e.dataTransfer.files[0]); };
+$('btnLoadPaste').onclick = () => loadSource('pasted-index.js', $('pasteBox').value);
 
-function dashboardReadBody(req) {
-    return new Promise((resolve, reject) => {
-        let raw = '';
-        let size = 0;
-        req.on('data', chunk => {
-            size += chunk.length;
-            if (size > DASHBOARD_MAX_BODY) {
-                reject(Object.assign(new Error('Request body too large'), { statusCode: 413 }));
-                req.destroy();
-                return;
-            }
-            raw += chunk.toString('utf8');
-        });
-        req.on('end', () => {
-            if (!raw) return resolve({});
-            try {
-                const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                    return reject(Object.assign(new Error('JSON object required'), { statusCode: 400 }));
-                }
-                resolve(parsed);
-            } catch {
-                reject(Object.assign(new Error('Invalid JSON'), { statusCode: 400 }));
-            }
-        });
-        req.on('error', reject);
-    });
-}
-
-function dashboardGuildSummary(guild) {
-    return {
-        id: guild.id,
-        name: guild.name,
-        icon: guild.iconURL({ size: 128 }),
-        memberCount: guild.memberCount,
-        boostCount: guild.premiumSubscriptionCount || 0,
-        boostTier: guild.premiumTier || 0,
-        ownerId: guild.ownerId,
-        channels: guild.channels.cache
-            .filter(ch => ch.isTextBased() && ch.viewable)
-            .map(ch => ({ id: ch.id, name: ch.name, type: ch.type }))
-            .slice(0, 250),
-        voiceChannels: guild.channels.cache
-            .filter(ch => ch.type === ChannelType.GuildVoice || ch.type === ChannelType.GuildStageVoice)
-            .map(ch => ({ id: ch.id, name: ch.name }))
-            .slice(0, 100),
-        categories: guild.channels.cache
-            .filter(ch => ch.type === ChannelType.GuildCategory)
-            .map(ch => ({ id: ch.id, name: ch.name }))
-            .slice(0, 100),
-        roles: guild.roles.cache
-            .filter(role => role.id !== guild.id && !role.managed)
-            .map(role => ({ id: role.id, name: role.name, color: role.hexColor, position: role.position }))
-            .sort((a, b) => b.position - a.position)
-            .slice(0, 250)
-    };
-}
-
-function dashboardCheckAuth(req) {
-    // Allow if no secret configured OR valid Bearer secret OR valid admin password
-    const adminPass = String(req.headers['x-admin-password'] || '');
-    if (dashboardSafeEqual(adminPass, DASHBOARD_ADMIN_PASSWORD)) return { ok: true, isAdmin: true };
-    if (!DASHBOARD_API_SECRET) return { ok: true, isAdmin: false };
-    const auth = req.headers.authorization || '';
-    if (auth.startsWith('Bearer ') && dashboardSafeEqual(auth.slice(7), DASHBOARD_API_SECRET)) {
-        return { ok: true, isAdmin: false };
-    }
-    return { ok: false, isAdmin: false };
-}
-
-function startDashboardBridge() {
-    if (!Number.isInteger(DASHBOARD_PORT) || DASHBOARD_PORT < 1 || DASHBOARD_PORT > 65535) {
-        console.error('❌ Dashboard bridge disabled: DASHBOARD_PORT/SERVER_PORT/PORT is invalid.');
-        return null;
-    }
-
-    const server = http.createServer(async (req, res) => {
-        const cors = dashboardCors(req);
-        if (req.method === 'OPTIONS') {
-            res.writeHead(204, cors.headers);
-            return res.end();
-        }
-        if (!cors.allowed) {
-            return dashboardJson(res, 403, { error: 'Origin not allowed' }, cors.headers);
-        }
-
-        const url = new URL(req.url, 'http://127.0.0.1');
-        if (url.pathname === '/health' || url.pathname === '/') {
-            return dashboardJson(res, 200, {
-                ok: true,
-                service: 'parley-dashboard-bridge-v2',
-                ready: client.isReady(),
-                botTag: client.user?.tag || null,
-                ping: client.ws?.ping ?? -1,
-                guilds: client.guilds?.cache?.size || 0
-            }, cors.headers);
-        }
-
-        const authState = dashboardCheckAuth(req);
-        if (!authState.ok) {
-            return dashboardJson(res, 401, { error: 'Unauthorized: invalid Bearer token' }, cors.headers);
-        }
-
-        try {
-            // --- PUBLIC/DASHBOARD BOT STATUS ---
-            if (req.method === 'GET' && url.pathname === '/v1/status') {
-                return dashboardJson(res, 200, {
-                    ok: true,
-                    ready: client.isReady(),
-                    username: client.user?.tag || null,
-                    avatar: client.user?.displayAvatarURL({ size: 128 }) || null,
-                    botId: client.user?.id || null,
-                    guildCount: client.guilds.cache.size,
-                    userCount: client.guilds.cache.reduce((a, g) => a + (g.memberCount || 0), 0),
-                    ping: client.ws.ping,
-                    uptimeMs: client.uptime || Math.floor(process.uptime() * 1000),
-                    memoryMb: Number((process.memoryUsage().rss / 1024 / 1024).toFixed(1)),
-                    bootCount: db.botState?.bootCount || 1,
-                    activeMusicCount: typeof guildMusicSessions !== 'undefined' ? guildMusicSessions.size : 0,
-                    node: process.version
-                }, cors.headers);
-            }
-
-            if (req.method === 'GET' && url.pathname === '/v1/guilds') {
-                const guilds = client.guilds.cache.map(g => ({
-                    id: g.id,
-                    name: g.name,
-                    icon: g.iconURL({ size: 128 }),
-                    memberCount: g.memberCount,
-                    boostCount: g.premiumSubscriptionCount || 0,
-                    ownerId: g.ownerId
-                }));
-                return dashboardJson(res, 200, { guilds }, cors.headers);
-            }
-
-            // --- PER-GUILD FULL MANAGEMENT ---
-            const gMatch = url.pathname.match(/^\\/v1\\/guilds\\/(\\d{15,22})(?:\\/(settings|music|knowledge))?$/);
-            if (gMatch) {
-                const guild = client.guilds.cache.get(gMatch[1]);
-                if (!guild) return dashboardJson(res, 404, { error: 'Bot is not in that server' }, cors.headers);
-                const record = ensureGuild(guild.id);
-                const sub = gMatch[2] || '';
-
-                if (req.method === 'GET' && !sub) {
-                    const activeMusic = typeof guildMusicSessions !== 'undefined' ? guildMusicSessions.get(guild.id) : null;
-                    const guildGiveaways = Object.entries(db.giveaways || {})
-                        .filter(([, gw]) => gw.guildId === guild.id)
-                        .map(([id, gw]) => ({
-                            id,
-                            title: gw.title,
-                            ended: Boolean(gw.ended),
-                            endTime: gw.endTime,
-                            winnersCount: gw.winnersCount,
-                            participants: (gw.participants || []).length
-                        }));
-                    return dashboardJson(res, 200, {
-                        guild: dashboardGuildSummary(guild),
-                        settings: record.settings,
-                        modlogEvents: record.modlogEvents,
-                        welcomeDMs: record.welcomeDMs,
-                        modDMs: record.modDMs,
-                        automod: record.automod,
-                        parleyAI: record.parleyAI,
-                        tags: record.tags,
-                        autoSends: record.autoSends || [],
-                        levelRoles: record.levelRoles || {},
-                        xpMultipliers: record.xpMultipliers || {},
-                        serverStatus: record.serverStatus || {},
-                        reactionRolesCount: Object.keys(record.reactionRoles || {}).length,
-                        stickiesCount: Object.keys(record.stickies || {}).length,
-                        giveaways: guildGiveaways,
-                        music: activeMusic ? {
-                            active: true,
-                            channelId: activeMusic.channelId,
-                            channelName: activeMusic.channelName,
-                            styleKey: activeMusic.styleKey,
-                            trackTitle: activeMusic.trackTitle,
-                            volume: activeMusic.volume,
-                            paused: activeMusic.paused
-                        } : { active: false }
-                    }, cors.headers);
-                }
-
-                if (req.method === 'PATCH' && (sub === 'settings' || !sub)) {
-                    const body = await dashboardReadBody(req);
-                    if (body.settings && typeof body.settings === 'object') {
-                        Object.assign(record.settings, body.settings);
-                    }
-                    if (body.modlogEvents && typeof body.modlogEvents === 'object') {
-                        Object.assign(record.modlogEvents, body.modlogEvents);
-                    }
-                    if (body.welcomeDMs && typeof body.welcomeDMs === 'object') {
-                        if (body.welcomeDMs.welcome) Object.assign(record.welcomeDMs.welcome, body.welcomeDMs.welcome);
-                        if (body.welcomeDMs.leave) Object.assign(record.welcomeDMs.leave, body.welcomeDMs.leave);
-                    }
-                    if (body.modDMs && typeof body.modDMs === 'object') {
-                        Object.assign(record.modDMs, body.modDMs);
-                    }
-                    if (body.automod && typeof body.automod === 'object') {
-                        Object.assign(record.automod, body.automod);
-                    }
-                    if (body.parleyAI && typeof body.parleyAI === 'object') {
-                        const { knowledge, ...restAi } = body.parleyAI;
-                        Object.assign(record.parleyAI, restAi);
-                        if (knowledge && typeof knowledge === 'object') {
-                            Object.assign(record.parleyAI.knowledge, knowledge);
-                        }
-                    }
-                    if (body.tags && typeof body.tags === 'object') {
-                        record.tags = body.tags;
-                    }
-                    if (Array.isArray(body.autoSends)) {
-                        record.autoSends = body.autoSends;
-                    }
-                    if (body.levelRoles && typeof body.levelRoles === 'object') {
-                        record.levelRoles = body.levelRoles;
-                    }
-                    saveDB(db);
-                    return dashboardJson(res, 200, { ok: true, savedAt: Date.now() }, cors.headers);
-                }
-
-                if (req.method === 'POST' && sub === 'music') {
-                    const body = await dashboardReadBody(req);
-                    const session = typeof guildMusicSessions !== 'undefined' ? guildMusicSessions.get(guild.id) : null;
-                    if (!session) return dashboardJson(res, 404, { error: 'No active music session in this server' }, cors.headers);
-                    if (body.action === 'pause') { session.player.pause(); session.paused = true; }
-                    else if (body.action === 'resume') { session.player.unpause(); session.paused = false; }
-                    else if (body.action === 'stop') { stopGuildMusic(guild.id); }
-                    else if (body.action === 'volume' && Number.isFinite(Number(body.volume))) {
-                        session.volume = Math.min(150, Math.max(10, Number(body.volume)));
-                        if (session.resource?.volume) session.resource.volume.setVolume(session.volume / 100);
-                    }
-                    return dashboardJson(res, 200, { ok: true }, cors.headers);
-                }
-            }
-
-            // --- GLOBAL ADMIN SYSTEM CONTROL (PASSWORD: 398247) ---
-            if (url.pathname.startsWith('/v1/admin/')) {
-                const headerPass = String(req.headers['x-admin-password'] || '');
-                const body = ['POST', 'PATCH', 'DELETE'].includes(req.method) ? await dashboardReadBody(req) : {};
-                const supplied = headerPass || String(body.password || '');
-                if (!dashboardSafeEqual(supplied, DASHBOARD_ADMIN_PASSWORD)) {
-                    return dashboardJson(res, 403, { error: 'Invalid Admin Password' }, cors.headers);
-                }
-
-                if (url.pathname === '/v1/admin/verify') {
-                    return dashboardJson(res, 200, { ok: true, admin: true }, cors.headers);
-                }
-
-                if (req.method === 'GET' && url.pathname === '/v1/admin/overview') {
-                    const mem = process.memoryUsage();
-                    return dashboardJson(res, 200, {
-                        ok: true,
-                        bot: {
-                            tag: client.user?.tag || 'Offline',
-                            id: client.user?.id || null,
-                            avatar: client.user?.displayAvatarURL({ size: 128 }) || null,
-                            ping: client.ws.ping,
-                            uptimeSec: Math.floor(process.uptime()),
-                            rssMb: Number((mem.rss / 1024 / 1024).toFixed(1)),
-                            heapMb: Number((mem.heapUsed / 1024 / 1024).toFixed(1)),
-                            node: process.version,
-                            bootCount: db.botState?.bootCount || 1,
-                            lastStartAt: db.botState?.lastStartAt || BOT_START_TIME,
-                            lastShutdownReason: db.botState?.lastShutdownReason || 'None',
-                            port: DASHBOARD_PORT
-                        },
-                        guilds: client.guilds.cache.map(g => ({
-                            id: g.id,
-                            name: g.name,
-                            icon: g.iconURL({ size: 64 }),
-                            members: g.memberCount,
-                            boosts: g.premiumSubscriptionCount || 0,
-                            ownerId: g.ownerId
-                        })),
-                        logs: DASHBOARD_LOG_BUFFER.slice(-80)
-                    }, cors.headers);
-                }
-
-                if (req.method === 'POST' && url.pathname === '/v1/admin/presence') {
-                    const status = ['online', 'idle', 'dnd', 'invisible'].includes(body.status) ? body.status : 'online';
-                    const typeMap = {
-                        playing: ActivityType.Playing,
-                        watching: ActivityType.Watching,
-                        listening: ActivityType.Listening,
-                        competing: ActivityType.Competing
-                    };
-                    const actText = String(body.activity || '').trim().slice(0, 128);
-                    client.user.setPresence({
-                        status,
-                        activities: actText ? [{ name: actText, type: typeMap[body.type] ?? ActivityType.Playing }] : []
-                    });
-                    console.log(\`[AdminPanel] Updated presence -> \${status} | \${actText || 'None'}\`);
-                    return dashboardJson(res, 200, { ok: true }, cors.headers);
-                }
-
-                if (req.method === 'POST' && url.pathname === '/v1/admin/resync-commands') {
-                    const rest = new REST({ version: '10' }).setToken(BOT_TOKEN);
-                    await rest.put(Routes.applicationCommands(client.user.id), { body: slashCommands });
-                    console.log(\`[AdminPanel] Force-resynced \${slashCommands.length} slash commands.\`);
-                    return dashboardJson(res, 200, { ok: true, count: slashCommands.length }, cors.headers);
-                }
-
-                if (req.method === 'POST' && url.pathname === '/v1/admin/leave-guild') {
-                    const g = client.guilds.cache.get(String(body.guildId || ''));
-                    if (!g) return dashboardJson(res, 404, { error: 'Guild not found' }, cors.headers);
-                    await g.leave();
-                    console.log(\`[AdminPanel] Left guild \${g.name} (\${g.id})\`);
-                    return dashboardJson(res, 200, { ok: true }, cors.headers);
-                }
-
-                if (req.method === 'GET' && url.pathname === '/v1/admin/backup') {
-                    saveDB(db);
-                    return dashboardJson(res, 200, { ok: true, database: db }, cors.headers);
-                }
-
-                if (req.method === 'POST' && url.pathname === '/v1/admin/restart') {
-                    dashboardJson(res, 200, { ok: true, message: 'Restarting bot process...' }, cors.headers);
-                    setTimeout(() => handleProcessRestartSignal('ADMIN_PANEL', 'Web Admin Panel'), 500);
-                    return;
-                }
-            }
-
-            return dashboardJson(res, 404, { error: 'Endpoint not found' }, cors.headers);
-        } catch (error) {
-            console.error('Dashboard bridge error:', error?.message || error);
-            return dashboardJson(res, error.statusCode || 500, { error: error.message || 'Internal server error' }, cors.headers);
-        }
-    });
-
-    server.on('error', err => console.error('❌ Dashboard bridge server error:', err.message));
-    server.listen(DASHBOARD_PORT, '0.0.0.0', () => {
-        console.log(\`🌐 Parley Dashboard Bridge v2.0 listening on 0.0.0.0:\${DASHBOARD_PORT}\`);
-    });
-    return server;
-}
-
-startDashboardBridge();
-`;
-}
-
-function handleFile(file) {
-  if (!file) return;
-  sourceName = file.name || 'index.js';
-  const reader = new FileReader();
-  reader.onload = () => {
-    sourceCode = String(reader.result || '');
-    clearLog();
-    addLog(`Loaded: ${sourceName} (${sourceCode.length.toLocaleString()} bytes)`);
-
-    const hasHttp = /require\(['"]http['"]\)/.test(sourceCode);
-    const hasCrypto = /require\(['"]crypto['"]\)/.test(sourceCode);
-    const hasSection125 = sourceCode.includes('12.5 SECURE DASHBOARD BRIDGE');
-    const hasSection13 = sourceCode.includes('// 13. LOGIN WITH AUTOMATIC PRESENCE INTENT FALLBACK');
-    const hasStartBot = sourceCode.includes('startBot();');
-
-    addLog(hasHttp ? '[OK] http module found' : '[WARN] http module will be injected', hasHttp ? 'ok' : 'warn');
-    addLog(hasCrypto ? '[OK] crypto module found' : '[WARN] crypto module will be injected', hasCrypto ? 'ok' : 'warn');
-    if (hasSection125 && hasSection13) {
-      addLog('[OK] Found existing Section 12.5 Dashboard Bridge — ready for clean upgrade to v2.0.', 'ok');
-    } else if (hasStartBot) {
-      addLog('[WARN] Section 12.5 marker not found — will inject Bridge v2.0 directly before startBot().', 'warn');
-    } else {
-      addLog('[WARN] Will append Bridge v2.0 at bottom of file.', 'warn');
-    }
-
-    btnPatch.disabled = false;
-    btnCopy.disabled = false;
+function buildConfigBlock() {
+  const cfg = {
+    botToken: $('botToken').value.trim(),
+    adminPassword: $('adminPass').value.trim() || '398247',
+    dashboardPort: Number($('port').value) || 15345,
+    allowedOrigins: $('origins').value.trim() || '*',
+    dashboardApiSecret: '',
+    discordClientId: $('clientId').value.trim(),
+    discordClientSecret: $('clientSecret').value.trim(),
+    discordRedirectUri: $('redirectUri').value.trim(),
+    mindUrl: 'https://parley-mind.leolam6367.workers.dev',
+    mindApiKey: '',
+    websiteUrl: 'https://parleyai2.vercel.app',
+    chatgptUrl: 'https://text.pollinations.ai/openai',
+    openaiApiKey: '',
+    openaiModel: 'openai'
   };
-  reader.readAsText(file);
+  return C_START + '\n' +
+    'const PARLEY_CONFIG = ' + JSON.stringify(cfg, null, 4) + ';\n' +
+    'function getLiveWebConfig() {\n' +
+    '    if (typeof db !== "undefined" && db) {\n' +
+    '        if (!db.webConfig || typeof db.webConfig !== "object") db.webConfig = {};\n' +
+    '        if (!db.webConfig.sessionSecret) {\n' +
+    '            db.webConfig.sessionSecret = crypto.randomBytes(32).toString("hex");\n' +
+    '            if (typeof saveDB === "function") saveDB(db);\n' +
+    '        }\n' +
+    '        return Object.assign({}, PARLEY_CONFIG, db.webConfig);\n' +
+    '    }\n' +
+    '    return Object.assign({}, PARLEY_CONFIG);\n' +
+    '}\n' +
+    C_END;
 }
 
-dropzone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
-dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
-dropzone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dropzone.classList.remove('over');
-  handleFile(e.dataTransfer.files[0]);
-});
+function buildBridgeV5() {
+  return [
+    '// ==========================================',
+    '// 12.5 PARLEY DASHBOARD BRIDGE v5.0 (Discord OAuth2 + Live Admin Settings + Full Control)',
+    '// ==========================================',
+    'const DASHBOARD_PORT = Number(PARLEY_CONFIG.dashboardPort || process.env.DASHBOARD_PORT || process.env.SERVER_PORT || process.env.PORT || 15345);',
+    'const DASHBOARD_MAX_BODY = 256 * 1024;',
+    'const DASHBOARD_LOG_BUFFER = [];',
+    '(function hookDashboardLogs() {',
+    '    if (global.__parleyLogsHooked) return;',
+    '    global.__parleyLogsHooked = true;',
+    '    for (const level of ["log", "warn", "error"]) {',
+    '        const orig = console[level].bind(console);',
+    '        console[level] = (...args) => {',
+    '            const text = args.map(a => typeof a === "string" ? a : (a && a.stack ? a.stack : (() => { try { return JSON.stringify(a); } catch { return String(a); } })())).join(" ");',
+    '            DASHBOARD_LOG_BUFFER.push({ ts: Date.now(), level, text: text.slice(0, 600) });',
+    '            if (DASHBOARD_LOG_BUFFER.length > 150) DASHBOARD_LOG_BUFFER.shift();',
+    '            orig(...args);',
+    '        };',
+    '    }',
+    '})();',
+    '',
+    'function isSnowflake(s) { return typeof s === "string" && /^[0-9]{15,22}$/.test(s); }',
+    'function safeEq(a, b) {',
+    '    if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;',
+    '    const aa = Buffer.from(a); const bb = Buffer.from(b);',
+    '    return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);',
+    '}',
+    'function b64urlEncode(str) { return Buffer.from(str, "utf8").toString("base64").replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, ""); }',
+    'function b64urlDecode(str) {',
+    '    const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));',
+    '    return Buffer.from(str.replace(/-/g, "+").replace(/_/g, "/") + pad, "base64").toString("utf8");',
+    '}',
+    'function signToken(payloadObj) {',
+    '    const secret = getLiveWebConfig().sessionSecret || "parley-fallback-secret";',
+    '    const body = b64urlEncode(JSON.stringify(payloadObj));',
+    '    const sig = crypto.createHmac("sha256", secret).update(body).digest("base64").replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");',
+    '    return body + "." + sig;',
+    '}',
+    'function verifyToken(token) {',
+    '    if (typeof token !== "string" || !token.includes(".")) return null;',
+    '    const parts = token.split(".");',
+    '    if (parts.length !== 2) return null;',
+    '    const secret = getLiveWebConfig().sessionSecret || "parley-fallback-secret";',
+    '    const expected = crypto.createHmac("sha256", secret).update(parts[0]).digest("base64").replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");',
+    '    if (!safeEq(parts[1], expected)) return null;',
+    '    try {',
+    '        const data = JSON.parse(b64urlDecode(parts[0]));',
+    '        if (data.exp && Date.now() > data.exp) return null;',
+    '        return data;',
+    '    } catch { return null; }',
+    '}',
+    'function dJson(res, status, payload, extra = {}) {',
+    '    const body = JSON.stringify(payload);',
+    '    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": Buffer.byteLength(body), ...extra });',
+    '    res.end(body);',
+    '}',
+    'function dCors(req) {',
+    '    const cfg = getLiveWebConfig();',
+    '    const allowed = String(cfg.allowedOrigins || "*").split(",").map(s => s.trim()).filter(Boolean);',
+    '    const origin = req.headers.origin || "";',
+    '    const headers = {',
+    '        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Admin-Password, X-User-Session",',
+    '        "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS"',
+    '    };',
+    '    if (allowed.includes("*")) { headers["Access-Control-Allow-Origin"] = origin || "*"; headers["Vary"] = "Origin"; return { ok: true, headers }; }',
+    '    if (!origin || allowed.includes(origin)) { if (origin) { headers["Access-Control-Allow-Origin"] = origin; headers["Vary"] = "Origin"; } return { ok: true, headers }; }',
+    '    return { ok: false, headers };',
+    '}',
+    'function dBody(req) {',
+    '    return new Promise((resolve, reject) => {',
+    '        let raw = ""; let size = 0;',
+    '        req.on("data", c => { size += c.length; if (size > DASHBOARD_MAX_BODY) { reject(Object.assign(new Error("Body too large"), { statusCode: 413 })); req.destroy(); return; } raw += c.toString("utf8"); });',
+    '        req.on("end", () => {',
+    '            if (!raw) return resolve({});',
+    '            try { const p = JSON.parse(raw); if (!p || typeof p !== "object" || Array.isArray(p)) return reject(Object.assign(new Error("JSON object required"), { statusCode: 400 })); resolve(p); }',
+    '            catch { reject(Object.assign(new Error("Invalid JSON"), { statusCode: 400 })); }',
+    '        });',
+    '        req.on("error", reject);',
+    '    });',
+    '}',
+    'function isAdminReq(req) {',
+    '    const cfg = getLiveWebConfig();',
+    '    const pass = String(req.headers["x-admin-password"] || "");',
+    '    return safeEq(pass, String(cfg.adminPassword || "398247"));',
+    '}',
+    'function getSessionFromReq(req) {',
+    '    const raw = String(req.headers["x-user-session"] || "");',
+    '    return raw ? verifyToken(raw) : null;',
+    '}',
+    'async function canManageGuild(req, guild) {',
+    '    if (isAdminReq(req)) return { ok: true, isAdmin: true };',
+    '    const sess = getSessionFromReq(req);',
+    '    if (!sess || !Array.isArray(sess.guildIds) || !sess.guildIds.includes(guild.id)) return { ok: false };',
+    '    const member = guild.members.cache.get(sess.userId) || await guild.members.fetch(sess.userId).catch(() => null);',
+    '    if (member) {',
+    '        const allowed = guild.ownerId === sess.userId || member.permissions.has(PermissionFlagsBits.Administrator) || member.permissions.has(PermissionFlagsBits.ManageGuild);',
+    '        if (!allowed) return { ok: false };',
+    '    }',
+    '    return { ok: true, isAdmin: false, session: sess };',
+    '}',
+    'function buildUserGuildPayload(rawGuilds, clientId) {',
+    '    return (rawGuilds || []).filter(g => {',
+    '        try {',
+    '            const p = BigInt(g.permissions || "0");',
+    '            return Boolean(g.owner) || (p & 0x20n) !== 0n || (p & 0x8n) !== 0n;',
+    '        } catch { return Boolean(g.owner); }',
+    '    }).map(g => {',
+    '        const botGuild = client.guilds.cache.get(g.id);',
+    '        return {',
+    '            id: g.id,',
+    '            name: botGuild ? botGuild.name : g.name,',
+    '            icon: g.icon ? ("https://cdn.discordapp.com/icons/" + g.id + "/" + g.icon + ".png?size=128") : null,',
+    '            inGuild: Boolean(botGuild),',
+    '            memberCount: botGuild ? botGuild.memberCount : null,',
+    '            inviteUrl: clientId ? ("https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(clientId) + "&permissions=8&scope=bot%20applications.commands&guild_id=" + encodeURIComponent(g.id)) : null',
+    '        };',
+    '    }).sort((a, b) => Number(b.inGuild) - Number(a.inGuild) || a.name.localeCompare(b.name));',
+    '}',
+    'function guildSummary(guild) {',
+    '    return {',
+    '        id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }),',
+    '        memberCount: guild.memberCount, boostCount: guild.premiumSubscriptionCount || 0, boostTier: guild.premiumTier || 0, ownerId: guild.ownerId,',
+    '        channels: guild.channels.cache.filter(ch => ch.isTextBased() && ch.viewable).map(ch => ({ id: ch.id, name: ch.name, type: ch.type })).slice(0, 250),',
+    '        voiceChannels: guild.channels.cache.filter(ch => ch.type === ChannelType.GuildVoice || ch.type === ChannelType.GuildStageVoice).map(ch => ({ id: ch.id, name: ch.name })).slice(0, 100),',
+    '        categories: guild.channels.cache.filter(ch => ch.type === ChannelType.GuildCategory).map(ch => ({ id: ch.id, name: ch.name })).slice(0, 100),',
+    '        roles: guild.roles.cache.filter(r => r.id !== guild.id && !r.managed).map(r => ({ id: r.id, name: r.name, color: r.hexColor, position: r.position })).sort((a, b) => b.position - a.position).slice(0, 250)',
+    '    };',
+    '}',
+    '',
+    'function startDashboardBridge() {',
+    '    const server = http.createServer(async (req, res) => {',
+    '        const cors = dCors(req);',
+    '        if (req.method === "OPTIONS") { res.writeHead(204, cors.headers); return res.end(); }',
+    '        if (!cors.ok) return dJson(res, 403, { error: "Origin not allowed" }, cors.headers);',
+    '        const cfg = getLiveWebConfig();',
+    '        const url = new URL(req.url, "http://127.0.0.1");',
+    '        const parts = url.pathname.split("/").filter(Boolean);',
+    '',
+    '        if (url.pathname === "/health" || url.pathname === "/") {',
+    '            return dJson(res, 200, { ok: true, service: "parley-bridge-v5", ready: client.isReady(), botTag: client.user?.tag || null, ping: client.ws?.ping ?? -1, guilds: client.guilds?.cache?.size || 0, oauthReady: Boolean(cfg.discordClientId && cfg.discordClientSecret && cfg.discordRedirectUri) }, cors.headers);',
+    '        }',
+    '',
+    '        // Optional shared bridge secret check if user configured one',
+    '        if (cfg.dashboardApiSecret && !isAdminReq(req)) {',
+    '            const auth = req.headers.authorization || "";',
+    '            if (!auth.startsWith("Bearer ") || !safeEq(auth.slice(7), cfg.dashboardApiSecret)) {',
+    '                return dJson(res, 401, { error: "Invalid bridge secret" }, cors.headers);',
+    '            }',
+    '        }',
+    '',
+    '        try {',
+    '            // --- DISCORD OAUTH2 ROUTES ---',
+    '            if (req.method === "GET" && url.pathname === "/v1/auth/url") {',
+    '                const cid = String(cfg.discordClientId || client.user?.id || "").trim();',
+    '                const redir = String(cfg.discordRedirectUri || "").trim();',
+    '                if (!cid || !cfg.discordClientSecret || !redir) {',
+    '                    return dJson(res, 200, { configured: false, error: "Discord OAuth2 not configured yet. Open Admin Panel -> Admin Settings to add Client ID, Client Secret, and Redirect URI." }, cors.headers);',
+    '                }',
+    '                const state = signToken({ kind: "oauth_state", nonce: crypto.randomBytes(8).toString("hex"), exp: Date.now() + 10 * 60 * 1000 });',
+    '                const authUrl = "https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(cid) + "&response_type=code&redirect_uri=" + encodeURIComponent(redir) + "&scope=identify%20guilds&state=" + encodeURIComponent(state);',
+    '                return dJson(res, 200, { configured: true, url: authUrl, botTag: client.user?.tag || "Parley Bot", botAvatar: client.user?.displayAvatarURL({ size: 128 }) || null }, cors.headers);',
+    '            }',
+    '',
+    '            if (req.method === "POST" && url.pathname === "/v1/auth/callback") {',
+    '                const body = await dBody(req);',
+    '                const code = String(body.code || "").trim();',
+    '                const state = String(body.state || "").trim();',
+    '                const st = verifyToken(state);',
+    '                if (!code || !st || st.kind !== "oauth_state") return dJson(res, 400, { error: "Invalid or expired Discord login state. Please try logging in again." }, cors.headers);',
+    '                const cid = String(cfg.discordClientId || client.user?.id || "").trim();',
+    '                const csec = String(cfg.discordClientSecret || "").trim();',
+    '                const redir = String(cfg.discordRedirectUri || "").trim();',
+    '                if (!cid || !csec || !redir) return dJson(res, 500, { error: "Discord OAuth2 settings incomplete in Admin Settings" }, cors.headers);',
+    '',
+    '                const form = new URLSearchParams({ client_id: cid, client_secret: csec, grant_type: "authorization_code", code, redirect_uri: redir });',
+    '                const tokRes = await fetch("https://discord.com/api/v10/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });',
+    '                const tokData = await tokRes.json().catch(() => ({}));',
+    '                if (!tokRes.ok || !tokData.access_token) return dJson(res, 400, { error: "Discord token exchange failed: " + (tokData.error_description || tokData.error || tokRes.status) }, cors.headers);',
+    '',
+    '                const hdrs = { Authorization: "Bearer " + tokData.access_token };',
+    '                const [meRes, gRes] = await Promise.all([',
+    '                    fetch("https://discord.com/api/v10/users/@me", { headers: hdrs }),',
+    '                    fetch("https://discord.com/api/v10/users/@me/guilds", { headers: hdrs })',
+    '                ]);',
+    '                const me = await meRes.json().catch(() => null);',
+    '                const rawGuilds = await gRes.json().catch(() => []);',
+    '                if (!meRes.ok || !me || !me.id) return dJson(res, 400, { error: "Failed to fetch Discord user profile" }, cors.headers);',
+    '',
+    '                const guilds = buildUserGuildPayload(Array.isArray(rawGuilds) ? rawGuilds : [], cid);',
+    '                const avatar = me.avatar ? ("https://cdn.discordapp.com/avatars/" + me.id + "/" + me.avatar + ".png?size=128") : "https://cdn.discordapp.com/embed/avatars/0.png";',
+    '                const userObj = { id: me.id, username: me.global_name || me.username, tag: me.username, avatar };',
+    '                const sessionToken = signToken({ kind: "user_session", userId: me.id, user: userObj, guildIds: guilds.map(g => g.id), rawGuilds: guilds.map(g => ({ id: g.id, name: g.name, icon: g.icon })), exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });',
+    '                return dJson(res, 200, { ok: true, sessionToken, user: userObj, guilds, botTag: client.user?.tag || null, ping: client.ws.ping }, cors.headers);',
+    '            }',
+    '',
+    '            if (req.method === "GET" && url.pathname === "/v1/auth/me") {',
+    '                const sess = getSessionFromReq(req);',
+    '                if (!sess || sess.kind !== "user_session") return dJson(res, 401, { error: "Not logged in" }, cors.headers);',
+    '                const cid = String(cfg.discordClientId || client.user?.id || "").trim();',
+    '                const guilds = (sess.rawGuilds || []).map(g => {',
+    '                    const botGuild = client.guilds.cache.get(g.id);',
+    '                    return {',
+    '                        id: g.id, name: botGuild ? botGuild.name : g.name, icon: g.icon, inGuild: Boolean(botGuild),',
+    '                        memberCount: botGuild ? botGuild.memberCount : null,',
+    '                        inviteUrl: cid ? ("https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(cid) + "&permissions=8&scope=bot%20applications.commands&guild_id=" + encodeURIComponent(g.id)) : null',
+    '                    };',
+    '                }).sort((a, b) => Number(b.inGuild) - Number(a.inGuild) || a.name.localeCompare(b.name));',
+    '                return dJson(res, 200, { ok: true, user: sess.user, guilds, botTag: client.user?.tag || null, ping: client.ws.ping }, cors.headers);',
+    '            }',
+    '',
+    '            // --- PER-GUILD ROUTES (STRICT PERMISSION ENFORCED) ---',
+    '            if (parts[0] === "v1" && parts[1] === "guilds" && isSnowflake(parts[2])) {',
+    '                const guild = client.guilds.cache.get(parts[2]);',
+    '                if (!guild) return dJson(res, 404, { error: "Bot is not in that server" }, cors.headers);',
+    '                const perm = await canManageGuild(req, guild);',
+    '                if (!perm.ok) return dJson(res, 403, { error: "Access denied: Manage Server or Administrator permission required" }, cors.headers);',
+    '',
+    '                const record = ensureGuild(guild.id);',
+    '                const sub = parts[3] || "";',
+    '                const subId = parts[4] || "";',
+    '                const subAct = parts[5] || "";',
+    '',
+    '                if (req.method === "GET" && !sub) {',
+    '                    const activeMusic = typeof guildMusicSessions !== "undefined" ? guildMusicSessions.get(guild.id) : null;',
+    '                    const giveaways = Object.entries(db.giveaways || {}).filter(([, gw]) => gw.guildId === guild.id).map(([id, gw]) => ({ id, channelId: gw.channelId, title: gw.title, ended: Boolean(gw.ended), endTime: gw.endTime, winnersCount: gw.winnersCount, participants: (gw.participants || []).length }));',
+    '                    return dJson(res, 200, {',
+    '                        guild: guildSummary(guild),',
+    '                        settings: record.settings, modlogEvents: record.modlogEvents, welcomeDMs: record.welcomeDMs, modDMs: record.modDMs,',
+    '                        automod: record.automod, parleyAI: record.parleyAI, tags: record.tags || {}, autoSends: record.autoSends || [],',
+    '                        levelRoles: record.levelRoles || {}, xpMultipliers: record.xpMultipliers || {}, ignoredXpChannels: record.ignoredXpChannels || [],',
+    '                        serverStatus: record.serverStatus || {},',
+    '                        counts: { warnings: Object.values(record.warnings || {}).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0), stickies: Object.keys(record.stickies || {}).length, reactionRoles: Object.keys(record.reactionRoles || {}).length, birthdays: Object.keys(record.birthdays || {}).length },',
+    '                        giveaways,',
+    '                        music: activeMusic ? { active: true, channelName: activeMusic.channelName, styleKey: activeMusic.styleKey, trackTitle: activeMusic.trackTitle, volume: activeMusic.volume, paused: activeMusic.paused } : { active: false }',
+    '                    }, cors.headers);',
+    '                }',
+    '',
+    '                if (req.method === "PATCH" && (sub === "settings" || !sub)) {',
+    '                    const body = await dBody(req);',
+    '                    if (body.settings && typeof body.settings === "object") Object.assign(record.settings, body.settings);',
+    '                    if (body.modlogEvents && typeof body.modlogEvents === "object") Object.assign(record.modlogEvents, body.modlogEvents);',
+    '                    if (body.welcomeDMs && typeof body.welcomeDMs === "object") {',
+    '                        if (body.welcomeDMs.welcome) Object.assign(record.welcomeDMs.welcome, body.welcomeDMs.welcome);',
+    '                        if (body.welcomeDMs.leave) Object.assign(record.welcomeDMs.leave, body.welcomeDMs.leave);',
+    '                    }',
+    '                    if (body.modDMs && typeof body.modDMs === "object") Object.assign(record.modDMs, body.modDMs);',
+    '                    if (body.automod && typeof body.automod === "object") {',
+    '                        const { punishments, escalation, ...amRest } = body.automod;',
+    '                        Object.assign(record.automod, amRest);',
+    '                        if (punishments && typeof punishments === "object") {',
+    '                            for (const k of ["flagword", "spam", "links", "caps"]) {',
+    '                                if (punishments[k] && typeof punishments[k] === "object") Object.assign(record.automod.punishments[k], punishments[k]);',
+    '                            }',
+    '                        }',
+    '                        if (escalation && typeof escalation === "object") Object.assign(record.automod.escalation, escalation);',
+    '                    }',
+    '                    if (body.parleyAI && typeof body.parleyAI === "object") {',
+    '                        const { knowledge, ...aiRest } = body.parleyAI;',
+    '                        Object.assign(record.parleyAI, aiRest);',
+    '                        if (knowledge && typeof knowledge === "object") {',
+    '                            if (typeof knowledge.autoLearn === "boolean") record.parleyAI.knowledge.autoLearn = knowledge.autoLearn;',
+    '                            if (Array.isArray(knowledge.channels)) record.parleyAI.knowledge.channels = knowledge.channels.filter(isSnowflake);',
+    '                        }',
+    '                    }',
+    '                    if (body.tags && typeof body.tags === "object" && !Array.isArray(body.tags)) record.tags = body.tags;',
+    '                    if (Array.isArray(body.autoSends)) record.autoSends = body.autoSends;',
+    '                    if (body.levelRoles && typeof body.levelRoles === "object") record.levelRoles = body.levelRoles;',
+    '                    if (body.xpMultipliers && typeof body.xpMultipliers === "object") record.xpMultipliers = body.xpMultipliers;',
+    '                    if (Array.isArray(body.ignoredXpChannels)) record.ignoredXpChannels = body.ignoredXpChannels.filter(isSnowflake);',
+    '                    if (body.serverStatus && typeof body.serverStatus === "object") Object.assign(record.serverStatus, body.serverStatus);',
+    '                    saveDB(db);',
+    '                    return dJson(res, 200, { ok: true, savedAt: Date.now() }, cors.headers);',
+    '                }',
+    '',
+    '                if (sub === "knowledge") {',
+    '                    const kCfg = record.parleyAI.knowledge;',
+    '                    if (req.method === "POST" && !subId) {',
+    '                        const body = await dBody(req);',
+    '                        const text = String(body.text || "").trim();',
+    '                        if (!text || text.length > 1200) return dJson(res, 400, { error: "Text must be 1-1200 chars" }, cors.headers);',
+    '                        const entry = { id: kCfg.nextId++, text, source: "dashboard", createdAt: Date.now(), createdBy: perm.session?.userId || "admin", channelId: null };',
+    '                        kCfg.entries.push(entry);',
+    '                        const max = Math.max(20, Math.min(500, Number(kCfg.maxEntries) || 150));',
+    '                        if (kCfg.entries.length > max) kCfg.entries.splice(0, kCfg.entries.length - max);',
+    '                        saveDB(db);',
+    '                        return dJson(res, 201, { ok: true, entry }, cors.headers);',
+    '                    }',
+    '                    if (req.method === "DELETE" && subId) {',
+    '                        kCfg.entries = kCfg.entries.filter(e => Number(e.id) !== Number(subId));',
+    '                        saveDB(db);',
+    '                        return dJson(res, 200, { ok: true }, cors.headers);',
+    '                    }',
+    '                }',
+    '',
+    '                if (req.method === "POST" && sub === "autosends") {',
+    '                    const body = await dBody(req);',
+    '                    const chId = String(body.channelId || "");',
+    '                    const msg = String(body.message || "").trim();',
+    '                    const hours = Math.max(1, Math.min(720, Number(body.intervalHours) || 24));',
+    '                    if (!isSnowflake(chId) || !msg) return dJson(res, 400, { error: "Valid channel and message required" }, cors.headers);',
+    '                    const intervalMs = hours * 3600000;',
+    '                    const job = { id: crypto.randomBytes(4).toString("hex"), channelId: chId, message: msg.slice(0, 1900), intervalMs, enabled: true, createdBy: perm.session?.userId || "admin", createdAt: Date.now(), nextRunAt: Date.now() + intervalMs, lastSentAt: null, lastError: null };',
+    '                    record.autoSends.push(job);',
+    '                    saveDB(db);',
+    '                    return dJson(res, 201, { ok: true, job }, cors.headers);',
+    '                }',
+    '                if (sub === "autosends" && subId) {',
+    '                    const job = record.autoSends.find(x => x.id === subId);',
+    '                    if (!job) return dJson(res, 404, { error: "AutoSend not found" }, cors.headers);',
+    '                    if (req.method === "DELETE") { record.autoSends = record.autoSends.filter(x => x.id !== subId); saveDB(db); return dJson(res, 200, { ok: true }, cors.headers); }',
+    '                    if (req.method === "PATCH") { const body = await dBody(req); if (typeof body.enabled === "boolean") job.enabled = body.enabled; saveDB(db); return dJson(res, 200, { ok: true, job }, cors.headers); }',
+    '                }',
+    '',
+    '                if (req.method === "POST" && sub === "music") {',
+    '                    const body = await dBody(req);',
+    '                    const session = typeof guildMusicSessions !== "undefined" ? guildMusicSessions.get(guild.id) : null;',
+    '                    if (!session) return dJson(res, 404, { error: "No active music session" }, cors.headers);',
+    '                    if (body.action === "pause") { session.player.pause(); session.paused = true; }',
+    '                    else if (body.action === "resume") { session.player.unpause(); session.paused = false; }',
+    '                    else if (body.action === "stop") { stopGuildMusic(guild.id); }',
+    '                    else if (body.action === "volume" && Number.isFinite(Number(body.volume))) {',
+    '                        session.volume = Math.min(150, Math.max(10, Number(body.volume)));',
+    '                        if (session.resource?.volume) session.resource.volume.setVolume(session.volume / 100);',
+    '                    }',
+    '                    return dJson(res, 200, { ok: true }, cors.headers);',
+    '                }',
+    '',
+    '                if (req.method === "POST" && sub === "giveaways" && subId && subAct === "end") {',
+    '                    const gw = db.giveaways && db.giveaways[subId];',
+    '                    if (!gw || gw.guildId !== guild.id) return dJson(res, 404, { error: "Giveaway not found" }, cors.headers);',
+    '                    if (gw.ended) return dJson(res, 400, { error: "Already ended" }, cors.headers);',
+    '                    await concludeGiveaway(subId);',
+    '                    return dJson(res, 200, { ok: true }, cors.headers);',
+    '                }',
+    '',
+    '                if (req.method === "POST" && sub === "announce") {',
+    '                    const body = await dBody(req);',
+    '                    const channel = guild.channels.cache.get(String(body.channelId || ""));',
+    '                    if (!channel || !channel.isTextBased()) return dJson(res, 400, { error: "Valid text channel required" }, cors.headers);',
+    '                    const payload = {};',
+    '                    if (body.content) payload.content = String(body.content).slice(0, 2000);',
+    '                    if (body.embed && (body.embed.title || body.embed.description)) {',
+    '                        const emb = new EmbedBuilder();',
+    '                        if (body.embed.title) emb.setTitle(String(body.embed.title).slice(0, 256));',
+    '                        if (body.embed.description) emb.setDescription(String(body.embed.description).slice(0, 4096));',
+    '                        if (body.embed.color) { const n = parseInt(String(body.embed.color).replace("#", ""), 16); if (Number.isFinite(n)) emb.setColor(n); }',
+    '                        if (body.embed.footer) emb.setFooter({ text: String(body.embed.footer).slice(0, 2048) });',
+    '                        payload.embeds = [emb];',
+    '                    }',
+    '                    if (!payload.content && !payload.embeds) return dJson(res, 400, { error: "Message or embed required" }, cors.headers);',
+    '                    const sent = await channel.send(payload);',
+    '                    return dJson(res, 200, { ok: true, messageId: sent.id }, cors.headers);',
+    '                }',
+    '            }',
+    '',
+    '            // --- OWNER ADMIN PANEL ROUTES ---',
+    '            if (parts[0] === "v1" && parts[1] === "admin") {',
+    '                const body = ["POST", "PATCH", "DELETE"].includes(req.method) ? await dBody(req) : {};',
+    '                const supplied = String(req.headers["x-admin-password"] || body.password || "");',
+    '                if (!safeEq(supplied, String(cfg.adminPassword || "398247"))) {',
+    '                    return dJson(res, 403, { error: "Invalid Admin Password" }, cors.headers);',
+    '                }',
+    '',
+    '                if (url.pathname === "/v1/admin/verify") return dJson(res, 200, { ok: true }, cors.headers);',
+    '',
+    '                if (req.method === "GET" && url.pathname === "/v1/admin/config") {',
+    '                    return dJson(res, 200, {',
+    '                        ok: true,',
+    '                        config: {',
+    '                            discordClientId: cfg.discordClientId || client.user?.id || "",',
+    '                            hasDiscordClientSecret: Boolean(cfg.discordClientSecret),',
+    '                            discordRedirectUri: cfg.discordRedirectUri || "",',
+    '                            allowedOrigins: cfg.allowedOrigins || "*",',
+    '                            hasBridgeSecret: Boolean(cfg.dashboardApiSecret),',
+    '                            mindUrl: cfg.mindUrl || "",',
+    '                            hasMindApiKey: Boolean(cfg.mindApiKey),',
+    '                            websiteUrl: cfg.websiteUrl || "",',
+    '                            chatgptUrl: cfg.chatgptUrl || "",',
+    '                            hasOpenaiApiKey: Boolean(cfg.openaiApiKey),',
+    '                            openaiModel: cfg.openaiModel || "openai"',
+    '                        }',
+    '                    }, cors.headers);',
+    '                }',
+    '',
+    '                if (req.method === "PATCH" && url.pathname === "/v1/admin/config") {',
+    '                    if (!db.webConfig || typeof db.webConfig !== "object") db.webConfig = {};',
+    '                    const plainFields = ["discordClientId", "discordRedirectUri", "allowedOrigins", "mindUrl", "websiteUrl", "chatgptUrl", "openaiModel"];',
+    '                    for (const k of plainFields) {',
+    '                        if (Object.prototype.hasOwnProperty.call(body, k)) db.webConfig[k] = String(body[k] ?? "").trim();',
+    '                    }',
+    '                    const secretFields = ["discordClientSecret", "mindApiKey", "openaiApiKey", "dashboardApiSecret", "adminPassword"];',
+    '                    for (const k of secretFields) {',
+    '                        if (typeof body[k] === "string" && body[k].trim() !== "") db.webConfig[k] = body[k].trim();',
+    '                        if (body[k] === "__CLEAR__") db.webConfig[k] = "";',
+    '                    }',
+    '                    saveDB(db);',
+    '                    console.log("[AdminPanel] Updated live webConfig secrets & settings.");',
+    '                    return dJson(res, 200, { ok: true }, cors.headers);',
+    '                }',
+    '',
+    '                if (req.method === "GET" && url.pathname === "/v1/admin/overview") {',
+    '                    const mem = process.memoryUsage();',
+    '                    return dJson(res, 200, {',
+    '                        ok: true,',
+    '                        bot: {',
+    '                            tag: client.user?.tag || "Offline", id: client.user?.id || null,',
+    '                            ping: client.ws.ping, uptimeSec: Math.floor(process.uptime()),',
+    '                            rssMb: Number((mem.rss / 1024 / 1024).toFixed(1)), heapMb: Number((mem.heapUsed / 1024 / 1024).toFixed(1)),',
+    '                            node: process.version, bootCount: db.botState?.bootCount || 1, port: DASHBOARD_PORT',
+    '                        },',
+    '                        guilds: client.guilds.cache.map(g => ({ id: g.id, name: g.name, members: g.memberCount, boosts: g.premiumSubscriptionCount || 0, ownerId: g.ownerId })),',
+    '                        logs: DASHBOARD_LOG_BUFFER.slice(-100)',
+    '                    }, cors.headers);',
+    '                }',
+    '',
+    '                if (req.method === "POST" && url.pathname === "/v1/admin/presence") {',
+    '                    const status = ["online", "idle", "dnd", "invisible"].includes(body.status) ? body.status : "online";',
+    '                    const map = { playing: ActivityType.Playing, watching: ActivityType.Watching, listening: ActivityType.Listening, competing: ActivityType.Competing };',
+    '                    const txt = String(body.activity || "").trim().slice(0, 128);',
+    '                    client.user.setPresence({ status, activities: txt ? [{ name: txt, type: map[body.type] ?? ActivityType.Playing }] : [] });',
+    '                    return dJson(res, 200, { ok: true }, cors.headers);',
+    '                }',
+    '                if (req.method === "POST" && url.pathname === "/v1/admin/resync-commands") {',
+    '                    const rest = new REST({ version: "10" }).setToken(BOT_TOKEN);',
+    '                    await rest.put(Routes.applicationCommands(client.user.id), { body: slashCommands });',
+    '                    return dJson(res, 200, { ok: true, count: slashCommands.length }, cors.headers);',
+    '                }',
+    '                if (req.method === "POST" && url.pathname === "/v1/admin/leave-guild") {',
+    '                    const g = client.guilds.cache.get(String(body.guildId || ""));',
+    '                    if (!g) return dJson(res, 404, { error: "Guild not found" }, cors.headers);',
+    '                    await g.leave();',
+    '                    return dJson(res, 200, { ok: true }, cors.headers);',
+    '                }',
+    '                if (req.method === "GET" && url.pathname === "/v1/admin/backup") {',
+    '                    saveDB(db);',
+    '                    const safeCopy = Object.assign({}, db, { webConfig: "[REDACTED_FOR_SAFETY]" });',
+    '                    return dJson(res, 200, { ok: true, database: safeCopy }, cors.headers);',
+    '                }',
+    '                if (req.method === "POST" && url.pathname === "/v1/admin/restart") {',
+    '                    dJson(res, 200, { ok: true }, cors.headers);',
+    '                    setTimeout(() => handleProcessRestartSignal("ADMIN_PANEL", "Web Admin Panel"), 500);',
+    '                    return;',
+    '                }',
+    '            }',
+    '',
+    '            return dJson(res, 404, { error: "Endpoint not found" }, cors.headers);',
+    '        } catch (err) {',
+    '            console.error("Bridge v5 error:", err?.message || err);',
+    '            return dJson(res, err.statusCode || 500, { error: err.message || "Internal server error" }, cors.headers);',
+    '        }',
+    '    });',
+    '    server.on("error", e => console.error("❌ Bridge v5 error:", e.message));',
+    '    server.listen(DASHBOARD_PORT, "0.0.0.0", () => console.log("🌐 Parley Dashboard Bridge v5.0 (OAuth2 + Live Admin Config) listening on 0.0.0.0:" + DASHBOARD_PORT));',
+    '    return server;',
+    '}',
+    'startDashboardBridge();'
+  ].join('\n');
+}
 
-btnPatch.addEventListener('click', () => {
-  const bridge = buildBridgeBlock(
-    document.getElementById('cfgPort').value,
-    document.getElementById('cfgAdminPass').value || '398247',
-    document.getElementById('cfgOrigins').value || '*',
-    document.getElementById('cfgSecret').value || ''
-  );
+$('btnPatch').onclick = () => {
+  let out = srcCode.replace(/\r\n/g, '\n');
 
-  let out = sourceCode;
-  if (!/require\(['"]http['"]\)/.test(out)) out = "const http = require('http');\n" + out;
-  if (!/require\(['"]crypto['"]\)/.test(out)) out = "const crypto = require('crypto');\n" + out;
+  if (!out.includes("require('http')") && !out.includes('require("http")')) out = "const http = require('http');\n" + out;
+  if (!out.includes("require('crypto')") && !out.includes('require("crypto")')) out = "const crypto = require('crypto');\n" + out;
 
-  const startMarker = '// ==========================================\n// 12.5 SECURE DASHBOARD BRIDGE';
-  const startMarkerAlt = '// 12.5 SECURE DASHBOARD BRIDGE';
-  const endMarker = '// ==========================================\n// 13. LOGIN WITH AUTOMATIC PRESENCE INTENT FALLBACK';
+  const cfgBlock = buildConfigBlock();
+  const botTokenCode = 'const BOT_TOKEN = (PARLEY_CONFIG.botToken || process.env.BOT_TOKEN || process.env.DISCORD_TOKEN || process.env.TOKEN || "").trim();';
 
-  const idxStart = out.indexOf(startMarker) !== -1 ? out.indexOf(startMarker) : out.indexOf(startMarkerAlt);
-  const idxEnd = out.indexOf(endMarker);
-
-  if (idxStart !== -1 && idxEnd !== -1 && idxEnd > idxStart) {
-    out = out.slice(0, idxStart) + bridge + '\n' + out.slice(idxEnd);
-    addLog('[SUCCESS] Replaced Section 12.5 with Parley Dashboard Bridge v2.0!', 'ok');
-  } else if (out.includes('startBot();')) {
-    out = out.replace('startBot();', bridge + '\nstartBot();');
-    addLog('[SUCCESS] Injected Parley Dashboard Bridge v2.0 before startBot()!', 'ok');
+  const cS = out.indexOf(C_START), cE = out.indexOf(C_END);
+  if (cS !== -1 && cE !== -1) {
+    out = out.slice(0, cS) + cfgBlock + out.slice(cE + C_END.length);
+    log('[OK] Updated PARLEY_CONFIG + getLiveWebConfig().', 'ok-t');
+  } else if (/const BOT_TOKEN\s*=[\s\S]*?;/.test(out)) {
+    out = out.replace(/const BOT_TOKEN\s*=[\s\S]*?;/, () => cfgBlock + '\n\n' + botTokenCode);
+    log('[OK] Injected PARLEY_CONFIG + getLiveWebConfig().', 'ok-t');
   } else {
-    out = out + '\n\n' + bridge;
-    addLog('[SUCCESS] Appended Parley Dashboard Bridge v2.0 to end of file!', 'ok');
+    out = cfgBlock + '\n\n' + out;
   }
 
-  patchedCode = out;
-  const blob = new Blob([patchedCode], { type: 'application/javascript' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'index.js';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  addLog('[DOWNLOAD] Saved patched index.js — upload it to Wispbyte and restart!', 'ok');
-});
+  // Upgrade callOpenAICompatibleEndpoint to accept optional Bearer API key
+  if (!out.includes("apiKey = ''")) {
+    const fnRe = /async function callOpenAICompatibleEndpoint\(url,\s*model,\s*messages,\s*isPollinations\s*=\s*false,\s*timeoutMs\s*=\s*40000\)\s*\{\s*\n(\s*)const res = await fetch\(url,\s*\{\s*\n(\s*)method:\s*'POST',\s*\n(\s*)headers:\s*\{\s*'Content-Type':\s*'application\/json'\s*\},/;
+    if (fnRe.test(out)) {
+      out = out.replace(fnRe, (m, i1, i2, i3) =>
+        "async function callOpenAICompatibleEndpoint(url, model, messages, isPollinations = false, timeoutMs = 40000, apiKey = '') {\n" +
+        i1 + "const reqHeaders = { 'Content-Type': 'application/json' };\n" +
+        i1 + "if (apiKey && String(apiKey).trim()) reqHeaders['Authorization'] = 'Bearer ' + String(apiKey).trim();\n" +
+        i1 + "const res = await fetch(url, {\n" + i2 + "method: 'POST',\n" + i3 + "headers: reqHeaders,"
+      );
+      log('[OK] Upgraded AI endpoint caller for live Bearer API keys.', 'ok-t');
+    }
+  }
 
-btnCopy.addEventListener('click', async () => {
-  const bridge = buildBridgeBlock(
-    document.getElementById('cfgPort').value,
-    document.getElementById('cfgAdminPass').value || '398247',
-    document.getElementById('cfgOrigins').value || '*',
-    document.getElementById('cfgSecret').value || ''
-  );
-  await navigator.clipboard.writeText(bridge);
-  addLog('[COPIED] Bridge v2.0 code copied to clipboard.', 'ok');
-});
+  // Wire live Admin Settings AI keys into askParleyAI
+  const oldChat = "replyText = await callOpenAICompatibleEndpoint(PARLEY_IDENTITY.chatgptChatUrl, 'openai', messages, true, 45000);";
+  const newChat = "const liveCfg = getLiveWebConfig(); const cUrl = liveCfg.chatgptUrl || PARLEY_IDENTITY.chatgptChatUrl; replyText = await callOpenAICompatibleEndpoint(cUrl, liveCfg.openaiModel || 'openai', messages, cUrl.toLowerCase().includes('pollinations.ai'), 45000, liveCfg.openaiApiKey);";
+  if (out.includes(oldChat)) { out = out.replace(oldChat, () => newChat); log('[OK] Wired live OpenAI URL/Key/Model into askParleyAI().', 'ok-t'); }
+
+  const oldMind = "replyText = await callOpenAICompatibleEndpoint(`${workerBase}/v1/chat/completions`, 'parley', messages, false, 40000);";
+  const newMind = "const liveCfgM = getLiveWebConfig(); const liveMindBase = (liveCfgM.mindUrl || workerBase).trim().replace(/\\/+$/, ''); replyText = await callOpenAICompatibleEndpoint(`${liveMindBase}/v1/chat/completions`, 'parley', messages, false, 40000, liveCfgM.mindApiKey);";
+  if (out.includes(oldMind)) { out = out.replace(oldMind, () => newMind); log('[OK] Wired live Parley Mind URL/Key into askParleyAI().', 'ok-t'); }
+
+  // Replace Section 12.5 with Bridge v5.0
+  const bridge = buildBridgeV5();
+  const sMarkers = [
+    '// ==========================================\n// 12.5 SECURE DASHBOARD BRIDGE',
+    '// ==========================================\n// 12.5 PARLEY DASHBOARD BRIDGE',
+    '// 12.5 SECURE DASHBOARD BRIDGE',
+    '// 12.5 PARLEY DASHBOARD BRIDGE'
+  ];
+  let sIdx = -1;
+  for (const mk of sMarkers) { const p = out.indexOf(mk); if (p !== -1) { sIdx = p; break; } }
+  const eIdx = out.indexOf('// ==========================================\n// 13. LOGIN WITH AUTOMATIC PRESENCE INTENT FALLBACK');
+  if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+    out = out.slice(0, sIdx) + bridge + '\n\n' + out.slice(eIdx);
+    log('[SUCCESS] Replaced Section 12.5 with Bridge v5.0!', 'ok-t');
+  } else {
+    out = out + '\n\n' + bridge;
+    log('[SUCCESS] Appended Bridge v5.0!', 'ok-t');
+  }
+
+  const blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'index.js'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  log('[DOWNLOAD] Saved patched index.js — upload to Wispbyte and restart!', 'ok-t');
+};
 </script>
 </body>
 </html>
