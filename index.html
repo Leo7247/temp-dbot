@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parley Control Deck — GitHub Pages × Vercel Dashboard &amp; Wispbyte Auto-Patcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME — PARLEY CONTROL DECK (OBSIDIAN-SLATE + TEAL)
+       ========================================================================= */
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #111827;
+      --bg-surface-2: #151e30;
+      --bg-glass: rgba(17, 24, 39, 0.78);
+      --border: #1e293b;
+      --border-bright: #2d3e56;
+      --primary: #0B7A75;
+      --primary-hover: #0e948e;
+      --accent: #3CC9BD;
+      --accent-soft: rgba(60, 201, 189, 0.14);
+      --online: #2ecc71;
+      --online-soft: rgba(46, 204, 113, 0.14);
+      --gold: #f1c40f;
+      --gold-soft: rgba(241, 196, 15, 0.14);
+      --danger: #e74c3c;
+      --danger-soft: rgba(231, 76, 60, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.35);
+      --sidebar-w: 272px;
+      --header-h: 64px;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(11, 122, 117, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(60, 201, 189, 0.08), transparent 40%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #263449; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #364a66; }
+
+    /* =========================================================================
+       APP SHELL LAYOUT (SIDEBAR + HEADER + MAIN)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: rgba(13, 19, 32, 0.94);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar-brand {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #061315;
+      box-shadow: 0 0 20px rgba(60, 201, 189, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(60, 201, 189, 0.25);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    /* Sidebar Bridge Pill */
+    .sidebar-status {
+      margin: 14px 14px 8px;
+      padding: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      flex-shrink: 0;
+    }
+    .dot.connected { background: var(--online); box-shadow: 0 0 8px var(--online); }
+    .dot.demo { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .dot.disconnected { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .ping-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-base);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .transport-mini {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .transport-pill {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 10.5px;
+    }
+
+    /* Navigation */
+    .sidebar-nav {
+      flex: 1;
+      padding: 8px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(11, 122, 117, 0.28), rgba(60, 201, 189, 0.08));
+      border-color: rgba(60, 201, 189, 0.32);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 16px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      height: var(--header-h);
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 18px;
+      place-items: center;
+    }
+
+    .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Content Container */
+    .content {
+      padding: 24px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       REUSABLE UI COMPONENTS (CARDS, BUTTONS, INPUTS, TOGGLES, BADGES)
+       ========================================================================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bright);
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #1e2a3f; border-color: #3d5270; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #0e8c86);
+      border-color: rgba(60, 201, 189, 0.45);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0d8e88, #12a8a0);
+      box-shadow: 0 0 18px rgba(60, 201, 189, 0.25);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      border-color: rgba(60, 201, 189, 0.4);
+      color: var(--accent);
+    }
+    .btn-accent:hover { background: rgba(60, 201, 189, 0.22); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(231, 76, 60, 0.4);
+      color: #ff7b6b;
+    }
+    .btn-danger:hover { background: rgba(231, 76, 60, 0.25); }
+
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: rgba(241, 196, 15, 0.4);
+      color: var(--gold);
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(60, 201, 189, 0.15);
+    }
+    .input.mono, .textarea.mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #253349;
+      transition: 0.2s;
+      border-radius: 99px;
+    }
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+      box-shadow: 0 0 10px rgba(60, 201, 189, 0.35);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-teal { background: var(--accent-soft); color: var(--accent); border-color: rgba(60, 201, 189, 0.3); }
+    .badge-green { background: var(--online-soft); color: var(--online); border-color: rgba(46, 204, 113, 0.3); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(241, 196, 15, 0.3); }
+    .badge-red { background: var(--danger-soft); color: #ff7b6b; border-color: rgba(231, 76, 60, 0.3); }
+
+    /* =========================================================================
+       TAB 1: TRANSPORT CARDS, TELEMETRY & CONSOLE
+       ========================================================================= */
+    .transport-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .transport-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+    }
+    .transport-card.selected {
+      background: linear-gradient(160deg, rgba(11, 122, 117, 0.22), rgba(17, 24, 39, 0.9));
+      border-color: var(--accent);
+      box-shadow: 0 0 22px rgba(60, 201, 189, 0.14);
+    }
+    .transport-card h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .transport-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .console-box {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      height: 210px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+    .log-line { display: flex; gap: 10px; }
+    .log-time { color: var(--text-dim); flex-shrink: 0; }
+    .log-ok { color: var(--online); }
+    .log-info { color: var(--accent); }
+    .log-warn { color: var(--gold); }
+    .log-err { color: #ff7b6b; }
+
+    /* =========================================================================
+       TAB 2: UPLOAD & FIX PATCHER
+       ========================================================================= */
+    .drop-zone {
+      border: 2px dashed #2d3e56;
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      background: rgba(9, 13, 22, 0.55);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(11, 122, 117, 0.12);
+    }
+    .drop-zone-icon {
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+
+    .diag-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .diag-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .code-preview {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+    .hl-kw { color: #c792ea; }
+    .hl-str { color: #ecc48d; }
+    .hl-com { color: #5c6e87; font-style: italic; }
+    .hl-fn { color: #3CC9BD; }
+    .hl-num { color: #f78c6c; }
+
+    /* =========================================================================
+       SHARED GUILD BAR & TAGS / MUSIC / CANVAS
+       ========================================================================= */
+    .guild-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(90deg, rgba(11, 122, 117, 0.18), rgba(17, 24, 39, 0.85));
+      border: 1px solid rgba(60, 201, 189, 0.28);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pill-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .word-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-bright);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .word-pill button {
+      background: none;
+      border: none;
+      color: #ff7b6b;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .music-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+    .music-btn:hover { border-color: var(--accent); color: var(--text-main); }
+    .music-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 12px rgba(60, 201, 189, 0.2);
+    }
+
+    .canvas-wrap {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #memberCardCanvas {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: rgba(9, 13, 22, 0.7);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* =========================================================================
+       TAB 6: ARCHITECTURE DIAGRAM
+       ========================================================================= */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 18px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .arch-node {
+      flex: 1;
+      min-width: 180px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+    .arch-node.highlight {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(11, 122, 117, 0.2), var(--bg-surface));
+    }
+    .arch-arrow {
+      font-size: 20px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       TOAST NOTIFICATIONS & MOBILE OVERLAY
+       ========================================================================= */
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+    .toast {
+      background: #131d2f;
+      border: 1px solid var(--border-bright);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      font-size: 13px;
+      font-weight: 500;
+      animation: toastIn 0.22s ease;
+    }
+    .toast.success { border-left-color: var(--online); }
+    .toast.warn { border-left-color: var(--gold); }
+    .toast.error { border-left-color: var(--danger); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 45;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .music-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .mobile-menu-btn { display: grid; }
+      .grid-2, .grid-3, .diag-list { grid-template-columns: 1fr; }
+      .top-header { padding: 0 14px; }
+      .content { padding: 16px; }
+      .arch-arrow { transform: rotate(90deg); width: 100%; text-align: center; }
+    }
+
+    @media (max-width: 520px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .music-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .header-actions .btn span.hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- =====================================================================
+         LEFT SIDEBAR
+         ===================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">P</div>
+        <div class="brand-info">
+          <h1>Parley Control Deck</h1>
+          <span class="brand-badge">GitHub Pages × Vercel</span>
+        </div>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-row">
+          <div class="status-indicator">
+            <span class="dot demo" id="statusDot"></span>
+            <span id="statusText">Demo Mode</span>
+          </div>
+          <span class="ping-tag" id="statusPing">24 ms</span>
+        </div>
+        <div class="transport-mini">
+          <span>Active Bridge:</span>
+          <span class="transport-pill" id="activeTransportLabel">Vercel Proxy</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-btn active" data-tab="bridge">
+          <span class="nav-icon">🛰️</span>
+          <span>Bridge &amp; Overview</span>
+        </button>
+        <button class="nav-btn" data-tab="patcher">
+          <span class="nav-icon">⚡</span>
+          <span>Upload &amp; Fix Patcher</span>
+        </button>
+        <button class="nav-btn" data-tab="ai">
+          <span class="nav-icon">🧠</span>
+          <span>Parley AI &amp; Knowledge</span>
+        </button>
+        <button class="nav-btn" data-tab="automod">
+          <span class="nav-icon">🛡️</span>
+          <span>AutoMod &amp; Modlog</span>
+        </button>
+        <button class="nav-btn" data-tab="extras">
+          <span class="nav-icon">🎵</span>
+          <span>Welcome, Music &amp; Extras</span>
+        </button>
+        <button class="nav-btn" data-tab="deploy">
+          <span class="nav-icon">🚀</span>
+          <span>Deploy Blueprint</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Parley Bot v6.0.0</span>
+        <span style="color: var(--accent);">discord.js v14</span>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         MAIN WRAPPER
+         ===================================================================== -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+          <h2 class="page-title" id="headerPageTitle">Bridge &amp; Overview</h2>
+        </div>
+
+        <div class="header-actions">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            <input type="checkbox" id="demoModeToggle" checked style="accent-color: var(--accent);" />
+            <span>Demo Mode</span>
+          </label>
+          <button class="btn btn-accent btn-sm" id="topTestBridgeBtn">📡 <span class="hide-xs">Test Bridge</span></button>
+          <button class="btn btn-primary btn-sm" id="downloadSelfBtn">⬇️ <span class="hide-xs">Download This HTML</span></button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="content">
+        <!-- ===================================================================
+             TAB 1: BRIDGE & OVERVIEW
+             =================================================================== -->
+        <section class="tab-pane active" id="tab-bridge">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🌐 Multi-Transport Bridge Selector</div>
+                <div class="card-subtitle">Choose how this dashboard communicates with your Wispbyte Node.js bot (zero Cloudflare lock-in).</div>
+              </div>
+              <span class="badge badge-teal">HTTPS → Wispbyte</span>
+            </div>
+
+            <div class="grid-4" id="transportGrid">
+              <div class="transport-card selected" data-transport="vercel">
+                <h4>Vercel HTTPS Proxy <span class="badge badge-green">Best</span></h4>
+                <p>Uses <code>/api/proxy</code> on Vercel to forward HTTPS requests securely to Wispbyte <code>http://IP:PORT</code> with <code>X-Parley-Secret</code>. Zero tunnel binary needed!</p>
+              </div>
+              <div class="transport-card" data-transport="cloudflare">
+                <h4>Cloudflare Tunnel</h4>
+                <p>Connect via <code>*.trycloudflare.com</code> or a custom Cloudflare Tunnel domain. Works directly from GitHub Pages.</p>
+              </div>
+              <div class="transport-card" data-transport="alttunnel">
+                <h4>Alt Tunnels</h4>
+                <p>Works seamlessly with Pinggy SSH, Ngrok, LocalTunnel, or Bore HTTPS tunnel endpoints.</p>
+              </div>
+              <div class="transport-card" data-transport="direct">
+                <h4>Direct Custom Endpoint</h4>
+                <p>Direct HTTPS reverse proxy (Nginx/Caddy) or local development URL (<code>http://localhost:3000</code>).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connection Settings -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🔐 Connection Settings &amp; CORS Verifier</div>
+                <div class="card-subtitle">Saved locally in your browser's <code>localStorage</code>.</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="bridgeUrlInput">Bridge Endpoint URL</label>
+                <input class="input mono" id="bridgeUrlInput" type="text" value="/api/proxy" placeholder="https://your-app.vercel.app/api/proxy" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bridgeSecretInput">API Secret Key (X-Parley-Secret)</label>
+                <div class="input-group">
+                  <input class="input mono" id="bridgeSecretInput" type="password" value="parley_demo_secret_key_v6" placeholder="Paste your 32-byte secret" />
+                  <button class="btn btn-sm" id="toggleSecretBtn" type="button">👁️</button>
+                  <button class="btn btn-sm" id="copySecretBtn" type="button">📋</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+              <button class="btn btn-primary" id="saveBridgeBtn">💾 Save to localStorage</button>
+              <button class="btn btn-accent" id="pingVerifyBtn">⚡ Ping &amp; Verify CORS (/api/v1/health)</button>
+            </div>
+          </div>
+
+          <!-- Live Telemetry Grid -->
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="stat-card">
+              <div class="stat-label">Bot Tag &amp; Status</div>
+              <div class="stat-value" id="telBotTag" style="font-size:16px;">Parley#6000</div>
+              <div class="stat-sub" style="color:var(--online);">● Online • v6.0.0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Gateway Ping</div>
+              <div class="stat-value" id="telPing">24 ms</div>
+              <div class="stat-sub">Discord WebSocket</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">RAM Usage (RSS)</div>
+              <div class="stat-value" id="telRam">118.4 MB</div>
+              <div class="stat-sub">Wispbyte Container</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Uptime</div>
+              <div class="stat-value" id="telUptime">4d 12h 18m</div>
+              <div class="stat-sub">Zero Crashes</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Boot Count</div>
+              <div class="stat-value" id="telBoots">14</div>
+              <div class="stat-sub">Tracked in database.json</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Servers Count</div>
+              <div class="stat-value" id="telGuilds">3</div>
+              <div class="stat-sub">Active Guilds</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Active Music Sessions</div>
+              <div class="stat-value" id="telMusic">2</div>
+              <div class="stat-sub">Voice Connections</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Global XP Multiplier</div>
+              <div class="stat-value" id="telXp">1.5x</div>
+              <div class="stat-sub">Weekend Boost Active</div>
+            </div>
+          </div>
+
+          <!-- Quick Operations -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙️ Quick Operations</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn" id="opRefreshVcs">🔄 Refresh Server Status VCs</button>
+              <button class="btn" id="opExportDb">📦 Export database.json Backup</button>
+              <button class="btn" id="opReloadCfg">♻️ Reload Config</button>
+              <button class="btn btn-danger" id="opRestartBot">🔌 Graceful Bot Restart</button>
+            </div>
+          </div>
+
+          <!-- Live Activity Console -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🖥️ Live Bridge Console Log</div>
+              <button class="btn btn-sm" id="clearConsoleBtn">Clear</button>
+            </div>
+            <div class="console-box" id="bridgeConsole"></div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 2: UPLOAD & FIX PATCHER
+             =================================================================== -->
+        <section class="tab-pane" id="tab-patcher">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">⚡ Browser-Based Wispbyte Bot Auto-Patcher</div>
+                <div class="card-subtitle">Upload your <code>index.js</code> (e.g. <code>index 15.js</code>). Runs 100% locally in your browser — your bot token is never sent anywhere.</div>
+              </div>
+              <button class="btn btn-accent btn-sm" id="loadSampleBotBtn">🧪 Load Sample Parley Bot Snippet</button>
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-zone-icon">📂</div>
+              <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Drag &amp; drop your <code>index.js</code> here</div>
+              <div style="color:var(--text-muted); font-size:12.5px;">or click to browse from your computer</div>
+              <input type="file" id="botFileInput" accept=".js,.mjs,.cjs,.txt" style="display:none;" />
+            </div>
+
+            <div id="fileInfoBanner" style="display:none; margin-top:14px; padding:10px 14px; background:var(--accent-soft); border:1px solid rgba(60,201,189,0.35); border-radius:var(--radius-sm); font-size:13px;"></div>
+
+            <!-- Real-Time Diagnostics Scanner -->
+            <div class="diag-list" id="diagList">
+              <div class="diag-item">
+                <span>⏳</span>
+                <div><strong>Discord.js Client &amp; database.json</strong><div style="color:var(--text-muted); font-size:11.5px;">Waiting for file upload...</div></div>
+              </div>
+              <div class="diag-item">
+                <span>⏳</span>
+                <div><strong>Syntax &amp; Brace Balance</strong><div style="color:var(--text-muted); font-size:11.5px;">Checks for truncated files</div></div>
+              </div>
+              <div class="diag-item">
+                <span>⏳</span>
+                <div><strong>Previous Parley Bridge Patch</strong><div style="color:var(--text-muted); font-size:11.5px;">Supports clean re-patching</div></div>
+              </div>
+              <div class="diag-item">
+                <span>⏳</span>
+                <div><strong>Existing HTTP / Port Bindings</strong><div style="color:var(--text-muted); font-size:11.5px;">Prevents EADDRINUSE crashes</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Patch Configuration Options -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🛠️ Patch Configuration Options</div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Wispbyte Port Env Strategy (Fallback Port)</label>
+                <div class="input-group">
+                  <input class="input mono" value="process.env.SERVER_PORT || process.env.PORT ||" disabled style="flex:2; opacity:0.8;" />
+                  <input class="input mono" id="patchPortInput" type="number" value="3000" style="flex:1;" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">API Secret Key (X-Parley-Secret)</label>
+                <div class="input-group">
+                  <input class="input mono" id="patchSecretInput" type="text" value="" placeholder="Click Generate..." />
+                  <button class="btn btn-accent btn-sm" id="genSecretBtn" type="button">🎲 Generate 32-Byte Secret</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Allowed CORS Origins</label>
+                <input class="input mono" id="patchCorsInput" type="text" value="*" placeholder="* or https://user.github.io,https://app.vercel.app" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Optional Built-in Tunnel Helper on Wispbyte</label>
+                <select class="select" id="patchTunnelSelect">
+                  <option value="none">None — Use Vercel HTTPS Proxy (Best for Wispbyte Free Tier)</option>
+                  <option value="pinggy">Pinggy SSH Reverse Tunnel (No binary needed if ssh exists)</option>
+                  <option value="cloudflared">Cloudflared Quick Tunnel (If cloudflared installed)</option>
+                  <option value="localtunnel">LocalTunnel (npx localtunnel)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="toggle-row">
+                <div>
+                  <div style="font-weight:600; font-size:13px;">Bind HTTP server to 0.0.0.0</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">Fixes Wispbyte unreachable container port</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="optBindAll" checked /><span class="slider"></span></label>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div style="font-weight:600; font-size:13px;">Zero-Dependency REST API</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">/health, /status, /guilds, /guild/:id, /patch, /music, /restart</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="optRestApi" checked /><span class="slider"></span></label>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div style="font-weight:600; font-size:13px;">Safe Atomic database.json Writer + Auto-Backup</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">Prevents corrupted JSON on Wispbyte kill</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="optAtomicDb" checked /><span class="slider"></span></label>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div style="font-weight:600; font-size:13px;">Memory Watchdog &amp; Unhandled Error Guard</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">Catches unhandledRejection &amp; logs RSS spikes</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="optWatchdog" checked /><span class="slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output & Download Section -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📄 Live Patch Block Preview (Zero Extra npm Packages)</div>
+                <div class="card-subtitle">Pure Node.js built-in <code>http</code>, <code>crypto</code>, and <code>fs</code> — never triggers <code>MODULE_NOT_FOUND</code> on Wispbyte.</div>
+              </div>
+              <button class="btn btn-sm" id="copyPatchOnlyBtn">📋 Copy Patch Block Only</button>
+            </div>
+
+            <div class="code-preview" id="patchCodePreview"></div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+              <button class="btn btn-primary" id="applyDownloadIndexBtn">⚡ Apply Patch &amp; Download index.js</button>
+              <button class="btn btn-accent" id="downloadVercelJsonBtn">📦 Download vercel.json</button>
+              <button class="btn btn-accent" id="downloadProxyJsBtn">⚡ Download api/proxy.js</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SHARED GUILD SELECTOR (SHOWN ON TABS 3, 4, 5)
+             =================================================================== -->
+        <div class="guild-bar" id="sharedGuildBar" style="display:none;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:18px;">🏰</span>
+            <div>
+              <div style="font-size:12px; color:var(--text-muted); font-weight:600;">ACTIVE DISCORD SERVER</div>
+              <div style="font-size:13.5px; font-weight:700;" id="activeGuildMeta">Parley HQ • 1,420 members</div>
+            </div>
+          </div>
+          <select class="select" id="guildSelector" style="max-width:280px;"></select>
+        </div>
+
+        <!-- ===================================================================
+             TAB 3: PARLEY AI & SERVER KNOWLEDGE BASE
+             =================================================================== -->
+        <section class="tab-pane" id="tab-ai">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🧠 Parley AI Configuration (<code>g.parleyAI</code>)</div>
+                <div class="card-subtitle">Matches your <code>index 15.js</code> guild schema.</div>
+              </div>
+              <button class="btn btn-primary" id="saveAiBtn">💾 Save Changes to Bot</button>
+            </div>
+
+            <div class="grid-3">
+              <div class="toggle-row">
+                <span style="font-weight:600;">Parley AI Enabled</span>
+                <label class="switch"><input type="checkbox" id="aiEnabled" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <span style="font-weight:600;">Default Web Search</span>
+                <label class="switch"><input type="checkbox" id="aiWebSearch" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <span style="font-weight:600;">Mention Reply</span>
+                <label class="switch"><input type="checkbox" id="aiMentionReply" /><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="form-group">
+                <label class="form-label">Default Model</label>
+                <select class="select" id="aiModel">
+                  <option value="parley-mind">Parley Mind (Fast / Native)</option>
+                  <option value="chatgpt">ChatGPT (GPT-4o / OpenAI)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Response Style</label>
+                <select class="select" id="aiStyle">
+                  <option value="Default">Default</option>
+                  <option value="Polite">Polite</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Rude">Rude</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cooldown (Seconds)</label>
+                <input class="input mono" id="aiCooldown" type="number" min="0" max="120" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">Assistant Nickname</label>
+                <input class="input" id="aiNickname" type="text" placeholder="Parley" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cloudflare Worker URL</label>
+                <input class="input mono" id="aiWorkerUrl" type="text" placeholder="https://parley-ai.workers.dev" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Website URL</label>
+                <input class="input mono" id="aiWebsiteUrl" type="text" placeholder="https://parley.bot" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Custom Style &amp; System Instructions</label>
+              <textarea class="textarea" id="aiCustomPrompt" placeholder="Be concise, helpful, and match the server's vibe..."></textarea>
+            </div>
+          </div>
+
+          <!-- Knowledge Base -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📚 Server Knowledge Base (<code>g.parleyAI.knowledge</code>)</div>
+                <div class="card-subtitle">Facts and rules injected into Parley AI's context for this server.</div>
+              </div>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                <input type="checkbox" id="aiAutoLearn" style="accent-color:var(--accent);" />
+                <span>Auto-Learn</span>
+              </label>
+            </div>
+
+            <div class="input-group" style="margin-bottom:14px;">
+              <input class="input" id="newKbInput" type="text" placeholder="Add a server fact, rule, or FAQ entry..." />
+              <button class="btn btn-accent" id="addKbBtn">➕ Add Entry</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:70px;">ID</th>
+                    <th>Knowledge Entry</th>
+                    <th style="width:120px;">Source</th>
+                    <th style="width:90px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="kbTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 4: AUTOMOD & MODLOG STUDIO
+             =================================================================== -->
+        <section class="tab-pane" id="tab-automod">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🛡️ AutoMod Studio</div>
+                <div class="card-subtitle">Configure per-violation punishments, anti-spam thresholds, and escalation.</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <label style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px;">
+                  <span>Master Switch</span>
+                  <span class="switch"><input type="checkbox" id="amMaster" /><span class="slider"></span></span>
+                </label>
+                <button class="btn btn-primary" id="saveAutomodBtn">💾 Save Changes</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <!-- Flagged Words -->
+              <div class="stat-card">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <strong>🤬 Flagged Words</strong>
+                  <label class="switch"><input type="checkbox" id="amWordsEn" /><span class="slider"></span></label>
+                </div>
+                <div class="grid-3">
+                  <div class="form-group"><label class="form-label">Warn Pts</label><input class="input mono" id="amWordsPts" type="number" min="0" max="10" /></div>
+                  <div class="form-group"><label class="form-label">Mute (m)</label><input class="input mono" id="amWordsMute" type="number" min="0" /></div>
+                  <div class="form-group"><label class="form-label">Heavy</label>
+                    <select class="select" id="amWordsHeavy"><option value="none">None</option><option value="kick">Kick</option><option value="ban">Ban</option></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Anti-Spam -->
+              <div class="stat-card">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <strong>⚡ Anti-Spam</strong>
+                  <label class="switch"><input type="checkbox" id="amSpamEn" /><span class="slider"></span></label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Messages / 5s: <strong id="amSpamRateVal" style="color:var(--accent);">5</strong></label>
+                  <input type="range" id="amSpamRate" min="2" max="15" value="5" style="width:100%; accent-color:var(--accent);" />
+                </div>
+                <div class="grid-3">
+                  <div class="form-group"><label class="form-label">Warn Pts</label><input class="input mono" id="amSpamPts" type="number" min="0" max="10" /></div>
+                  <div class="form-group"><label class="form-label">Mute (m)</label><input class="input mono" id="amSpamMute" type="number" min="0" /></div>
+                  <div class="form-group"><label class="form-label">Heavy</label>
+                    <select class="select" id="amSpamHeavy"><option value="none">None</option><option value="kick">Kick</option><option value="ban">Ban</option></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Links & Invites -->
+              <div class="stat-card">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <strong>🔗 Links &amp; Invites</strong>
+                  <label class="switch"><input type="checkbox" id="amLinksEn" /><span class="slider"></span></label>
+                </div>
+                <div class="grid-3">
+                  <div class="form-group"><label class="form-label">Warn Pts</label><input class="input mono" id="amLinksPts" type="number" min="0" max="10" /></div>
+                  <div class="form-group"><label class="form-label">Mute (m)</label><input class="input mono" id="amLinksMute" type="number" min="0" /></div>
+                  <div class="form-group"><label class="form-label">Heavy</label>
+                    <select class="select" id="amLinksHeavy"><option value="none">None</option><option value="kick">Kick</option><option value="ban">Ban</option></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Excessive CAPS -->
+              <div class="stat-card">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <strong>🔠 Excessive CAPS</strong>
+                  <label class="switch"><input type="checkbox" id="amCapsEn" /><span class="slider"></span></label>
+                </div>
+                <div class="grid-3">
+                  <div class="form-group"><label class="form-label">Warn Pts</label><input class="input mono" id="amCapsPts" type="number" min="0" max="10" /></div>
+                  <div class="form-group"><label class="form-label">Mute (m)</label><input class="input mono" id="amCapsMute" type="number" min="0" /></div>
+                  <div class="form-group"><label class="form-label">Heavy</label>
+                    <select class="select" id="amCapsHeavy"><option value="none">None</option><option value="kick">Kick</option><option value="ban">Ban</option></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Auto-Escalation & Banned Words -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📈 Auto-Escalation</div>
+                <label class="switch"><input type="checkbox" id="amEscEn" /><span class="slider"></span></label>
+              </div>
+              <div class="grid-3">
+                <div class="form-group"><label class="form-label">Warn Threshold</label><input class="input mono" id="amEscThresh" type="number" min="1" max="20" /></div>
+                <div class="form-group"><label class="form-label">Action</label>
+                  <select class="select" id="amEscAction"><option value="mute">Mute</option><option value="kick">Kick</option><option value="ban">Ban</option></select>
+                </div>
+                <div class="form-group"><label class="form-label">Mute (m)</label><input class="input mono" id="amEscMute" type="number" min="1" /></div>
+              </div>
+
+              <div class="form-group" style="margin-top:12px;">
+                <label class="form-label">Custom Banned Words</label>
+                <div class="input-group">
+                  <input class="input" id="newBadWordInput" type="text" placeholder="Type a word and press Add..." />
+                  <button class="btn btn-accent btn-sm" id="addBadWordBtn">Add</button>
+                </div>
+                <div class="pill-container" id="badWordsList"></div>
+              </div>
+            </div>
+
+            <!-- Modlog Studio -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📋 Modlog Events</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Modlog Channel ID</label>
+                <input class="input mono" id="modlogChannelId" type="text" placeholder="123456789012345678" />
+              </div>
+              <div class="toggle-row"><span>Joins &amp; Leaves (<code>joins_leaves</code>)</span><label class="switch"><input type="checkbox" id="mlJoins" /><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Bot Lifecycle (<code>bot_lifecycle</code>)</span><label class="switch"><input type="checkbox" id="mlLifecycle" /><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Server Boosts (<code>boosts</code>)</span><label class="switch"><input type="checkbox" id="mlBoosts" /><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Moderation Actions (<code>moderation</code>)</span><label class="switch"><input type="checkbox" id="mlModeration" /><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Message Edits/Deletes (<code>messages</code>)</span><label class="switch"><input type="checkbox" id="mlMessages" /><span class="slider"></span></label></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 5: WELCOME, VC MUSIC & EXTRAS
+             =================================================================== -->
+        <section class="tab-pane" id="tab-extras">
+          <div class="grid-2">
+            <!-- Welcome / Leave & Member Card Canvas -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">👋 Welcome / Leave &amp; Member Card PNG</div>
+                <button class="btn btn-primary btn-sm" id="saveExtrasBtn">💾 Save</button>
+              </div>
+
+              <div class="canvas-wrap" style="margin-bottom:14px;">
+                <canvas id="memberCardCanvas" width="520" height="170"></canvas>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Card Accent Hex Color</label>
+                  <div class="input-group">
+                    <input type="color" id="welcomeColorPicker" value="#3CC9BD" style="width:42px; height:38px; border:none; background:none; cursor:pointer;" />
+                    <input class="input mono" id="welcomeColorHex" type="text" value="#3CC9BD" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Welcome Channel ID</label>
+                  <input class="input mono" id="welcomeChannelId" type="text" placeholder="123456789012345678" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="toggle-row">
+                  <span>Welcome DM</span>
+                  <label class="switch"><input type="checkbox" id="welcomeDmEn" /><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <span>Leave DM</span>
+                  <label class="switch"><input type="checkbox" id="leaveDmEn" /><span class="slider"></span></label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">DM Format</label>
+                <select class="select" id="welcomeDmFormat">
+                  <option value="embed">Rich Embed</option>
+                  <option value="text">Plain Text</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- VC Music Controller -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">🎵 VC Music Player Controller</div>
+                  <div class="card-subtitle">10 curated <code>MUSIC_STYLES</code> streams.</div>
+                </div>
+                <span class="badge badge-teal" id="musicStateBadge">Stopped</span>
+              </div>
+
+              <div class="music-grid" id="musicStyleGrid"></div>
+
+              <div class="form-group">
+                <label class="form-label">Voice Channel ID</label>
+                <input class="input mono" id="musicVcId" type="text" placeholder="987654321098765432" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Volume: <strong id="musicVolVal" style="color:var(--accent);">80%</strong></label>
+                <input type="range" id="musicVolSlider" min="10" max="150" value="80" style="width:100%; accent-color:var(--accent);" />
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="musicPlayBtn">▶️ Play</button>
+                <button class="btn btn-gold" id="musicPauseBtn">⏸️ Pause</button>
+                <button class="btn btn-danger" id="musicStopBtn">⏹️ Stop</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Server Status Locked VCs -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📊 Server Status Locked VCs</div>
+                <div class="card-subtitle">Auto-updating voice channel counters.</div>
+              </div>
+              <button class="btn btn-accent btn-sm" id="forceRefreshStatusVcBtn">🔄 Force Refresh</button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+              <div class="form-group" style="margin-bottom:0; min-width:220px;">
+                <label class="form-label">Display Timezone</label>
+                <select class="select" id="statusVcTz">
+                  <option value="UTC">UTC (Coordinated Universal Time)</option>
+                  <option value="Asia/Hong_Kong">Asia/Hong_Kong (HKT)</option>
+                  <option value="America/New_York">America/New_York (EST/EDT)</option>
+                  <option value="Europe/London">Europe/London (GMT/BST)</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="badge badge-green">👥 Members: 1,420</span>
+                <span class="badge badge-teal">🟢 Online: 312</span>
+                <span class="badge badge-gold">💎 Boosts: 14</span>
+                <span class="badge badge-teal">🕒 Synced: Just now</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recurring AutoSends -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">⏰ Recurring AutoSends</div>
+                <div class="card-subtitle">Scheduled messages (minimum interval: 1 hour).</div>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:14px;">
+              <input class="input mono" id="asChannelInput" type="text" placeholder="Channel ID" />
+              <input class="input" id="asMessageInput" type="text" placeholder="Message content..." />
+              <div class="input-group">
+                <input class="input mono" id="asIntervalInput" type="number" min="1" value="6" placeholder="Hours" style="width:90px;" />
+                <button class="btn btn-accent" id="addAutoSendBtn" style="flex:1;">➕ Add Schedule</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Channel ID</th>
+                    <th>Message</th>
+                    <th>Interval</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="autoSendTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 6: DEPLOY BLUEPRINT (GITHUB PAGES × VERCEL)
+             =================================================================== -->
+        <section class="tab-pane" id="tab-deploy">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏗️ Architecture Blueprint</div>
+                <div class="card-subtitle">Zero-tunnel HTTPS bridge from GitHub Pages or Vercel directly to Wispbyte.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-accent btn-sm" id="bpDownloadVercelBtn">📦 Download vercel.json</button>
+                <button class="btn btn-accent btn-sm" id="bpDownloadProxyBtn">⚡ Download api/proxy.js</button>
+              </div>
+            </div>
+
+            <div class="arch-flow">
+              <div class="arch-node">
+                <div style="font-size:22px;">🌐</div>
+                <strong>User Browser</strong>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">GitHub Pages OR Vercel HTTPS</div>
+              </div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node highlight">
+                <div style="font-size:22px;">▲</div>
+                <strong>Vercel /api/proxy.js</strong>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">OR Cloudflare / Pinggy / Ngrok Tunnel</div>
+              </div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node">
+                <div style="font-size:22px;">🖥️</div>
+                <strong>Wispbyte Node.js Bot</strong>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;"><code>0.0.0.0:SERVER_PORT</code></div>
+              </div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node">
+                <div style="font-size:22px;">🤖</div>
+                <strong>Discord API + DB</strong>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">discord.js v14 + <code>database.json</code></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <!-- Step 1 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">1️⃣ Wispbyte Panel</div>
+                <button class="btn btn-sm copy-step-btn" data-copy="BOT_TOKEN=your_token&#10;PARLEY_API_KEY=your_32_byte_secret&#10;SERVER_PORT=your_allocated_port">📋 Copy Env</button>
+              </div>
+              <ol style="padding-left:18px; color:var(--text-muted); font-size:13px; display:flex; flex-direction:column; gap:8px;">
+                <li>Patch your <code>index.js</code> in the <strong>Upload &amp; Fix Patcher</strong> tab.</li>
+                <li>Upload the patched <code>index.js</code> to Wispbyte File Manager.</li>
+                <li>Set <code>BOT_TOKEN</code> &amp; <code>PARLEY_API_KEY</code> in Startup / Env Vars.</li>
+                <li>Note your Wispbyte <strong>IP:PORT</strong> from the Network tab.</li>
+              </ol>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">2️⃣ GitHub Pages</div>
+                <button class="btn btn-sm copy-step-btn" data-copy="git init && git add index.html vercel.json api/proxy.js && git commit -m 'Deploy Parley Control Deck' && git push">📋 Copy Git</button>
+              </div>
+              <ol style="padding-left:18px; color:var(--text-muted); font-size:13px; display:flex; flex-direction:column; gap:8px;">
+                <li>Create a GitHub repository (e.g. <code>parley-deck</code>).</li>
+                <li>Upload <code>index.html</code>, <code>vercel.json</code>, and <code>api/proxy.js</code>.</li>
+                <li>Go to <strong>Settings → Pages → Branch: main</strong> and click Save.</li>
+                <li>Your static dashboard is now live on GitHub Pages!</li>
+              </ol>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">3️⃣ Vercel Project</div>
+                <button class="btn btn-sm copy-step-btn" data-copy="WISPBYTE_URL=http://YOUR_WISPBYTE_IP:PORT&#10;PARLEY_API_KEY=your_32_byte_secret">📋 Copy Env</button>
+              </div>
+              <ol style="padding-left:18px; color:var(--text-muted); font-size:13px; display:flex; flex-direction:column; gap:8px;">
+                <li>Import the same GitHub repository into <strong>Vercel</strong>.</li>
+                <li>Add Environment Variables: <code>WISPBYTE_URL</code> and <code>PARLEY_API_KEY</code>.</li>
+                <li>Click <strong>Deploy</strong> — Vercel hosts both the UI and <code>/api/proxy</code>!</li>
+                <li>Disable Demo Mode in the top bar and click <strong>Test Bridge</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <script>
+    /* =========================================================================
+       PARLEY CONTROL DECK — VANILLA JS APPLICATION ENGINE
+       ========================================================================= */
+    (() => {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // STATE & DEMO DATA
+      // -----------------------------------------------------------------------
+      const MUSIC_STYLES = [
+        'Lo-Fi', 'Pop', 'Hip-Hop', 'EDM', 'Jazz',
+        'Classical', 'Rock', 'Anime', 'Gaming', 'Ambient'
+      ];
+
+      const state = {
+        demoMode: true,
+        activeTab: 'bridge',
+        transport: 'vercel',
+        bridgeUrl: '/api/proxy',
+        bridgeSecret: 'parley_demo_secret_key_v6',
+        selectedGuildId: '100000000000000001',
+        uploadedFileName: null,
+        uploadedCode: '',
+        music: {
+          style: 'Lo-Fi',
+          playing: false,
+          paused: false,
+          volume: 80,
+          vcId: '987654321098765432'
+        },
+        guilds: {
+          '100000000000000001': {
+            id: '100000000000000001',
+            name: 'Parley HQ',
+            members: 1420,
+            parleyAI: {
+              enabled: true,
+              defaultModel: 'parley-mind',
+              webSearch: true,
+              mentionReply: true,
+              cooldown: 5,
+              style: 'Default',
+              nickname: 'Parley',
+              customPrompt: 'Be helpful, concise, and friendly. Reference server rules when asked.',
+              workerUrl: 'https://parley-mind.workers.dev',
+              websiteUrl: 'https://parley.bot',
+              autoLearn: true,
+              knowledge: [
+                { id: 1, text: 'Server events happen every Friday at 8 PM HKT.', source: 'Admin/Mod' },
+                { id: 2, text: 'Use #support-tickets for Wispbyte hosting help.', source: 'Admin/Mod' },
+                { id: 3, text: 'Bot prefix is / (slash commands) or @Parley mention.', source: 'Auto' }
+              ]
+            },
+            automod: {
+              enabled: true,
+              words: { enabled: true, pts: 2, mute: 10, heavy: 'none' },
+              spam: { enabled: true, rate: 5, pts: 1, mute: 5, heavy: 'none' },
+              links: { enabled: true, pts: 2, mute: 15, heavy: 'kick' },
+              caps: { enabled: false, pts: 1, mute: 0, heavy: 'none' },
+              escalation: { enabled: true, threshold: 5, action: 'mute', mute: 60 },
+              badWords: ['scam-link', 'free-nitro', 'badword1'],
+              modlogChannel: '100000000000000099',
+              modlog: {
+                joins_leaves: true,
+                bot_lifecycle: true,
+                boosts: true,
+                moderation: true,
+                messages: false
+              }
+            },
+            extras: {
+              welcomeColor: '#3CC9BD',
+              welcomeChannel: '100000000000000010',
+              welcomeDm: true,
+              leaveDm: false,
+              dmFormat: 'embed',
+              statusTz: 'Asia/Hong_Kong',
+              autoSends: [
+                { id: 1, channel: '100000000000000010', message: 'Welcome to Parley HQ! Check #rules and say hi.', interval: 12, paused: false },
+                { id: 2, channel: '100000000000000022', message: 'Reminder: Vote for Parley Bot to earn 2x XP!', interval: 24, paused: false }
+              ]
+            }
+          },
+          '100000000000000002': {
+            id: '100000000000000002',
+            name: 'Wispbyte Builders',
+            members: 485,
+            parleyAI: {
+              enabled: true,
+              defaultModel: 'chatgpt',
+              webSearch: false,
+              mentionReply: true,
+              cooldown: 8,
+              style: 'Polite',
+              nickname: 'WispHelper',
+              customPrompt: 'Assist users with Node.js and discord.js v14 debugging.',
+              workerUrl: 'https://parley-mind.workers.dev',
+              websiteUrl: 'https://parley.bot',
+              autoLearn: false,
+              knowledge: [
+                { id: 1, text: 'Always bind HTTP servers to 0.0.0.0 on Wispbyte.', source: 'Admin/Mod' }
+              ]
+            },
+            automod: {
+              enabled: true,
+              words: { enabled: true, pts: 3, mute: 30, heavy: 'kick' },
+              spam: { enabled: true, rate: 6, pts: 1, mute: 5, heavy: 'none' },
+              links: { enabled: false, pts: 1, mute: 0, heavy: 'none' },
+              caps: { enabled: false, pts: 1, mute: 0, heavy: 'none' },
+              escalation: { enabled: true, threshold: 6, action: 'ban', mute: 60 },
+              badWords: ['phishing'],
+              modlogChannel: '200000000000000099',
+              modlog: {
+                joins_leaves: true,
+                bot_lifecycle: false,
+                boosts: true,
+                moderation: true,
+                messages: true
+              }
+            },
+            extras: {
+              welcomeColor: '#2ecc71',
+              welcomeChannel: '200000000000000010',
+              welcomeDm: false,
+              leaveDm: false,
+              dmFormat: 'text',
+              statusTz: 'UTC',
+              autoSends: []
+            }
+          }
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // UTILITY HELPERS (TOASTS, CLIPBOARD, DOWNLOAD, LOGGING)
+      // -----------------------------------------------------------------------
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg, type = 'info') {
+        const container = $('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(20px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function copyText(text, label = 'Copied to clipboard!') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(label, 'success');
+        } catch (err) {
+          showToast('Copy failed — please select and copy manually.', 'error');
+        }
+      }
+
+      function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function logConsole(message, level = 'info') {
+        const box = $('bridgeConsole');
+        const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        const line = document.createElement('div');
+        line.className = 'log-line';
+        line.innerHTML = `<span class="log-time">[${now}]</span><span class="log-${level}">${escapeHtml(message)}</span>`;
+        box.appendChild(line);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function generateHexSecret(bytes = 32) {
+        const arr = new Uint8Array(bytes);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      // -----------------------------------------------------------------------
+      // BRIDGE API CLIENT
+      // -----------------------------------------------------------------------
+      async function apiCall(endpoint, method = 'GET', body = null) {
+        const t0 = performance.now();
+        if (state.demoMode) {
+          await new Promise(r => setTimeout(r, 120 + Math.random() * 110));
+          const ms = Math.round(performance.now() - t0);
+          logConsole(`[DEMO] ${method} ${endpoint} → 200 OK (${ms}ms)`, 'ok');
+          return { ok: true, status: 200, ms, cors: 'Access-Control-Allow-Origin: *', data: { ok: true, demo: true } };
+        }
+
+        const base = state.bridgeUrl.replace(/\/+$/, '');
+        const url = base.endsWith('/api/proxy')
+          ? `${base}?path=${encodeURIComponent(endpoint)}`
+          : `${base}${endpoint}`;
+
+        try {
+          const res = await fetch(url, {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Parley-Secret': state.bridgeSecret
+            },
+            body: body ? JSON.stringify(body) : undefined
+          });
+          const ms = Math.round(performance.now() - t0);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            logConsole(`${method} ${endpoint} → ${res.status} OK (${ms}ms)`, 'ok');
+            updateStatusUI('connected', ms);
+          } else {
+            logConsole(`${method} ${endpoint} → HTTP ${res.status} (${ms}ms)`, 'err');
+            updateStatusUI('disconnected', ms);
+          }
+          return { ok: res.ok, status: res.status, ms, data };
+        } catch (err) {
+          const ms = Math.round(performance.now() - t0);
+          logConsole(`${method} ${endpoint} FAILED: ${err.message}`, 'err');
+          updateStatusUI('disconnected', 0);
+          return { ok: false, status: 0, ms, error: err.message };
+        }
+      }
+
+      function updateStatusUI(mode, ping = 24) {
+        const dot = $('statusDot');
+        const text = $('statusText');
+        const pingEl = $('statusPing');
+        dot.className = 'dot ' + mode;
+        if (mode === 'demo') text.textContent = 'Demo Mode';
+        else if (mode === 'connected') text.textContent = 'Connected';
+        else text.textContent = 'Disconnected';
+        pingEl.textContent = ping ? `${ping} ms` : '-- ms';
+      }
+
+      // -----------------------------------------------------------------------
+      // NAVIGATION & MOBILE SIDEBAR
+      // -----------------------------------------------------------------------
+      const tabTitles = {
+        bridge: 'Bridge & Overview',
+        patcher: 'Upload & Fix Patcher',
+        ai: 'Parley AI & Server Knowledge Base',
+        automod: 'AutoMod & Modlog Studio',
+        extras: 'Welcome, VC Music & Extras',
+        deploy: 'Deploy Blueprint (GitHub Pages × Vercel)'
+      };
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+          pane.classList.toggle('active', pane.id === `tab-${tabId}`);
+        });
+        $('headerPageTitle').textContent = tabTitles[tabId] || 'Parley Control Deck';
+        $('sharedGuildBar').style.display = ['ai', 'automod', 'extras'].includes(tabId) ? 'flex' : 'none';
+        closeMobileSidebar();
+        if (tabId === 'extras') drawMemberCard();
+      }
+
+      function closeMobileSidebar() {
+        $('sidebar').classList.remove('open');
+        $('sidebarBackdrop').classList.remove('open');
+      }
+
+      $('sidebarNav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+
+      $('mobileMenuBtn').addEventListener('click', () => {
+        $('sidebar').classList.toggle('open');
+        $('sidebarBackdrop').classList.toggle('open');
+      });
+      $('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // -----------------------------------------------------------------------
+      // TOP BAR ACTIONS
+      // -----------------------------------------------------------------------
+      $('demoModeToggle').addEventListener('change', (e) => {
+        state.demoMode = e.target.checked;
+        updateStatusUI(state.demoMode ? 'demo' : 'disconnected', state.demoMode ? 24 : 0);
+        showToast(state.demoMode ? 'Demo Mode enabled — all widgets simulated locally.' : 'Live Mode enabled — requests will hit your Bridge URL.', state.demoMode ? 'warn' : 'info');
+      });
+
+      $('topTestBridgeBtn').addEventListener('click', () => testBridgeHealth());
+
+      $('downloadSelfBtn').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('index.html', html, 'text/html;charset=utf-8');
+        showToast('Downloaded index.html — ready for GitHub Pages or Vercel!', 'success');
+      });
+
+      // -----------------------------------------------------------------------
+      // TAB 1: MULTI-TRANSPORT BRIDGE & OPERATIONS
+      // -----------------------------------------------------------------------
+      const transportDefaults = {
+        vercel: { label: 'Vercel Proxy', url: '/api/proxy' },
+        cloudflare: { label: 'Cloudflare Tunnel', url: 'https://your-bot.trycloudflare.com' },
+        alttunnel: { label: 'Alt Tunnel', url: 'https://your-tunnel.a.pinggy.link' },
+        direct: { label: 'Direct Endpoint', url: 'http://localhost:3000' }
+      };
+
+      $('transportGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('.transport-card');
+        if (!card) return;
+        const t = card.dataset.transport;
+        state.transport = t;
+        document.querySelectorAll('.transport-card').forEach(c => c.classList.toggle('selected', c === card));
+        $('activeTransportLabel').textContent = transportDefaults[t].label;
+        $('bridgeUrlInput').value = transportDefaults[t].url;
+        state.bridgeUrl = transportDefaults[t].url;
+        logConsole(`Switched transport to ${transportDefaults[t].label} (${state.bridgeUrl})`, 'info');
+      });
+
+      $('toggleSecretBtn').addEventListener('click', () => {
+        const inp = $('bridgeSecretInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      $('copySecretBtn').addEventListener('click', () => {
+        copyText($('bridgeSecretInput').value, 'API Secret copied!');
+      });
+
+      $('saveBridgeBtn').addEventListener('click', () => {
+        state.bridgeUrl = $('bridgeUrlInput').value.trim();
+        state.bridgeSecret = $('bridgeSecretInput').value.trim();
+        try {
+          localStorage.setItem('parley_deck_bridge', JSON.stringify({
+            transport: state.transport,
+            bridgeUrl: state.bridgeUrl,
+            bridgeSecret: state.bridgeSecret
+          }));
+          showToast('Bridge settings saved to localStorage!', 'success');
+          logConsole('Saved bridge configuration to localStorage.', 'ok');
+        } catch {
+          showToast('Could not access localStorage.', 'warn');
+        }
+      });
+
+      async function testBridgeHealth() {
+        state.bridgeUrl = $('bridgeUrlInput').value.trim();
+        state.bridgeSecret = $('bridgeSecretInput').value.trim();
+        const res = await apiCall('/api/v1/health', 'GET');
+        if (res.ok) {
+          showToast(`Bridge healthy! HTTP ${res.status} • ${res.ms}ms`, 'success');
+          $('telPing').textContent = `${res.ms} ms`;
+        } else {
+          showToast(`Bridge unreachable (${res.error || 'HTTP ' + res.status})`, 'error');
+        }
+      }
+
+      $('pingVerifyBtn').addEventListener('click', testBridgeHealth);
+      $('clearConsoleBtn').addEventListener('click', () => { $('bridgeConsole').innerHTML = ''; });
+
+      $('opRefreshVcs').addEventListener('click', async () => {
+        await apiCall(`/api/v1/guild/${state.selectedGuildId}/status-vc/refresh`, 'POST');
+        showToast('Server Status VCs refreshed!', 'success');
+      });
+
+      $('opExportDb').addEventListener('click', () => {
+        const backup = JSON.stringify({ exportedAt: new Date().toISOString(), guilds: state.guilds }, null, 2);
+        downloadFile('database.backup.json', backup, 'application/json');
+        logConsole('Exported database.backup.json snapshot.', 'ok');
+        showToast('Downloaded database.backup.json', 'success');
+      });
+
+      $('opReloadCfg').addEventListener('click', async () => {
+        await apiCall('/api/v1/status', 'GET');
+        showToast('Bot configuration reloaded!', 'success');
+      });
+
+      $('opRestartBot').addEventListener('click', async () => {
+        await apiCall(`/api/v1/guild/${state.selectedGuildId}/restart`, 'POST');
+        showToast('Graceful restart signal sent to Wispbyte process.', 'warn');
+      });
+
+      // -----------------------------------------------------------------------
+      // TAB 2: UPLOAD & FIX PATCHER (REAL FILE UPLOAD + DIAGNOSTICS + BUILDER)
+      // -----------------------------------------------------------------------
+      $('patchSecretInput').value = generateHexSecret(32);
+
+      const SAMPLE_BOT_CODE = `// Sample Parley Discord Bot v6.0.0 (discord.js v14)
+const fs = require('fs');
+const { Client, GatewayIntentBits } = require('discord.js');
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
+});
+
+let db = { guilds: {}, meta: { bootCount: 1, xpMultiplier: 1.5 } };
+function saveDB() {
+  fs.writeFileSync('./database.json', JSON.stringify(db, null, 2));
+}
+function ensureGuild(id) {
+  if (!db.guilds[id]) db.guilds[id] = { parleyAI: { enabled: true }, automod: { enabled: true } };
+  return db.guilds[id];
+}
+
+client.once('ready', () => {
+  console.log(\`Logged in as \${client.user.tag}\`);
+});
+
+client.login(process.env.BOT_TOKEN);
+`;
+
+      function inspectBotCode(code, filename) {
+        state.uploadedCode = code;
+        state.uploadedFileName = filename;
+
+        const banner = $('fileInfoBanner');
+        banner.style.display = 'block';
+        banner.innerHTML = `✅ Loaded <strong>${escapeHtml(filename)}</strong> (${(code.length / 1024).toFixed(1)} KB • ${code.split('\n').length} lines)`;
+
+        const hasDiscord = /discord\.js|new\s+Client\s*\(/i.test(code);
+        const hasDb = /database\.json|saveDB|ensureGuild/i.test(code);
+
+        // Brace balance check
+        let opens = 0, closes = 0;
+        for (const ch of code) {
+          if (ch === '{') opens++;
+          else if (ch === '}') closes++;
+        }
+        const bracesOk = opens === closes && opens > 0;
+
+        const hasPrevPatch = /PARLEY_BRIDGE_PATCH_START/.test(code);
+        const hasHttpBind = /http\.createServer|\.listen\s*\(/i.test(code) && !hasPrevPatch;
+
+        $('diagList').innerHTML = `
+          <div class="diag-item">
+            <span>${hasDiscord && hasDb ? '✅' : '⚠️'}</span>
+            <div><strong>Discord.js Client &amp; database.json</strong>
+            <div style="color:var(--text-muted); font-size:11.5px;">${hasDiscord ? 'Client detected' : 'Client not found'} • ${hasDb ? 'DB helpers detected' : 'DB helpers not found'}</div></div>
+          </div>
+          <div class="diag-item">
+            <span>${bracesOk ? '✅' : '🚨'}</span>
+            <div><strong>Syntax &amp; Brace Balance</strong>
+            <div style="color:var(--text-muted); font-size:11.5px;">${bracesOk ? `Balanced (${opens} blocks)` : `Mismatch! {=${opens} vs }=${closes} — file may be truncated!`}</div></div>
+          </div>
+          <div class="diag-item">
+            <span>${hasPrevPatch ? '♻️' : '🆕'}</span>
+            <div><strong>Previous Parley Bridge Patch</strong>
+            <div style="color:var(--text-muted); font-size:11.5px;">${hasPrevPatch ? 'Existing patch found — will cleanly upgrade without duplication.' : 'Clean file — ready for fresh injection.'}</div></div>
+          </div>
+          <div class="diag-item">
+            <span>${hasHttpBind ? '⚠️' : '✅'}</span>
+            <div><strong>Existing HTTP / Port Bindings</strong>
+            <div style="color:var(--text-muted); font-size:11.5px;">${hasHttpBind ? 'Existing .listen() detected — patch will guard against EADDRINUSE.' : 'No conflicting HTTP server bindings found.'}</div></div>
+          </div>
+        `;
+      }
+
+      function buildPatchBlock() {
+        const port = parseInt($('patchPortInput').value, 10) || 3000;
+        const secret = $('patchSecretInput').value.trim() || 'CHANGE_ME_SECRET';
+        const cors = $('patchCorsInput').value.trim() || '*';
+        const tunnel = $('patchTunnelSelect').value;
+        const bindAll = $('optBindAll').checked;
+        const restApi = $('optRestApi').checked;
+        const atomicDb = $('optAtomicDb').checked;
+        const watchdog = $('optWatchdog').checked;
+
+        let tunnelSnippet = '';
+        if (tunnel === 'pinggy') {
+          tunnelSnippet = `  // Optional Pinggy SSH Reverse Tunnel
+  try {
+    const { spawn } = require('child_process');
+    const t = spawn('ssh', ['-p', '443', '-R0:localhost:' + PORT, '-o', 'StrictHostKeyChecking=no', 'a.pinggy.io']);
+    t.stdout.on('data', d => console.log('[Pinggy]', d.toString().trim()));
+  } catch (e) { console.warn('[Pinggy] Skipped:', e.message); }\n`;
+        } else if (tunnel === 'cloudflared') {
+          tunnelSnippet = `  // Optional Cloudflared Quick Tunnel
+  try {
+    const { spawn } = require('child_process');
+    const t = spawn('cloudflared', ['tunnel', '--url', 'http://127.0.0.1:' + PORT]);
+    t.stderr.on('data', d => console.log('[Cloudflared]', d.toString().trim()));
+  } catch (e) { console.warn('[Cloudflared] Skipped:', e.message); }\n`;
+        } else if (tunnel === 'localtunnel') {
+          tunnelSnippet = `  // Optional LocalTunnel
+  try {
+    const { spawn } = require('child_process');
+    const t = spawn('npx', ['--yes', 'localtunnel', '--port', String(PORT)]);
+    t.stdout.on('data', d => console.log('[LocalTunnel]', d.toString().trim()));
+  } catch (e) { console.warn('[LocalTunnel] Skipped:', e.message); }\n`;
+        }
+
+        return `// ==================== PARLEY_BRIDGE_PATCH_START ====================
+// Auto-generated by Parley Control Deck (Zero external npm dependencies)
+(function initParleyWispbyteBridge() {
+  const http = require('http');
+  const fs = require('fs');
+  const crypto = require('crypto');
+
+  const HOST = '${bindAll ? '0.0.0.0' : '127.0.0.1'}';
+  const PORT = Number(process.env.SERVER_PORT || process.env.PORT || ${port});
+  const API_SECRET = process.env.PARLEY_API_KEY || '${secret}';
+  const ALLOWED_ORIGIN = '${cors}';
+${watchdog ? `
+  // Memory Watchdog & Unhandled Error Guard
+  process.on('unhandledRejection', (err) => console.error('[ParleyGuard] UnhandledRejection:', err));
+  process.on('uncaughtException', (err) => console.error('[ParleyGuard] UncaughtException:', err));
+  setInterval(() => {
+    const rssMb = (process.memoryUsage().rss / 1048576).toFixed(1);
+    if (Number(rssMb) > 450) console.warn('[ParleyWatchdog] High RSS memory:', rssMb, 'MB');
+  }, 60000).unref();
+` : ''}${atomicDb ? `
+  // Safe Atomic database.json Writer + Auto-Backup
+  global.safeSaveParleyDB = function(data) {
+    try {
+      const tmp = './database.json.tmp';
+      fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+      if (fs.existsSync('./database.json')) fs.copyFileSync('./database.json', './database.json.bak');
+      fs.renameSync(tmp, './database.json');
+    } catch (e) { console.error('[ParleyDB] Atomic write failed:', e.message); }
+  };
+` : ''}${restApi ? `
+  // Zero-Dependency REST API Bridge
+  const server = http.createServer((req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Parley-Secret');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+
+    const provided = req.headers['x-parley-secret'] || '';
+    const valid = provided.length === API_SECRET.length &&
+      crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(API_SECRET));
+    if (!valid) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: false, error: 'Unauthorized' }));
+    }
+
+    const url = new URL(req.url, 'http://localhost');
+    const send = (code, obj) => {
+      res.writeHead(code, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(obj));
+    };
+
+    if (url.pathname === '/api/v1/health') {
+      return send(200, { ok: true, uptime: process.uptime(), rssMB: +(process.memoryUsage().rss / 1048576).toFixed(1) });
+    }
+    if (url.pathname === '/api/v1/status') {
+      return send(200, { ok: true, node: process.version, uptime: process.uptime() });
+    }
+    if (url.pathname === '/api/v1/guilds') {
+      return send(200, { ok: true, guilds: typeof db !== 'undefined' ? Object.keys(db.guilds || {}) : [] });
+    }
+    if (url.pathname.endsWith('/restart') && req.method === 'POST') {
+      send(200, { ok: true, message: 'Restarting...' });
+      return setTimeout(() => process.exit(0), 400);
+    }
+
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const payload = body ? JSON.parse(body) : {};
+        return send(200, { ok: true, path: url.pathname, received: payload });
+      } catch (e) {
+        return send(400, { ok: false, error: 'Invalid JSON' });
+      }
+    });
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') console.error('[ParleyBridge] Port', PORT, 'already in use!');
+    else console.error('[ParleyBridge] Server error:', err.message);
+  });
+
+  server.listen(PORT, HOST, () => {
+    console.log(\`[ParleyBridge] Listening on http://\${HOST}:\${PORT}\`);
+  });
+` : ''}${tunnelSnippet}})();
+// ===================== PARLEY_BRIDGE_PATCH_END =====================`;
+      }
+
+      function highlightCode(code) {
+        return escapeHtml(code)
+          .replace(/(\/\/[^\n]*)/g, '<span class="hl-com">$1</span>')
+          .replace(/('[^']*'|`[^`]*`)/g, '<span class="hl-str">$1</span>')
+          .replace(/\b(const|let|var|function|return|if|else|try|catch|new|typeof)\b/g, '<span class="hl-kw">$1</span>')
+          .replace(/\b(\d+)\b/g, '<span class="hl-num">$1</span>');
+      }
+
+      function refreshPatchPreview() {
+        $('patchCodePreview').innerHTML = highlightCode(buildPatchBlock());
+      }
+
+      ['patchPortInput', 'patchSecretInput', 'patchCorsInput', 'patchTunnelSelect', 'optBindAll', 'optRestApi', 'optAtomicDb', 'optWatchdog']
+        .forEach(id => $(id).addEventListener('input', refreshPatchPreview));
+
+      $('genSecretBtn').addEventListener('click', () => {
+        $('patchSecretInput').value = generateHexSecret(32);
+        refreshPatchPreview();
+        showToast('Generated new 32-byte cryptographic secret!', 'success');
+      });
+
+      // File upload handlers
+      const dropZone = $('dropZone');
+      const fileInput = $('botFileInput');
+
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleBotFile(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleBotFile(e.target.files[0]);
+      });
+
+      function handleBotFile(file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          inspectBotCode(ev.target.result, file.name);
+          showToast(`Scanned ${file.name} successfully!`, 'success');
+        };
+        reader.readAsText(file);
+      }
+
+      $('loadSampleBotBtn').addEventListener('click', () => {
+        inspectBotCode(SAMPLE_BOT_CODE, 'sample-index.js');
+        showToast('Loaded sample Parley Bot snippet!', 'info');
+      });
+
+      $('copyPatchOnlyBtn').addEventListener('click', () => {
+        copyText(buildPatchBlock(), 'Patch block copied to clipboard!');
+      });
+
+      $('applyDownloadIndexBtn').addEventListener('click', () => {
+        const baseCode = state.uploadedCode || SAMPLE_BOT_CODE;
+        const patch = buildPatchBlock();
+        const cleaned = baseCode.replace(/\/\/ ==================== PARLEY_BRIDGE_PATCH_START ====================[\s\S]*?\/\/ ===================== PARLEY_BRIDGE_PATCH_END =====================/g, '').trim();
+        const finalCode = cleaned + '\n\n' + patch + '\n';
+        downloadFile('index.js', finalCode, 'application/javascript;charset=utf-8');
+        showToast('Patched index.js downloaded — ready for Wispbyte!', 'success');
+      });
+
+      // Vercel & Proxy Blueprint Downloads
+      const VERCEL_JSON_CONTENT = JSON.stringify({
+        version: 2,
+        rewrites: [
+          { source: '/api/proxy', destination: '/api/proxy.js' },
+          { source: '/(.*)', destination: '/index.html' }
+        ],
+        headers: [
+          {
+            source: '/(.*)',
+            headers: [
+              { key: 'X-Frame-Options', value: 'DENY' },
+              { key: 'X-Content-Type-Options', value: 'nosniff' },
+              { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }
+            ]
+          }
+        ]
+      }, null, 2);
+
+      const API_PROXY_JS_CONTENT = `// api/proxy.js — Vercel Serverless HTTPS → Wispbyte HTTP Bridge
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Parley-Secret');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
+  const targetBase = process.env.WISPBYTE_URL;
+  const apiKey = process.env.PARLEY_API_KEY;
+  if (!targetBase || !apiKey) {
+    return res.status(500).json({ ok: false, error: 'Missing WISPBYTE_URL or PARLEY_API_KEY env vars' });
+  }
+
+  const subPath = req.query.path || '/api/v1/health';
+  const targetUrl = targetBase.replace(/\\/+$/, '') + subPath;
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      method: req.method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Parley-Secret': req.headers['x-parley-secret'] || apiKey
+      },
+      body: req.method === 'POST' ? JSON.stringify(req.body || {}) : undefined
+    });
+    const text = await upstream.text();
+    res.status(upstream.status).setHeader('Content-Type', 'application/json').send(text);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: 'Wispbyte unreachable: ' + err.message });
+  }
+}
+`;
+
+      $('downloadVercelJsonBtn').addEventListener('click', () => {
+        downloadFile('vercel.json', VERCEL_JSON_CONTENT, 'application/json');
+        showToast('Downloaded vercel.json!', 'success');
+      });
+      $('downloadProxyJsBtn').addEventListener('click', () => {
+        downloadFile('proxy.js', API_PROXY_JS_CONTENT, 'application/javascript');
+        showToast('Downloaded proxy.js (place inside /api/proxy.js)!', 'success');
+      });
+      $('bpDownloadVercelBtn').addEventListener('click', () => $('downloadVercelJsonBtn').click());
+      $('bpDownloadProxyBtn').addEventListener('click', () => $('downloadProxyJsBtn').click());
+
+      // -----------------------------------------------------------------------
+      // SHARED GUILD SELECTOR & SYNC (TABS 3, 4, 5)
+      // -----------------------------------------------------------------------
+      function getGuild() {
+        return state.guilds[state.selectedGuildId];
+      }
+
+      function populateGuildSelector() {
+        const sel = $('guildSelector');
+        sel.innerHTML = '';
+        Object.values(state.guilds).forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g.id;
+          opt.textContent = `${g.name} (${g.members} members)`;
+          sel.appendChild(opt);
+        });
+        sel.value = state.selectedGuildId;
+        loadGuildIntoUI();
+      }
+
+      $('guildSelector').addEventListener('change', (e) => {
+        state.selectedGuildId = e.target.value;
+        loadGuildIntoUI();
+      });
+
+      function loadGuildIntoUI() {
+        const g = getGuild();
+        $('activeGuildMeta').textContent = `${g.name} • ${g.members.toLocaleString()} members`;
+
+        // Tab 3: Parley AI
+        $('aiEnabled').checked = g.parleyAI.enabled;
+        $('aiWebSearch').checked = g.parleyAI.webSearch;
+        $('aiMentionReply').checked = g.parleyAI.mentionReply;
+        $('aiModel').value = g.parleyAI.defaultModel;
+        $('aiStyle').value = g.parleyAI.style;
+        $('aiCooldown').value = g.parleyAI.cooldown;
+        $('aiNickname').value = g.parleyAI.nickname;
+        $('aiWorkerUrl').value = g.parleyAI.workerUrl;
+        $('aiWebsiteUrl').value = g.parleyAI.websiteUrl;
+        $('aiCustomPrompt').value = g.parleyAI.customPrompt;
+        $('aiAutoLearn').checked = g.parleyAI.autoLearn;
+        renderKnowledgeTable();
+
+        // Tab 4: AutoMod & Modlog
+        const am = g.automod;
+        $('amMaster').checked = am.enabled;
+        $('amWordsEn').checked = am.words.enabled;
+        $('amWordsPts').value = am.words.pts;
+        $('amWordsMute').value = am.words.mute;
+        $('amWordsHeavy').value = am.words.heavy;
+
+        $('amSpamEn').checked = am.spam.enabled;
+        $('amSpamRate').value = am.spam.rate;
+        $('amSpamRateVal').textContent = am.spam.rate;
+        $('amSpamPts').value = am.spam.pts;
+        $('amSpamMute').value = am.spam.mute;
+        $('amSpamHeavy').value = am.spam.heavy;
+
+        $('amLinksEn').checked = am.links.enabled;
+        $('amLinksPts').value = am.links.pts;
+        $('amLinksMute').value = am.links.mute;
+        $('amLinksHeavy').value = am.links.heavy;
+
+        $('amCapsEn').checked = am.caps.enabled;
+        $('amCapsPts').value = am.caps.pts;
+        $('amCapsMute').value = am.caps.mute;
+        $('amCapsHeavy').value = am.caps.heavy;
+
+        $('amEscEn').checked = am.escalation.enabled;
+        $('amEscThresh').value = am.escalation.threshold;
+        $('amEscAction').value = am.escalation.action;
+        $('amEscMute').value = am.escalation.mute;
+
+        $('modlogChannelId').value = am.modlogChannel;
+        $('mlJoins').checked = am.modlog.joins_leaves;
+        $('mlLifecycle').checked = am.modlog.bot_lifecycle;
+        $('mlBoosts').checked = am.modlog.boosts;
+        $('mlModeration').checked = am.modlog.moderation;
+        $('mlMessages').checked = am.modlog.messages;
+        renderBadWords();
+
+        // Tab 5: Welcome, Music & Extras
+        const ex = g.extras;
+        $('welcomeColorPicker').value = ex.welcomeColor;
+        $('welcomeColorHex').value = ex.welcomeColor;
+        $('welcomeChannelId').value = ex.welcomeChannel;
+        $('welcomeDmEn').checked = ex.welcomeDm;
+        $('leaveDmEn').checked = ex.leaveDm;
+        $('welcomeDmFormat').value = ex.dmFormat;
+        $('statusVcTz').value = ex.statusTz;
+        renderAutoSends();
+        drawMemberCard();
+      }
+
+      // -----------------------------------------------------------------------
+      // TAB 3: PARLEY AI & KNOWLEDGE BASE HANDLERS
+      // -----------------------------------------------------------------------
+      function renderKnowledgeTable() {
+        const g = getGuild();
+        const tbody = $('kbTableBody');
+        tbody.innerHTML = '';
+        if (!g.parleyAI.knowledge.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-dim);">No knowledge entries yet.</td></tr>';
+          return;
+        }
+        g.parleyAI.knowledge.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="mono" style="color:var(--accent);">#${item.id}</td>
+            <td>${escapeHtml(item.text)}</td>
+            <td><span class="badge ${item.source === 'Auto' ? 'badge-gold' : 'badge-teal'}">${escapeHtml(item.source)}</span></td>
+            <td><button class="btn btn-danger btn-sm" data-del-kb="${item.id}">Delete</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      $('addKbBtn').addEventListener('click', () => {
+        const inp = $('newKbInput');
+        const text = inp.value.trim();
+        if (!text) return showToast('Enter a knowledge fact first.', 'warn');
+        const kb = getGuild().parleyAI.knowledge;
+        const nextId = kb.length ? Math.max(...kb.map(k => k.id)) + 1 : 1;
+        kb.push({ id: nextId, text, source: 'Admin/Mod' });
+        inp.value = '';
+        renderKnowledgeTable();
+        showToast(`Added Knowledge Entry #${nextId}`, 'success');
+      });
+
+      $('kbTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-kb]');
+        if (!btn) return;
+        const id = Number(btn.dataset.delKb);
+        const g = getGuild();
+        g.parleyAI.knowledge = g.parleyAI.knowledge.filter(k => k.id !== id);
+        renderKnowledgeTable();
+        showToast(`Removed Knowledge Entry #${id}`, 'info');
+      });
+
+      $('saveAiBtn').addEventListener('click', async () => {
+        const g = getGuild();
+        g.parleyAI.enabled = $('aiEnabled').checked;
+        g.parleyAI.webSearch = $('aiWebSearch').checked;
+        g.parleyAI.mentionReply = $('aiMentionReply').checked;
+        g.parleyAI.defaultModel = $('aiModel').value;
+        g.parleyAI.style = $('aiStyle').value;
+        g.parleyAI.cooldown = Number($('aiCooldown').value) || 0;
+        g.parleyAI.nickname = $('aiNickname').value.trim();
+        g.parleyAI.workerUrl = $('aiWorkerUrl').value.trim();
+        g.parleyAI.websiteUrl = $('aiWebsiteUrl').value.trim();
+        g.parleyAI.customPrompt = $('aiCustomPrompt').value.trim();
+        g.parleyAI.autoLearn = $('aiAutoLearn').checked;
+
+        await apiCall(`/api/v1/guild/${g.id}/patch`, 'POST', { parleyAI: g.parleyAI });
+        showToast(`Saved Parley AI settings for ${g.name}!`, 'success');
+      });
+
+      // -----------------------------------------------------------------------
+      // TAB 4: AUTOMOD & MODLOG HANDLERS
+      // -----------------------------------------------------------------------
+      $('amSpamRate').addEventListener('input', (e) => {
+        $('amSpamRateVal').textContent = e.target.value;
+      });
+
+      function renderBadWords() {
+        const list = $('badWordsList');
+        const words = getGuild().automod.badWords;
+        list.innerHTML = '';
+        words.forEach((w, idx) => {
+          const pill = document.createElement('span');
+          pill.className = 'word-pill';
+          pill.innerHTML = `${escapeHtml(w)} <button type="button" data-del-word="${idx}">&times;</button>`;
+          list.appendChild(pill);
+        });
+      }
+
+      $('addBadWordBtn').addEventListener('click', () => {
+        const inp = $('newBadWordInput');
+        const w = inp.value.trim().toLowerCase();
+        if (!w) return;
+        const words = getGuild().automod.badWords;
+        if (!words.includes(w)) {
+          words.push(w);
+          renderBadWords();
+        }
+        inp.value = '';
+      });
+
+      $('badWordsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-word]');
+        if (!btn) return;
+        getGuild().automod.badWords.splice(Number(btn.dataset.delWord), 1);
+        renderBadWords();
+      });
+
+      $('saveAutomodBtn').addEventListener('click', async () => {
+        const g = getGuild();
+        const am = g.automod;
+        am.enabled = $('amMaster').checked;
+        am.words = { enabled: $('amWordsEn').checked, pts: +$('amWordsPts').value, mute: +$('amWordsMute').value, heavy: $('amWordsHeavy').value };
+        am.spam = { enabled: $('amSpamEn').checked, rate: +$('amSpamRate').value, pts: +$('amSpamPts').value, mute: +$('amSpamMute').value, heavy: $('amSpamHeavy').value };
+        am.links = { enabled: $('amLinksEn').checked, pts: +$('amLinksPts').value, mute: +$('amLinksMute').value, heavy: $('amLinksHeavy').value };
+        am.caps = { enabled: $('amCapsEn').checked, pts: +$('amCapsPts').value, mute: +$('amCapsMute').value, heavy: $('amCapsHeavy').value };
+        am.escalation = { enabled: $('amEscEn').checked, threshold: +$('amEscThresh').value, action: $('amEscAction').value, mute: +$('amEscMute').value };
+        am.modlogChannel = $('modlogChannelId').value.trim();
+        am.modlog = {
+          joins_leaves: $('mlJoins').checked,
+          bot_lifecycle: $('mlLifecycle').checked,
+          boosts: $('mlBoosts').checked,
+          moderation: $('mlModeration').checked,
+          messages: $('mlMessages').checked
+        };
+
+        await apiCall(`/api/v1/guild/${g.id}/patch`, 'POST', { automod: am });
+        showToast(`Saved AutoMod & Modlog settings for ${g.name}!`, 'success');
+      });
+
+      // -----------------------------------------------------------------------
+      // TAB 5: MEMBER CARD CANVAS, VC MUSIC & AUTOSENDS
+      // -----------------------------------------------------------------------
+      function drawMemberCard() {
+        const canvas = $('memberCardCanvas');
+        const ctx = canvas.getContext('2d');
+        const accent = $('welcomeColorHex').value || '#3CC9BD';
+        const g = getGuild();
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background rounded rect
+        ctx.fillStyle = '#0d1424';
+        roundRect(ctx, 4, 4, 512, 162, 16);
+        ctx.fill();
+
+        // Accent border
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, 4, 4, 512, 162, 16);
+        ctx.stroke();
+
+        // Left accent glow bar
+        ctx.fillStyle = accent;
+        roundRect(ctx, 18, 26, 6, 118, 3);
+        ctx.fill();
+
+        // Avatar circle
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(88, 85, 42, 0, Math.PI * 2);
+        ctx.fillStyle = '#18243a';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 30px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('P', 88, 86);
+        ctx.restore();
+
+        // Text content
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('WELCOME TO ' + g.name.toUpperCase(), 150, 56);
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText('NewMember#0001', 150, 88);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px Inter, sans-serif';
+        ctx.fillText(`Member #${g.members + 1} • Powered by Parley v6.0.0`, 150, 116);
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      $('welcomeColorPicker').addEventListener('input', (e) => {
+        $('welcomeColorHex').value = e.target.value;
+        drawMemberCard();
+      });
+      $('welcomeColorHex').addEventListener('input', (e) => {
+        if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+          $('welcomeColorPicker').value = e.target.value;
+          drawMemberCard();
+        }
+      });
+
+      $('saveExtrasBtn').addEventListener('click', async () => {
+        const g = getGuild();
+        g.extras.welcomeColor = $('welcomeColorHex').value;
+        g.extras.welcomeChannel = $('welcomeChannelId').value.trim();
+        g.extras.welcomeDm = $('welcomeDmEn').checked;
+        g.extras.leaveDm = $('leaveDmEn').checked;
+        g.extras.dmFormat = $('welcomeDmFormat').value;
+        g.extras.statusTz = $('statusVcTz').value;
+        await apiCall(`/api/v1/guild/${g.id}/patch`, 'POST', { extras: g.extras });
+        showToast('Saved Welcome & Extras settings!', 'success');
+      });
+
+      // Music styles
+      function renderMusicStyles() {
+        const grid = $('musicStyleGrid');
+        grid.innerHTML = '';
+        MUSIC_STYLES.forEach(style => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'music-btn' + (state.music.style === style ? ' active' : '');
+          btn.textContent = style;
+          btn.addEventListener('click', () => {
+            state.music.style = style;
+            renderMusicStyles();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      $('musicVolSlider').addEventListener('input', (e) => {
+        state.music.volume = Number(e.target.value);
+        $('musicVolVal').textContent = `${state.music.volume}%`;
+      });
+
+      $('musicPlayBtn').addEventListener('click', async () => {
+        state.music.playing = true;
+        state.music.paused = false;
+        $('musicStateBadge').textContent = `Playing: ${state.music.style}`;
+        $('musicStateBadge').className = 'badge badge-green';
+        await apiCall(`/api/v1/guild/${state.selectedGuildId}/music`, 'POST', {
+          action: 'play', style: state.music.style, volume: state.music.volume, vcId: $('musicVcId').value.trim()
+        });
+        showToast(`Playing ${state.music.style} at ${state.music.volume}% volume!`, 'success');
+      });
+
+      $('musicPauseBtn').addEventListener('click', async () => {
+        state.music.paused = !state.music.paused;
+        $('musicStateBadge').textContent = state.music.paused ? 'Paused' : `Playing: ${state.music.style}`;
+        $('musicStateBadge').className = state.music.paused ? 'badge badge-gold' : 'badge badge-green';
+        await apiCall(`/api/v1/guild/${state.selectedGuildId}/music`, 'POST', { action: 'pause' });
+        showToast(state.music.paused ? 'Music paused.' : 'Music resumed.', 'info');
+      });
+
+      $('musicStopBtn').addEventListener('click', async () => {
+        state.music.playing = false;
+        state.music.paused = false;
+        $('musicStateBadge').textContent = 'Stopped';
+        $('musicStateBadge').className = 'badge badge-teal';
+        await apiCall(`/api/v1/guild/${state.selectedGuildId}/music`, 'POST', { action: 'stop' });
+        showToast('Music stopped & disconnected from VC.', 'info');
+      });
+
+      $('forceRefreshStatusVcBtn').addEventListener('click', async () => {
+        await apiCall(`/api/v1/guild/${state.selectedGuildId}/status-vc/refresh`, 'POST');
+        showToast('Forced Server Status VC refresh!', 'success');
+      });
+
+      // AutoSends
+      function renderAutoSends() {
+        const list = getGuild().extras.autoSends;
+        const tbody = $('autoSendTableBody');
+        tbody.innerHTML = '';
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-dim);">No recurring AutoSends scheduled.</td></tr>';
+          return;
+        }
+        list.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="mono">${escapeHtml(item.channel)}</td>
+            <td>${escapeHtml(item.message)}</td>
+            <td class="mono">Every ${item.interval}h</td>
+            <td><span class="badge ${item.paused ? 'badge-gold' : 'badge-green'}">${item.paused ? 'Paused' : 'Active'}</span></td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-sm" data-toggle-as="${item.id}">${item.paused ? 'Resume' : 'Pause'}</button>
+              <button class="btn btn-danger btn-sm" data-del-as="${item.id}">Remove</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      $('addAutoSendBtn').addEventListener('click', () => {
+        const channel = $('asChannelInput').value.trim();
+        const message = $('asMessageInput').value.trim();
+        const interval = Number($('asIntervalInput').value);
+        if (!channel || !message) return showToast('Provide both Channel ID and Message.', 'warn');
+        if (isNaN(interval) || interval < 1) return showToast('Minimum AutoSend interval is 1 hour.', 'error');
+        const list = getGuild().extras.autoSends;
+        const nextId = list.length ? Math.max(...list.map(x => x.id)) + 1 : 1;
+        list.push({ id: nextId, channel, message, interval, paused: false });
+        $('asChannelInput').value = '';
+        $('asMessageInput').value = '';
+        renderAutoSends();
+        showToast(`Scheduled AutoSend every ${interval}h!`, 'success');
+      });
+
+      $('autoSendTableBody').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-as]');
+        const delBtn = e.target.closest('[data-del-as]');
+        const list = getGuild().extras.autoSends;
+        if (toggleBtn) {
+          const item = list.find(x => x.id === Number(toggleBtn.dataset.toggleAs));
+          if (item) { item.paused = !item.paused; renderAutoSends(); }
+        } else if (delBtn) {
+          getGuild().extras.autoSends = list.filter(x => x.id !== Number(delBtn.dataset.delAs));
+          renderAutoSends();
+          showToast('Removed AutoSend schedule.', 'info');
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // TAB 6: COPY STEP BUTTONS
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('.copy-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy, 'Snippet copied!'));
+      });
+
+      // -----------------------------------------------------------------------
+      // INITIALIZATION
+      // -----------------------------------------------------------------------
+      function init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('parley_deck_bridge') || 'null');
+          if (saved) {
+            state.transport = saved.transport || 'vercel';
+            state.bridgeUrl = saved.bridgeUrl || '/api/proxy';
+            state.bridgeSecret = saved.bridgeSecret || state.bridgeSecret;
+            $('bridgeUrlInput').value = state.bridgeUrl;
+            $('bridgeSecretInput').value = state.bridgeSecret;
+            document.querySelectorAll('.transport-card').forEach(c => {
+              c.classList.toggle('selected', c.dataset.transport === state.transport);
+            });
+            $('activeTransportLabel').textContent = transportDefaults[state.transport]?.label || 'Vercel Proxy';
+          }
+        } catch {}
+
+        populateGuildSelector();
+        renderMusicStyles();
+        refreshPatchPreview();
+        logConsole('Parley Control Deck v6.0.0 initialized in Demo Mode.', 'info');
+        logConsole('Ready to test bridge or patch your Wispbyte index.js.', 'ok');
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
