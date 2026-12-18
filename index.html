@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parley Bot — Wispbyte Code Patcher</title>
+<title>Parley Bot — All-in-One Master Patcher (v4.0)</title>
 <style>
   :root {
     --bg-darkest: #202225;
@@ -25,42 +25,99 @@
     background: var(--bg-darkest);
     color: var(--text);
     min-height: 100vh;
-    padding: 32px 16px;
+    padding: 28px 16px;
   }
-  .wrap { max-width: 820px; margin: 0 auto; }
+  .wrap { max-width: 880px; margin: 0 auto; }
   .header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
   }
   .header h1 { font-size: 20px; font-weight: 700; color: #fff; }
   .badge {
-    background: var(--blurple); color: #fff; font-size: 12px; font-weight: 600;
+    background: var(--green); color: #fff; font-size: 12px; font-weight: 700;
     padding: 4px 10px; border-radius: 4px;
+  }
+  .notice {
+    background: rgba(250, 166, 26, 0.12);
+    border: 1px solid rgba(250, 166, 26, 0.45);
+    color: #ffd480;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    line-height: 1.45;
   }
   .card {
     background: var(--bg-dark); border: 1px solid var(--border);
     border-radius: 6px; padding: 20px; margin-bottom: 18px;
   }
-  .card h2 { font-size: 15px; color: #fff; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 15px; color: #fff; text-transform: uppercase; letter-spacing: .4px; }
+  .sub-head {
+    font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase;
+    letter-spacing: .5px; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .sub-head.first { margin-top: 4px; padding-top: 0; border-top: none; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--bg-main); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--blurple); color: #fff; border-color: var(--blurple); }
   .dropzone {
-    border: 2px dashed var(--border); border-radius: 6px; padding: 36px 20px;
+    position: relative;
+    border: 2px dashed var(--border); border-radius: 6px; padding: 32px 20px;
     text-align: center; cursor: pointer; background: var(--bg-main); transition: border-color .15s;
+    overflow: hidden;
   }
   .dropzone.over, .dropzone:hover { border-color: var(--blurple); }
-  .dropzone p { font-size: 14px; color: var(--text); margin-bottom: 6px; }
-  .dropzone small { color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
-  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
-  input[type="text"], input[type="number"] {
-    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
-    color: #fff; padding: 9px 11px; border-radius: 4px; font-size: 14px;
+  .dropzone p { font-size: 14px; color: #fff; margin-bottom: 6px; }
+  .dropzone small { color: var(--muted); display: block; margin-bottom: 14px; }
+  .dz-btn {
+    display: inline-block; background: var(--blurple); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 16px; border-radius: 4px;
   }
-  input:focus { outline: none; border-color: var(--blurple); }
+  #fileInput {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; z-index: 5; display: block; font-size: 0;
+  }
+  .native-fallback {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; font-size: 13px; color: var(--muted);
+  }
+  label.browse-btn {
+    display: inline-block; background: #4f545c; color: #fff; padding: 7px 14px;
+    border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  label.browse-btn:hover { background: #5d6269; }
+  textarea.paste-box {
+    width: 100%; min-height: 190px; background: var(--bg-input); border: 1px solid var(--border);
+    color: #fff; padding: 10px; border-radius: 4px; font-size: 12px; resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .grid .full { grid-column: 1 / -1; }
+  label.field-lbl {
+    display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+    margin-bottom: 6px; text-transform: uppercase; letter-spacing: .3px;
+  }
+  .hint { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    color: #fff; padding: 9px 11px; border-radius: 4px; font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--blurple); }
   .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
   button {
     border: none; border-radius: 4px; padding: 10px 18px; font-size: 14px; font-weight: 600;
     cursor: pointer; color: #fff; background: var(--blurple);
   }
+  button.sm { padding: 6px 12px; font-size: 12px; background: #4f545c; }
+  button.sm:hover:not(:disabled) { background: #5d6269; }
   button:hover:not(:disabled) { background: var(--blurple-hover); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.green { background: var(--green); }
@@ -68,74 +125,171 @@
   .log {
     background: #18191c; border: 1px solid var(--border); border-radius: 4px;
     padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px; line-height: 1.6; max-height: 220px; overflow-y: auto; white-space: pre-wrap;
+    font-size: 12px; line-height: 1.6; max-height: 260px; overflow-y: auto; white-space: pre-wrap;
   }
   .ok { color: #57f287; }
   .warn { color: var(--yellow); }
   .err { color: var(--red); }
+  .hidden { display: none !important; }
+  .file-status { margin-top: 10px; font-size: 13px; font-weight: 600; color: #57f287; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <div>
-      <h1>Parley Bot — Wispbyte Dashboard Patcher</h1>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px;">Upgrades Section 12.5 in index.js for Carl-bot Dashboard, Vercel Proxy, Direct Port &amp; Admin Panel</div>
+      <h1>Parley Bot — All-in-One Master Patcher</h1>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">Patches a raw unpatched <code>index 15.js</code> / <code>index.js</code> with inline <code>PARLEY_CONFIG</code>, AI API keys, and Bridge v4.0 in one click</div>
     </div>
-    <span class="badge">v2.0 PATCHER</span>
+    <span class="badge">v4.0 PATCH ALL</span>
+  </div>
+
+  <div class="notice">
+    <strong>Note:</strong> This embeds your Discord token, keys, and admin password directly in <code>index.js</code> so you don't need Wispbyte Environment Variables. Upload the downloaded file only to your private Wispbyte server—never to a public GitHub repo.
   </div>
 
   <div class="card">
-    <h2>1. Upload Your Bot File (index.js / index 15.js)</h2>
-    <div id="dropzone" class="dropzone">
-      <p><strong>Click to choose</strong> or drag and drop your <code>index.js</code> here</p>
-      <small>Processed 100% locally in your browser — your bot file never leaves your device.</small>
-      <input id="fileInput" type="file" accept=".js" hidden>
+    <div class="card-head">
+      <h2>1. Load Your Raw Bot File (index 15.js / index.js)</h2>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabUpload">Upload File</button>
+      <button type="button" class="tab-btn" id="tabPaste">Paste Code Manually</button>
+    </div>
+
+    <div id="panelUpload">
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" aria-label="Select index.js file">
+        <p><strong>Tap or click here</strong> or drag and drop your <code>index 15.js</code> / <code>index.js</code></p>
+        <small>Works on iPhone/iPad, Android &amp; Desktop (all file types selectable). Re-uploading an already-patched file auto-fills your saved keys.</small>
+        <span class="dz-btn">Choose index.js File</span>
+      </div>
+
+      <div class="native-fallback">
+        <span>Backup button if tapping the box didn't open the picker:</span>
+        <label for="fileInputAlt" class="browse-btn">Browse Files</label>
+        <input id="fileInputAlt" type="file" style="position:absolute;left:-9999px;width:1px;height:1px;">
+      </div>
+      <div id="fileStatus" class="file-status hidden"></div>
+    </div>
+
+    <div id="panelPaste" class="hidden">
+      <textarea id="pasteInput" class="paste-box" placeholder="Open your index 15.js in a text editor, copy all code, and paste it here..."></textarea>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" id="btnUsePasted">Load Pasted Code</button>
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <h2>2. Patch Configuration</h2>
+    <div class="card-head">
+      <h2>2. All Bot Tokens, Keys &amp; Settings</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="sm" id="btnGenSecret">Generate API Secret</button>
+        <button type="button" class="sm" id="btnToggleSecrets">Show Keys</button>
+      </div>
+    </div>
+
+    <div class="sub-head first">Discord Bot</div>
+    <div class="grid">
+      <div class="full">
+        <label class="field-lbl" for="cfgBotToken">Discord Bot Token (BOT_TOKEN)</label>
+        <input id="cfgBotToken" class="secret-field" type="password" autocomplete="off" placeholder="Paste your bot token from Discord Developer Portal -> Bot">
+        <span class="hint">Written to <code>PARLEY_CONFIG.botToken</code>.</span>
+      </div>
+    </div>
+
+    <div class="sub-head">Dashboard Bridge v4.0 &amp; Admin Panel</div>
     <div class="grid">
       <div>
-        <label>Default Fallback Port (Wispbyte auto-uses SERVER_PORT / PORT)</label>
+        <label class="field-lbl" for="cfgApiSecret">Dashboard API Secret (Bearer Token)</label>
+        <input id="cfgApiSecret" class="secret-field" type="password" autocomplete="off" placeholder="Click 'Generate API Secret' or leave blank">
+        <span class="hint">Matches <code>Authorization: Bearer ...</code> from your Vercel proxy.</span>
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgAdminPass">Admin Panel Password</label>
+        <input id="cfgAdminPass" class="secret-field" type="password" autocomplete="off" value="398247">
+        <span class="hint">Checked via <code>X-Admin-Password</code> for <code>/v1/admin/*</code>.</span>
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgPort">Dashboard Port</label>
         <input id="cfgPort" type="number" value="15345">
+        <span class="hint">Use your Wispbyte allocated port, or <code>0</code> to auto-read <code>SERVER_PORT</code> / <code>PORT</code>.</span>
       </div>
       <div>
-        <label>Admin Panel Password</label>
-        <input id="cfgAdminPass" type="text" value="398247">
-      </div>
-      <div>
-        <label>Default Allowed CORS Origins (comma-separated or *)</label>
+        <label class="field-lbl" for="cfgOrigins">Allowed CORS Origins</label>
         <input id="cfgOrigins" type="text" value="*">
-      </div>
-      <div>
-        <label>Optional Default API Secret (leave blank to read env)</label>
-        <input id="cfgSecret" type="text" placeholder="Set DASHBOARD_API_SECRET in Wispbyte Env">
+        <span class="hint">Comma-separated origins (e.g. <code>https://you.github.io,https://you.vercel.app</code>) or <code>*</code>.</span>
       </div>
     </div>
+
+    <div class="sub-head">Parley AI Endpoints &amp; Optional API Keys</div>
+    <div class="grid">
+      <div>
+        <label class="field-lbl" for="cfgMindUrl">Parley Mind Worker URL</label>
+        <input id="cfgMindUrl" type="text" value="https://parley-mind.leolam6367.workers.dev">
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgMindKey">Parley Mind API Key (Optional)</label>
+        <input id="cfgMindKey" class="secret-field" type="password" autocomplete="off" placeholder="Optional Bearer key for your worker">
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgWebUrl">Parley AI Website URL</label>
+        <input id="cfgWebUrl" type="text" value="https://parleyai2.vercel.app">
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgChatGptUrl">ChatGPT / OpenAI-Compatible Endpoint</label>
+        <input id="cfgChatGptUrl" type="text" value="https://text.pollinations.ai/openai">
+        <span class="hint">Keep Pollinations for free mode or set <code>https://api.openai.com/v1/chat/completions</code>.</span>
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgOpenAiKey">OpenAI / Custom AI API Key (Optional)</label>
+        <input id="cfgOpenAiKey" class="secret-field" type="password" autocomplete="off" placeholder="sk-... (optional)">
+      </div>
+      <div>
+        <label class="field-lbl" for="cfgOpenAiModel">OpenAI / Custom Model Name</label>
+        <input id="cfgOpenAiModel" type="text" value="openai">
+      </div>
+    </div>
+
     <div class="btn-row">
-      <button id="btnPatch" class="green" disabled>Patch &amp; Download index.js</button>
-      <button id="btnCopy" disabled>Copy Patched Bridge Only</button>
+      <button type="button" id="btnPatch" class="green" disabled>Patch Everything &amp; Download index.js</button>
+      <button type="button" id="btnCopy" disabled>Copy Config + Bridge v4.0 Only</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>3. Diagnostics &amp; Output</h2>
-    <div id="log" class="log">Waiting for index.js upload...</div>
+    <div class="card-head">
+      <h2>3. Patch Diagnostics &amp; Log</h2>
+    </div>
+    <div id="log" class="log">Ready. Load your raw index 15.js / index.js above (or switch to "Paste Code Manually").</div>
   </div>
 </div>
 
 <script>
 let sourceCode = '';
 let sourceName = 'index.js';
-let patchedCode = '';
+let secretsVisible = false;
+
+const CONFIG_START = '// === PARLEY_CONFIG_START ===';
+const CONFIG_END = '// === PARLEY_CONFIG_END ===';
 
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
+const fileInputAlt = document.getElementById('fileInputAlt');
+const fileStatus = document.getElementById('fileStatus');
 const btnPatch = document.getElementById('btnPatch');
 const btnCopy = document.getElementById('btnCopy');
+const btnToggleSecrets = document.getElementById('btnToggleSecrets');
+const btnGenSecret = document.getElementById('btnGenSecret');
 const logEl = document.getElementById('log');
+const tabUpload = document.getElementById('tabUpload');
+const tabPaste = document.getElementById('tabPaste');
+const panelUpload = document.getElementById('panelUpload');
+const panelPaste = document.getElementById('panelPaste');
+const pasteInput = document.getElementById('pasteInput');
+const btnUsePasted = document.getElementById('btnUsePasted');
 
 function addLog(msg, cls = '') {
   const line = document.createElement('div');
@@ -147,21 +301,163 @@ function addLog(msg, cls = '') {
 
 function clearLog() { logEl.innerHTML = ''; }
 
-function buildBridgeBlock(portVal, adminPass, allowedOrigins, defaultSecret) {
-  const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+tabUpload.addEventListener('click', () => {
+  tabUpload.classList.add('active');
+  tabPaste.classList.remove('active');
+  panelUpload.classList.remove('hidden');
+  panelPaste.classList.add('hidden');
+});
+
+tabPaste.addEventListener('click', () => {
+  tabPaste.classList.add('active');
+  tabUpload.classList.remove('active');
+  panelPaste.classList.remove('hidden');
+  panelUpload.classList.add('hidden');
+});
+
+btnToggleSecrets.addEventListener('click', () => {
+  secretsVisible = !secretsVisible;
+  document.querySelectorAll('.secret-field').forEach(el => {
+    el.type = secretsVisible ? 'text' : 'password';
+  });
+  btnToggleSecrets.textContent = secretsVisible ? 'Hide Keys' : 'Show Keys';
+});
+
+btnGenSecret.addEventListener('click', () => {
+  const bytes = new Uint8Array(24);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  document.getElementById('cfgApiSecret').value = hex;
+  addLog('[OK] Generated 48-character Dashboard API Secret.', 'ok');
+});
+
+function readConfigValuesFromForm() {
+  return {
+    botToken: document.getElementById('cfgBotToken').value.trim(),
+    dashboardApiSecret: document.getElementById('cfgApiSecret').value.trim(),
+    adminPassword: document.getElementById('cfgAdminPass').value.trim() || '398247',
+    dashboardPort: Number(document.getElementById('cfgPort').value) || 0,
+    allowedOrigins: document.getElementById('cfgOrigins').value.trim() || '*',
+    mindUrl: document.getElementById('cfgMindUrl').value.trim() || 'https://parley-mind.leolam6367.workers.dev',
+    mindApiKey: document.getElementById('cfgMindKey').value.trim(),
+    websiteUrl: document.getElementById('cfgWebUrl').value.trim() || 'https://parleyai2.vercel.app',
+    chatgptUrl: document.getElementById('cfgChatGptUrl').value.trim() || 'https://text.pollinations.ai/openai',
+    openaiApiKey: document.getElementById('cfgOpenAiKey').value.trim(),
+    openaiModel: document.getElementById('cfgOpenAiModel').value.trim() || 'openai'
+  };
+}
+
+function readConfigField(block, key) {
+  const lines = block.split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith(key + ':')) continue;
+    let val = trimmed.slice(key.length + 1).trim();
+    if (val.endsWith(',')) val = val.slice(0, -1).trim();
+    if (val.startsWith('"') && val.endsWith('"')) {
+      try { return JSON.parse(val); } catch { return val.slice(1, -1); }
+    }
+    if (val.startsWith("'") && val.endsWith("'")) {
+      return val.slice(1, -1).replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+    }
+    return val;
+  }
+  return null;
+}
+
+function autoFillFromSource(normalized) {
+  const sIdx = normalized.indexOf(CONFIG_START);
+  const eIdx = normalized.indexOf(CONFIG_END);
+
+  if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+    const block = normalized.slice(sIdx, eIdx);
+    const map = [
+      ['botToken', 'cfgBotToken'],
+      ['dashboardApiSecret', 'cfgApiSecret'],
+      ['adminPassword', 'cfgAdminPass'],
+      ['dashboardPort', 'cfgPort'],
+      ['allowedOrigins', 'cfgOrigins'],
+      ['mindUrl', 'cfgMindUrl'],
+      ['mindApiKey', 'cfgMindKey'],
+      ['websiteUrl', 'cfgWebUrl'],
+      ['chatgptUrl', 'cfgChatGptUrl'],
+      ['openaiApiKey', 'cfgOpenAiKey'],
+      ['openaiModel', 'cfgOpenAiModel']
+    ];
+    let count = 0;
+    for (const [key, id] of map) {
+      const val = readConfigField(block, key);
+      if (val !== null) {
+        document.getElementById(id).value = String(val);
+        count++;
+      }
+    }
+    addLog(`[OK] Auto-loaded ${count} values from existing PARLEY_CONFIG.`, 'ok');
+    return;
+  }
+
+  const mindUrl = readConfigField(normalized, 'defaultMindUrl');
+  const webUrl = readConfigField(normalized, 'defaultWebsiteUrl');
+  const chatUrl = readConfigField(normalized, 'chatgptChatUrl');
+  if (mindUrl && mindUrl.startsWith('http')) document.getElementById('cfgMindUrl').value = mindUrl;
+  if (webUrl && webUrl.startsWith('http')) document.getElementById('cfgWebUrl').value = webUrl;
+  if (chatUrl && chatUrl.startsWith('http')) document.getElementById('cfgChatGptUrl').value = chatUrl;
+
+  const botMatch = normalized.match(/const BOT_TOKEN\s*=[\s\S]*?(['"])([^'"]*)\1\s*;/);
+  if (botMatch && botMatch[2] && botMatch[2] !== 'YOUR_NEW_BOT_TOKEN_HERE') {
+    document.getElementById('cfgBotToken').value = botMatch[2];
+    addLog('[OK] Pre-filled existing inline BOT_TOKEN.', 'ok');
+  }
+}
+
+function buildConfigBlock(cfg) {
+  return `${CONFIG_START}
+// Edit all tokens, secrets, passwords, ports, and AI keys right here (or re-run patcher.html).
+// Do NOT commit this patched file to a public GitHub repository.
+const PARLEY_CONFIG = {
+    botToken: ${JSON.stringify(cfg.botToken)},
+    dashboardApiSecret: ${JSON.stringify(cfg.dashboardApiSecret)},
+    adminPassword: ${JSON.stringify(cfg.adminPassword)},
+    dashboardPort: ${Number(cfg.dashboardPort) || 0},
+    allowedOrigins: ${JSON.stringify(cfg.allowedOrigins)},
+    mindUrl: ${JSON.stringify(cfg.mindUrl)},
+    mindApiKey: ${JSON.stringify(cfg.mindApiKey)},
+    websiteUrl: ${JSON.stringify(cfg.websiteUrl)},
+    chatgptUrl: ${JSON.stringify(cfg.chatgptUrl)},
+    openaiApiKey: ${JSON.stringify(cfg.openaiApiKey)},
+    openaiModel: ${JSON.stringify(cfg.openaiModel)}
+};
+${CONFIG_END}`;
+}
+
+function buildBotTokenDecl() {
+  return `const BOT_TOKEN = (
+    PARLEY_CONFIG.botToken ||
+    process.env.BOT_TOKEN ||
+    process.env.DISCORD_TOKEN ||
+    process.env.TOKEN ||
+    ''
+).trim();`;
+}
+
+function buildBridgeBlock() {
   return `// ==========================================
-// 12.5 PARLEY DASHBOARD BRIDGE v2.0 (GitHub Pages x Vercel / Direct Wispbyte / Tunnel)
+// 12.5 PARLEY DASHBOARD BRIDGE v4.0 (Inline PARLEY_CONFIG + Full API + Admin Panel)
 // ==========================================
-const DASHBOARD_API_SECRET = (process.env.DASHBOARD_API_SECRET || '${esc(defaultSecret)}').trim();
-const DASHBOARD_ADMIN_PASSWORD = (process.env.DASHBOARD_ADMIN_PASSWORD || '${esc(adminPass)}').trim();
-const DASHBOARD_PORT = Number(process.env.DASHBOARD_PORT || process.env.SERVER_PORT || process.env.PORT || ${Number(portVal) || 15345});
-const DASHBOARD_ALLOWED_ORIGINS = (process.env.DASHBOARD_ALLOWED_ORIGIN || '${esc(allowedOrigins)}')
+const DASHBOARD_API_SECRET = (PARLEY_CONFIG.dashboardApiSecret || process.env.DASHBOARD_API_SECRET || '').trim();
+const DASHBOARD_ADMIN_PASSWORD = (PARLEY_CONFIG.adminPassword || process.env.DASHBOARD_ADMIN_PASSWORD || '398247').trim();
+const DASHBOARD_PORT = Number(PARLEY_CONFIG.dashboardPort || process.env.DASHBOARD_PORT || process.env.SERVER_PORT || process.env.PORT || 15345);
+const DASHBOARD_ALLOWED_ORIGINS = (PARLEY_CONFIG.allowedOrigins || process.env.DASHBOARD_ALLOWED_ORIGIN || '*')
     .split(',')
     .map(s => s.trim())
     .filter(Boolean);
 const DASHBOARD_MAX_BODY = 256 * 1024;
 
-// Live console log ring buffer for Admin Panel
+// Ring buffer capturing recent console output for the Admin Panel
 const DASHBOARD_LOG_BUFFER = [];
 (function hookDashboardLogs() {
     if (global.__parleyLogsHooked) return;
@@ -169,13 +465,21 @@ const DASHBOARD_LOG_BUFFER = [];
     for (const level of ['log', 'warn', 'error']) {
         const orig = console[level].bind(console);
         console[level] = (...args) => {
-            const text = args.map(a => (typeof a === 'string' ? a : (a?.stack || JSON.stringify(a)))).join(' ');
+            const text = args.map(a => {
+                if (typeof a === 'string') return a;
+                if (a && a.stack) return a.stack;
+                try { return JSON.stringify(a); } catch { return String(a); }
+            }).join(' ');
             DASHBOARD_LOG_BUFFER.push({ ts: Date.now(), level, text: text.slice(0, 600) });
             if (DASHBOARD_LOG_BUFFER.length > 150) DASHBOARD_LOG_BUFFER.shift();
             orig(...args);
         };
     }
 })();
+
+function isDiscordSnowflake(s) {
+    return typeof s === 'string' && /^[0-9]{15,22}$/.test(s);
+}
 
 function dashboardJson(res, status, payload, extraHeaders = {}) {
     const body = JSON.stringify(payload);
@@ -275,7 +579,6 @@ function dashboardGuildSummary(guild) {
 }
 
 function dashboardCheckAuth(req) {
-    // Allow if no secret configured OR valid Bearer secret OR valid admin password
     const adminPass = String(req.headers['x-admin-password'] || '');
     if (dashboardSafeEqual(adminPass, DASHBOARD_ADMIN_PASSWORD)) return { ok: true, isAdmin: true };
     if (!DASHBOARD_API_SECRET) return { ok: true, isAdmin: false };
@@ -288,8 +591,11 @@ function dashboardCheckAuth(req) {
 
 function startDashboardBridge() {
     if (!Number.isInteger(DASHBOARD_PORT) || DASHBOARD_PORT < 1 || DASHBOARD_PORT > 65535) {
-        console.error('❌ Dashboard bridge disabled: DASHBOARD_PORT/SERVER_PORT/PORT is invalid.');
+        console.error('❌ Dashboard bridge disabled: dashboardPort is invalid.');
         return null;
+    }
+    if (!DASHBOARD_API_SECRET) {
+        console.warn('⚠️ Dashboard Bridge v4.0 running without dashboardApiSecret. Set one in PARLEY_CONFIG before exposing publicly.');
     }
 
     const server = http.createServer(async (req, res) => {
@@ -303,10 +609,12 @@ function startDashboardBridge() {
         }
 
         const url = new URL(req.url, 'http://127.0.0.1');
+        const parts = url.pathname.split('/').filter(Boolean);
+
         if (url.pathname === '/health' || url.pathname === '/') {
             return dashboardJson(res, 200, {
                 ok: true,
-                service: 'parley-dashboard-bridge-v2',
+                service: 'parley-dashboard-bridge-v4',
                 ready: client.isReady(),
                 botTag: client.user?.tag || null,
                 ping: client.ws?.ping ?? -1,
@@ -320,7 +628,6 @@ function startDashboardBridge() {
         }
 
         try {
-            // --- PUBLIC/DASHBOARD BOT STATUS ---
             if (req.method === 'GET' && url.pathname === '/v1/status') {
                 return dashboardJson(res, 200, {
                     ok: true,
@@ -351,13 +658,13 @@ function startDashboardBridge() {
                 return dashboardJson(res, 200, { guilds }, cors.headers);
             }
 
-            // --- PER-GUILD FULL MANAGEMENT ---
-            const gMatch = url.pathname.match(/^\\/v1\\/guilds\\/(\\d{15,22})(?:\\/(settings|music|knowledge))?$/);
-            if (gMatch) {
-                const guild = client.guilds.cache.get(gMatch[1]);
+            if (parts[0] === 'v1' && parts[1] === 'guilds' && isDiscordSnowflake(parts[2])) {
+                const guild = client.guilds.cache.get(parts[2]);
                 if (!guild) return dashboardJson(res, 404, { error: 'Bot is not in that server' }, cors.headers);
                 const record = ensureGuild(guild.id);
-                const sub = gMatch[2] || '';
+                const sub = parts[3] || '';
+                const subId = parts[4] || '';
+                const subAction = parts[5] || '';
 
                 if (req.method === 'GET' && !sub) {
                     const activeMusic = typeof guildMusicSessions !== 'undefined' ? guildMusicSessions.get(guild.id) : null;
@@ -365,6 +672,7 @@ function startDashboardBridge() {
                         .filter(([, gw]) => gw.guildId === guild.id)
                         .map(([id, gw]) => ({
                             id,
+                            channelId: gw.channelId,
                             title: gw.title,
                             ended: Boolean(gw.ended),
                             endTime: gw.endTime,
@@ -383,9 +691,11 @@ function startDashboardBridge() {
                         autoSends: record.autoSends || [],
                         levelRoles: record.levelRoles || {},
                         xpMultipliers: record.xpMultipliers || {},
+                        ignoredXpChannels: record.ignoredXpChannels || [],
                         serverStatus: record.serverStatus || {},
                         reactionRolesCount: Object.keys(record.reactionRoles || {}).length,
                         stickiesCount: Object.keys(record.stickies || {}).length,
+                        warningsCount: Object.values(record.warnings || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0),
                         giveaways: guildGiveaways,
                         music: activeMusic ? {
                             active: true,
@@ -399,45 +709,84 @@ function startDashboardBridge() {
                     }, cors.headers);
                 }
 
+                if (req.method === 'GET' && sub === 'settings' && !subId) {
+                    return dashboardJson(res, 200, {
+                        settings: record.settings,
+                        modlogEvents: record.modlogEvents,
+                        welcomeDMs: record.welcomeDMs,
+                        modDMs: record.modDMs,
+                        automod: record.automod,
+                        parleyAI: record.parleyAI,
+                        tags: record.tags,
+                        autoSends: record.autoSends || [],
+                        levelRoles: record.levelRoles || {},
+                        xpMultipliers: record.xpMultipliers || {},
+                        ignoredXpChannels: record.ignoredXpChannels || [],
+                        serverStatus: record.serverStatus || {}
+                    }, cors.headers);
+                }
+
                 if (req.method === 'PATCH' && (sub === 'settings' || !sub)) {
                     const body = await dashboardReadBody(req);
-                    if (body.settings && typeof body.settings === 'object') {
-                        Object.assign(record.settings, body.settings);
-                    }
-                    if (body.modlogEvents && typeof body.modlogEvents === 'object') {
-                        Object.assign(record.modlogEvents, body.modlogEvents);
-                    }
+                    if (body.settings && typeof body.settings === 'object') Object.assign(record.settings, body.settings);
+                    if (body.modlogEvents && typeof body.modlogEvents === 'object') Object.assign(record.modlogEvents, body.modlogEvents);
                     if (body.welcomeDMs && typeof body.welcomeDMs === 'object') {
-                        if (body.welcomeDMs.welcome) Object.assign(record.welcomeDMs.welcome, body.welcomeDMs.welcome);
-                        if (body.welcomeDMs.leave) Object.assign(record.welcomeDMs.leave, body.welcomeDMs.leave);
+                        if (body.welcomeDMs.welcome && typeof body.welcomeDMs.welcome === 'object') Object.assign(record.welcomeDMs.welcome, body.welcomeDMs.welcome);
+                        if (body.welcomeDMs.leave && typeof body.welcomeDMs.leave === 'object') Object.assign(record.welcomeDMs.leave, body.welcomeDMs.leave);
                     }
-                    if (body.modDMs && typeof body.modDMs === 'object') {
-                        Object.assign(record.modDMs, body.modDMs);
-                    }
-                    if (body.automod && typeof body.automod === 'object') {
-                        Object.assign(record.automod, body.automod);
-                    }
+                    if (body.modDMs && typeof body.modDMs === 'object') Object.assign(record.modDMs, body.modDMs);
+                    if (body.automod && typeof body.automod === 'object') Object.assign(record.automod, body.automod);
                     if (body.parleyAI && typeof body.parleyAI === 'object') {
                         const { knowledge, ...restAi } = body.parleyAI;
                         Object.assign(record.parleyAI, restAi);
                         if (knowledge && typeof knowledge === 'object') {
-                            Object.assign(record.parleyAI.knowledge, knowledge);
+                            if (typeof knowledge.autoLearn === 'boolean') record.parleyAI.knowledge.autoLearn = knowledge.autoLearn;
+                            if (Array.isArray(knowledge.channels)) record.parleyAI.knowledge.channels = knowledge.channels.filter(isDiscordSnowflake);
                         }
                     }
-                    if (body.tags && typeof body.tags === 'object') {
-                        record.tags = body.tags;
-                    }
-                    if (Array.isArray(body.autoSends)) {
-                        record.autoSends = body.autoSends;
-                    }
-                    if (body.levelRoles && typeof body.levelRoles === 'object') {
-                        record.levelRoles = body.levelRoles;
-                    }
+                    if (body.tags && typeof body.tags === 'object' && !Array.isArray(body.tags)) record.tags = body.tags;
+                    if (Array.isArray(body.autoSends)) record.autoSends = body.autoSends;
+                    if (body.levelRoles && typeof body.levelRoles === 'object') record.levelRoles = body.levelRoles;
+                    if (body.xpMultipliers && typeof body.xpMultipliers === 'object') record.xpMultipliers = body.xpMultipliers;
+                    if (Array.isArray(body.ignoredXpChannels)) record.ignoredXpChannels = body.ignoredXpChannels.filter(isDiscordSnowflake);
+                    if (body.serverStatus && typeof body.serverStatus === 'object') Object.assign(record.serverStatus, body.serverStatus);
                     saveDB(db);
                     return dashboardJson(res, 200, { ok: true, savedAt: Date.now() }, cors.headers);
                 }
 
-                if (req.method === 'POST' && sub === 'music') {
+                if (sub === 'knowledge') {
+                    const kCfg = record.parleyAI.knowledge;
+                    if (req.method === 'POST' && !subId) {
+                        const body = await dashboardReadBody(req);
+                        const text = String(body.text || '').trim();
+                        if (!text || text.length > 1200) {
+                            return dashboardJson(res, 400, { error: 'Knowledge text must be 1-1200 characters' }, cors.headers);
+                        }
+                        const entry = {
+                            id: kCfg.nextId++,
+                            text,
+                            source: 'dashboard',
+                            createdAt: Date.now(),
+                            createdBy: String(body.createdBy || 'dashboard'),
+                            channelId: null
+                        };
+                        kCfg.entries.push(entry);
+                        const max = Math.max(20, Math.min(500, Number(kCfg.maxEntries) || 150));
+                        if (kCfg.entries.length > max) kCfg.entries.splice(0, kCfg.entries.length - max);
+                        saveDB(db);
+                        return dashboardJson(res, 201, { ok: true, entry }, cors.headers);
+                    }
+                    if (req.method === 'DELETE' && subId) {
+                        const targetId = Number(subId);
+                        const before = kCfg.entries.length;
+                        kCfg.entries = kCfg.entries.filter(e => Number(e.id) !== targetId);
+                        if (kCfg.entries.length === before) return dashboardJson(res, 404, { error: 'Entry not found' }, cors.headers);
+                        saveDB(db);
+                        return dashboardJson(res, 200, { ok: true }, cors.headers);
+                    }
+                }
+
+                if (req.method === 'POST' && sub === 'music' && !subId) {
                     const body = await dashboardReadBody(req);
                     const session = typeof guildMusicSessions !== 'undefined' ? guildMusicSessions.get(guild.id) : null;
                     if (!session) return dashboardJson(res, 404, { error: 'No active music session in this server' }, cors.headers);
@@ -450,10 +799,46 @@ function startDashboardBridge() {
                     }
                     return dashboardJson(res, 200, { ok: true }, cors.headers);
                 }
+
+                if (req.method === 'POST' && sub === 'giveaways' && subId && subAction === 'end') {
+                    const gw = db.giveaways && db.giveaways[subId];
+                    if (!gw || gw.guildId !== guild.id) return dashboardJson(res, 404, { error: 'Giveaway not found' }, cors.headers);
+                    if (gw.ended) return dashboardJson(res, 400, { error: 'Giveaway already ended' }, cors.headers);
+                    if (typeof concludeGiveaway !== 'function') return dashboardJson(res, 501, { error: 'concludeGiveaway unavailable' }, cors.headers);
+                    await concludeGiveaway(subId);
+                    return dashboardJson(res, 200, { ok: true }, cors.headers);
+                }
+
+                if (req.method === 'POST' && sub === 'announce' && !subId) {
+                    const body = await dashboardReadBody(req);
+                    const channelId = String(body.channelId || '');
+                    const channel = guild.channels.cache.get(channelId);
+                    if (!channel || !channel.isTextBased()) {
+                        return dashboardJson(res, 400, { error: 'Valid text channelId required' }, cors.headers);
+                    }
+                    const payload = {};
+                    if (body.content) payload.content = String(body.content).slice(0, 2000);
+                    if (body.embed && typeof body.embed === 'object') {
+                        const emb = new EmbedBuilder();
+                        if (body.embed.title) emb.setTitle(String(body.embed.title).slice(0, 256));
+                        if (body.embed.description) emb.setDescription(String(body.embed.description).slice(0, 4096));
+                        if (body.embed.color) {
+                            const hex = String(body.embed.color).replace('#', '');
+                            const parsed = parseInt(hex, 16);
+                            if (Number.isFinite(parsed)) emb.setColor(parsed);
+                        }
+                        if (body.embed.footer) emb.setFooter({ text: String(body.embed.footer).slice(0, 2048) });
+                        payload.embeds = [emb];
+                    }
+                    if (!payload.content && !payload.embeds) {
+                        return dashboardJson(res, 400, { error: 'Provide content or embed' }, cors.headers);
+                    }
+                    const sent = await channel.send(payload);
+                    return dashboardJson(res, 200, { ok: true, messageId: sent.id }, cors.headers);
+                }
             }
 
-            // --- GLOBAL ADMIN SYSTEM CONTROL (PASSWORD: 398247) ---
-            if (url.pathname.startsWith('/v1/admin/')) {
+            if (parts[0] === 'v1' && parts[1] === 'admin') {
                 const headerPass = String(req.headers['x-admin-password'] || '');
                 const body = ['POST', 'PATCH', 'DELETE'].includes(req.method) ? await dashboardReadBody(req) : {};
                 const supplied = headerPass || String(body.password || '');
@@ -491,7 +876,7 @@ function startDashboardBridge() {
                             boosts: g.premiumSubscriptionCount || 0,
                             ownerId: g.ownerId
                         })),
-                        logs: DASHBOARD_LOG_BUFFER.slice(-80)
+                        logs: DASHBOARD_LOG_BUFFER.slice(-100)
                     }, cors.headers);
                 }
 
@@ -548,7 +933,7 @@ function startDashboardBridge() {
 
     server.on('error', err => console.error('❌ Dashboard bridge server error:', err.message));
     server.listen(DASHBOARD_PORT, '0.0.0.0', () => {
-        console.log(\`🌐 Parley Dashboard Bridge v2.0 listening on 0.0.0.0:\${DASHBOARD_PORT}\`);
+        console.log(\`🌐 Parley Dashboard Bridge v4.0 listening on 0.0.0.0:\${DASHBOARD_PORT}\`);
     });
     return server;
 }
@@ -557,96 +942,226 @@ startDashboardBridge();
 `;
 }
 
+function inspectAndEnable(name, text) {
+  sourceName = name || 'index.js';
+  sourceCode = String(text || '');
+  clearLog();
+
+  if (!sourceCode.trim()) {
+    addLog('[ERROR] File or pasted code is empty.', 'err');
+    btnPatch.disabled = true;
+    btnCopy.disabled = true;
+    return;
+  }
+
+  addLog(`Loaded: ${sourceName} (${sourceCode.length.toLocaleString()} bytes)`);
+  fileStatus.textContent = `Loaded: ${sourceName} (${(sourceCode.length / 1024).toFixed(1)} KB)`;
+  fileStatus.classList.remove('hidden');
+
+  const normalized = sourceCode.replace(/\r\n/g, '\n');
+  autoFillFromSource(normalized);
+
+  const hasHttp = normalized.includes("require('http')") || normalized.includes('require("http")') || normalized.includes("require('node:http')");
+  const hasCrypto = normalized.includes("require('crypto')") || normalized.includes('require("crypto")') || normalized.includes("require('node:crypto')");
+  const hasConfig = normalized.includes(CONFIG_START) && normalized.includes(CONFIG_END);
+  const hasBotToken = /const BOT_TOKEN\s*=/.test(normalized);
+  const hasIdentity = normalized.includes('defaultMindUrl:') && normalized.includes('chatgptChatUrl:');
+  const hasOpenAiFn = normalized.includes('async function callOpenAICompatibleEndpoint(');
+  const hasBridge = normalized.includes('12.5 SECURE DASHBOARD BRIDGE') || normalized.includes('12.5 PARLEY DASHBOARD BRIDGE');
+
+  addLog(hasHttp ? '[OK] http module found' : '[WARN] http import will be injected', hasHttp ? 'ok' : 'warn');
+  addLog(hasCrypto ? '[OK] crypto module found' : '[WARN] crypto import will be injected', hasCrypto ? 'ok' : 'warn');
+  addLog(hasConfig ? '[OK] Existing PARLEY_CONFIG found — will update in place.' : (hasBotToken ? '[OK] Raw BOT_TOKEN found — will inject PARLEY_CONFIG and link it.' : '[WARN] Will insert PARLEY_CONFIG at top of file.'), hasConfig || hasBotToken ? 'ok' : 'warn');
+  addLog(hasIdentity ? '[OK] PARLEY_IDENTITY URLs found — will link to PARLEY_CONFIG.' : '[WARN] PARLEY_IDENTITY URLs not matched (already linked or custom).', hasIdentity ? 'ok' : 'warn');
+  addLog(hasOpenAiFn ? '[OK] AI caller found — will add optional Bearer API key support.' : '[WARN] callOpenAICompatibleEndpoint not found.', hasOpenAiFn ? 'ok' : 'warn');
+  addLog(hasBridge ? '[OK] Section 12.5 found — will upgrade straight to Bridge v4.0.' : '[WARN] Section 12.5 not found — will inject Bridge v4.0 before startBot().', hasBridge ? 'ok' : 'warn');
+
+  btnPatch.disabled = false;
+  btnCopy.disabled = false;
+}
+
 function handleFile(file) {
   if (!file) return;
-  sourceName = file.name || 'index.js';
   const reader = new FileReader();
-  reader.onload = () => {
-    sourceCode = String(reader.result || '');
+  reader.onload = () => inspectAndEnable(file.name, reader.result);
+  reader.onerror = () => {
     clearLog();
-    addLog(`Loaded: ${sourceName} (${sourceCode.length.toLocaleString()} bytes)`);
-
-    const hasHttp = /require\(['"]http['"]\)/.test(sourceCode);
-    const hasCrypto = /require\(['"]crypto['"]\)/.test(sourceCode);
-    const hasSection125 = sourceCode.includes('12.5 SECURE DASHBOARD BRIDGE');
-    const hasSection13 = sourceCode.includes('// 13. LOGIN WITH AUTOMATIC PRESENCE INTENT FALLBACK');
-    const hasStartBot = sourceCode.includes('startBot();');
-
-    addLog(hasHttp ? '[OK] http module found' : '[WARN] http module will be injected', hasHttp ? 'ok' : 'warn');
-    addLog(hasCrypto ? '[OK] crypto module found' : '[WARN] crypto module will be injected', hasCrypto ? 'ok' : 'warn');
-    if (hasSection125 && hasSection13) {
-      addLog('[OK] Found existing Section 12.5 Dashboard Bridge — ready for clean upgrade to v2.0.', 'ok');
-    } else if (hasStartBot) {
-      addLog('[WARN] Section 12.5 marker not found — will inject Bridge v2.0 directly before startBot().', 'warn');
-    } else {
-      addLog('[WARN] Will append Bridge v2.0 at bottom of file.', 'warn');
-    }
-
-    btnPatch.disabled = false;
-    btnCopy.disabled = false;
+    addLog(`[ERROR] Could not read "${file.name}". Switch to "Paste Code Manually" tab.`, 'err');
   };
   reader.readAsText(file);
 }
 
-dropzone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (file) handleFile(file);
+  e.target.value = '';
+});
+
+fileInputAlt.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (file) handleFile(file);
+  e.target.value = '';
+});
+
 dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
 dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
 dropzone.addEventListener('drop', (e) => {
   e.preventDefault();
   dropzone.classList.remove('over');
-  handleFile(e.dataTransfer.files[0]);
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+btnUsePasted.addEventListener('click', () => {
+  inspectAndEnable('pasted-index.js', pasteInput.value);
 });
 
 btnPatch.addEventListener('click', () => {
-  const bridge = buildBridgeBlock(
-    document.getElementById('cfgPort').value,
-    document.getElementById('cfgAdminPass').value || '398247',
-    document.getElementById('cfgOrigins').value || '*',
-    document.getElementById('cfgSecret').value || ''
-  );
+  const cfg = readConfigValuesFromForm();
+  const configBlock = buildConfigBlock(cfg);
+  const bridge = buildBridgeBlock();
 
-  let out = sourceCode;
-  if (!/require\(['"]http['"]\)/.test(out)) out = "const http = require('http');\n" + out;
-  if (!/require\(['"]crypto['"]\)/.test(out)) out = "const crypto = require('crypto');\n" + out;
+  let out = sourceCode.replace(/\r\n/g, '\n');
 
-  const startMarker = '// ==========================================\n// 12.5 SECURE DASHBOARD BRIDGE';
-  const startMarkerAlt = '// 12.5 SECURE DASHBOARD BRIDGE';
+  // 1) Ensure http & crypto imports
+  if (!out.includes("require('http')") && !out.includes('require("http")') && !out.includes("require('node:http')")) {
+    out = "const http = require('http');\n" + out;
+    addLog('[OK] Added http import.', 'ok');
+  }
+  if (!out.includes("require('crypto')") && !out.includes('require("crypto")') && !out.includes("require('node:crypto')")) {
+    out = "const crypto = require('crypto');\n" + out;
+    addLog('[OK] Added crypto import.', 'ok');
+  }
+
+  // 2) Inject or update PARLEY_CONFIG + BOT_TOKEN
+  const cStart = out.indexOf(CONFIG_START);
+  const cEnd = out.indexOf(CONFIG_END);
+  const botTokenRe = /const BOT_TOKEN\s*=[\s\S]*?;/;
+
+  if (cStart !== -1 && cEnd !== -1 && cEnd > cStart) {
+    out = out.slice(0, cStart) + configBlock + out.slice(cEnd + CONFIG_END.length);
+    addLog('[OK] Updated existing PARLEY_CONFIG block.', 'ok');
+  } else if (botTokenRe.test(out)) {
+    out = out.replace(botTokenRe, () => configBlock + '\n\n' + buildBotTokenDecl());
+    addLog('[OK] Injected PARLEY_CONFIG and linked BOT_TOKEN.', 'ok');
+  } else {
+    out = configBlock + '\n\n' + out;
+    addLog('[WARN] BOT_TOKEN declaration not found — prepended PARLEY_CONFIG at top.', 'warn');
+  }
+
+  // 3) Link ensureGuild parleyAI defaults to PARLEY_CONFIG
+  const guildAiRe = /mindUrl:\s*['"][^'"]+['"],\s*\n(\s*)websiteUrl:\s*['"][^'"]+['"],/;
+  if (guildAiRe.test(out)) {
+    out = out.replace(guildAiRe, (m, indent) => `mindUrl: PARLEY_CONFIG.mindUrl,\n${indent}websiteUrl: PARLEY_CONFIG.websiteUrl,`);
+    addLog('[OK] Linked ensureGuild() mindUrl & websiteUrl to PARLEY_CONFIG.', 'ok');
+  }
+
+  // 4) Link PARLEY_IDENTITY defaults to PARLEY_CONFIG
+  const identRe = /defaultMindUrl:\s*['"][^'"]+['"],\s*\n(\s*)defaultWebsiteUrl:\s*['"][^'"]+['"],\s*\n(\s*)chatgptChatUrl:\s*['"][^'"]+['"],/;
+  if (identRe.test(out)) {
+    out = out.replace(identRe, (m, i1, i2) => `defaultMindUrl: PARLEY_CONFIG.mindUrl,\n${i1}defaultWebsiteUrl: PARLEY_CONFIG.websiteUrl,\n${i2}chatgptChatUrl: PARLEY_CONFIG.chatgptUrl,`);
+    addLog('[OK] Linked PARLEY_IDENTITY URLs to PARLEY_CONFIG.', 'ok');
+  }
+
+  // 5) Upgrade callOpenAICompatibleEndpoint with optional Bearer API key
+  if (!out.includes("apiKey = ''")) {
+    const fnRe = /async function callOpenAICompatibleEndpoint\(url,\s*model,\s*messages,\s*isPollinations\s*=\s*false,\s*timeoutMs\s*=\s*40000\)\s*\{\s*\n(\s*)const res = await fetch\(url,\s*\{\s*\n(\s*)method:\s*'POST',\s*\n(\s*)headers:\s*\{\s*'Content-Type':\s*'application\/json'\s*\},/;
+    if (fnRe.test(out)) {
+      out = out.replace(fnRe, (m, i1, i2, i3) =>
+        "async function callOpenAICompatibleEndpoint(url, model, messages, isPollinations = false, timeoutMs = 40000, apiKey = '') {\n" +
+        i1 + "const reqHeaders = { 'Content-Type': 'application/json' };\n" +
+        i1 + "if (apiKey && String(apiKey).trim()) reqHeaders['Authorization'] = 'Bearer ' + String(apiKey).trim();\n" +
+        i1 + "const res = await fetch(url, {\n" +
+        i2 + "method: 'POST',\n" +
+        i3 + "headers: reqHeaders,"
+      );
+      addLog('[OK] Upgraded callOpenAICompatibleEndpoint() with Bearer API key support.', 'ok');
+    }
+  }
+
+  const oldOpenAICall = "replyText = await callOpenAICompatibleEndpoint(PARLEY_IDENTITY.chatgptChatUrl, 'openai', messages, true, 45000);";
+  const newOpenAICall = "const openaiIsPoll = PARLEY_IDENTITY.chatgptChatUrl.toLowerCase().includes('pollinations.ai');\n        replyText = await callOpenAICompatibleEndpoint(PARLEY_IDENTITY.chatgptChatUrl, PARLEY_CONFIG.openaiModel || 'openai', messages, openaiIsPoll, 45000, PARLEY_CONFIG.openaiApiKey);";
+  if (out.includes(oldOpenAICall)) {
+    out = out.replace(oldOpenAICall, () => newOpenAICall);
+    addLog('[OK] Wired openaiApiKey & openaiModel into ChatGPT branch.', 'ok');
+  }
+
+  const oldMindCall = "replyText = await callOpenAICompatibleEndpoint(`${workerBase}/v1/chat/completions`, 'parley', messages, false, 40000);";
+  const newMindCall = "replyText = await callOpenAICompatibleEndpoint(`${workerBase}/v1/chat/completions`, 'parley', messages, false, 40000, PARLEY_CONFIG.mindApiKey);";
+  if (out.includes(oldMindCall)) {
+    out = out.replace(oldMindCall, () => newMindCall);
+    addLog('[OK] Wired mindApiKey into Parley Mind branch.', 'ok');
+  }
+
+  // 6) Replace or inject Section 12.5 Bridge v4.0
+  const startMarkers = [
+    '// ==========================================\n// 12.5 SECURE DASHBOARD BRIDGE',
+    '// ==========================================\n// 12.5 PARLEY DASHBOARD BRIDGE',
+    '// 12.5 SECURE DASHBOARD BRIDGE',
+    '// 12.5 PARLEY DASHBOARD BRIDGE'
+  ];
+  let idxStart = -1;
+  for (const marker of startMarkers) {
+    const pos = out.indexOf(marker);
+    if (pos !== -1) { idxStart = pos; break; }
+  }
   const endMarker = '// ==========================================\n// 13. LOGIN WITH AUTOMATIC PRESENCE INTENT FALLBACK';
-
-  const idxStart = out.indexOf(startMarker) !== -1 ? out.indexOf(startMarker) : out.indexOf(startMarkerAlt);
   const idxEnd = out.indexOf(endMarker);
 
   if (idxStart !== -1 && idxEnd !== -1 && idxEnd > idxStart) {
     out = out.slice(0, idxStart) + bridge + '\n' + out.slice(idxEnd);
-    addLog('[SUCCESS] Replaced Section 12.5 with Parley Dashboard Bridge v2.0!', 'ok');
+    addLog('[SUCCESS] Replaced Section 12.5 with Parley Dashboard Bridge v4.0!', 'ok');
   } else if (out.includes('startBot();')) {
-    out = out.replace('startBot();', bridge + '\nstartBot();');
-    addLog('[SUCCESS] Injected Parley Dashboard Bridge v2.0 before startBot()!', 'ok');
+    out = out.replace('startBot();', () => bridge + '\nstartBot();');
+    addLog('[SUCCESS] Injected Parley Dashboard Bridge v4.0 before startBot()!', 'ok');
   } else {
     out = out + '\n\n' + bridge;
-    addLog('[SUCCESS] Appended Parley Dashboard Bridge v2.0 to end of file!', 'ok');
+    addLog('[SUCCESS] Appended Parley Dashboard Bridge v4.0 to bottom of file!', 'ok');
   }
 
-  patchedCode = out;
-  const blob = new Blob([patchedCode], { type: 'application/javascript' });
+  // 7) Update missing-token error log
+  const oldErr = "console.error('❌ Set BOT_TOKEN in Wispbyte Environment Variables before starting Parley.');";
+  const newErr = "console.error('❌ Set botToken inside PARLEY_CONFIG in index.js (via patcher.html) before starting Parley.');";
+  if (out.includes(oldErr)) {
+    out = out.replace(oldErr, () => newErr);
+    addLog('[OK] Updated missing-token console message.', 'ok');
+  }
+
+  if (!cfg.botToken) {
+    addLog('[WARN] botToken is blank — bot will not log in until you paste it into PARLEY_CONFIG.botToken.', 'warn');
+  }
+
+  const blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = 'index.js';
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
-  addLog('[DOWNLOAD] Saved patched index.js — upload it to Wispbyte and restart!', 'ok');
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    a.remove();
+  }, 1500);
+  addLog('[DOWNLOAD] Saved patched index.js — upload to Wispbyte and restart!', 'ok');
 });
 
 btnCopy.addEventListener('click', async () => {
-  const bridge = buildBridgeBlock(
-    document.getElementById('cfgPort').value,
-    document.getElementById('cfgAdminPass').value || '398247',
-    document.getElementById('cfgOrigins').value || '*',
-    document.getElementById('cfgSecret').value || ''
-  );
-  await navigator.clipboard.writeText(bridge);
-  addLog('[COPIED] Bridge v2.0 code copied to clipboard.', 'ok');
+  const snippet = buildConfigBlock(readConfigValuesFromForm()) + '\n\n' + buildBotTokenDecl() + '\n\n' + buildBridgeBlock();
+  try {
+    await navigator.clipboard.writeText(snippet);
+    addLog('[COPIED] PARLEY_CONFIG + Bridge v4.0 copied to clipboard.', 'ok');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = snippet;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    addLog('[COPIED] PARLEY_CONFIG + Bridge v4.0 copied (fallback mode).', 'ok');
+  }
 });
 </script>
 </body>
