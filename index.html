@@ -3,730 +3,629 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parley Bot — Master Patcher v5.0 (Discord OAuth2 + Admin Settings)</title>
+<title>Parley Bot — Dashboard</title>
 <style>
   :root {
-    --bg0: #202225; --bg1: #2f3136; --bg2: #36393f; --line: #40444b;
-    --txt: #dcddde; --mut: #8e9297; --accent: #5865f2; --ok: #3ba55c; --bad: #ed4245; --warn: #faa61a;
+    --bg0: #1e1f22; --bg1: #2b2d31; --bg2: #313338; --line: #3f4147;
+    --txt: #dbdee1; --mut: #949ba4; --accent: #5865f2; --ok: #23a559; --bad: #da373c; --warn: #f0b232;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg0); color: var(--txt); padding: 24px 16px; }
-  .wrap { max-width: 860px; margin: 0 auto; }
-  .head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
-  h1 { font-size: 20px; color: #fff; }
-  .badge { background: var(--ok); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg0); color: var(--txt); min-height: 100vh; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; background: var(--bg1); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .userbox { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  button, a.btn { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button.ok, a.btn.ok { background: var(--ok); }
+  button.bad { background: var(--bad); }
+  button.alt, a.btn.alt { background: #4e5058; }
+  input, select, textarea { background: var(--bg0); color: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; font-size: 13px; width: 100%; }
+  .center-box { max-width: 460px; margin: 72px auto; background: var(--bg1); border: 1px solid var(--line); border-radius: 8px; padding: 28px; text-align: center; }
+  .center-box h1 { color: #fff; font-size: 22px; margin-bottom: 8px; }
+  .center-box p { color: var(--mut); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+  .guild-grid { max-width: 960px; margin: 28px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .gcard { background: var(--bg1); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .gcard-top { display: flex; align-items: center; gap: 12px; }
+  .gicon { width: 46px; height: 46px; border-radius: 50%; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; overflow: hidden; flex-shrink: 0; }
+  .gicon img { width: 100%; height: 100%; object-fit: cover; }
+  .layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 57px); }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  aside { background: var(--bg1); border-right: 1px solid var(--line); padding: 12px; }
+  aside h3 { font-size: 11px; color: var(--mut); text-transform: uppercase; margin: 12px 0 6px; letter-spacing: .5px; }
+  .nav { width: 100%; justify-content: flex-start; background: transparent; color: var(--txt); margin-bottom: 3px; font-weight: 500; }
+  .nav.active, .nav:hover { background: var(--bg2); color: #fff; }
+  main { padding: 20px; background: var(--bg2); }
   .card { background: var(--bg1); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin-bottom: 16px; }
-  .card h2 { font-size: 14px; text-transform: uppercase; color: #fff; margin-bottom: 12px; letter-spacing: .4px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tab { background: var(--bg2); color: var(--mut); border: 1px solid var(--line); padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px; }
-  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .dz { position: relative; border: 2px dashed var(--line); border-radius: 6px; padding: 28px 16px; text-align: center; background: var(--bg2); cursor: pointer; }
-  .dz:hover, .dz.over { border-color: var(--accent); }
-  #fileInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 5; font-size: 0; }
-  .dz-btn { display: inline-block; margin-top: 10px; background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; }
-  .fallback { margin-top: 10px; font-size: 13px; color: var(--mut); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  label.browse { background: #4f545c; color: #fff; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; }
-  textarea, input { width: 100%; background: var(--bg0); color: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .full { grid-column: 1 / -1; }
+  .card h2 { color: #fff; font-size: 16px; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   label.lbl { display: block; font-size: 11px; font-weight: 700; color: var(--mut); text-transform: uppercase; margin-bottom: 5px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-  button { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  button.ok { background: var(--ok); }
-  button.sm { padding: 6px 12px; font-size: 12px; background: #4f545c; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  .log { background: #18191c; border: 1px solid var(--line); border-radius: 4px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.55; max-height: 240px; overflow-y: auto; white-space: pre-wrap; }
-  .ok-t { color: #57f287; } .warn-t { color: var(--warn); } .err-t { color: var(--bad); }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; }
+  .chk input { width: auto; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg0); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+  .stat small { color: var(--mut); font-size: 11px; text-transform: uppercase; }
+  .stat div { color: #fff; font-size: 19px; font-weight: 700; margin-top: 4px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg0); padding: 9px 12px; border-radius: 4px; margin-bottom: 7px; font-size: 13px; }
   .hidden { display: none !important; }
+  #toast { position: fixed; bottom: 18px; right: 18px; background: var(--ok); color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; display: none; z-index: 99; }
+  #toast.err { background: var(--bad); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head">
-    <div>
-      <h1>Parley Bot — Master Patcher v5.0</h1>
-      <div style="font-size:13px;color:var(--mut);margin-top:4px;">Patches raw <code>index 15.js</code> with inline Bot Token, Discord OAuth2 Bridge v5.0, and Live Admin Settings storage</div>
-    </div>
-    <span class="badge">v5.0 OAUTH2 + LIVE KEYS</span>
+<div class="topbar">
+  <div class="brand">
+    <span>Parley Bot Dashboard</span>
+    <span id="botStatus" style="font-size:12px;color:var(--mut);font-weight:500;"></span>
   </div>
-
-  <div class="card">
-    <h2>1. Load Your Raw Bot File (index 15.js / index.js)</h2>
-    <div class="tabs">
-      <button type="button" class="tab active" id="tUpload">Upload File</button>
-      <button type="button" class="tab" id="tPaste">Paste Code Manually</button>
+  <div class="userbox">
+    <div id="userChip" class="userbox hidden">
+      <img id="uAvatar" class="avatar" alt="">
+      <span id="uName" style="font-size:13px;font-weight:600;color:#fff;"></span>
+      <button class="alt" id="btnSwitchServer">Servers</button>
+      <button class="bad" id="btnLogout">Logout</button>
     </div>
-    <div id="pUpload">
-      <div class="dz" id="dz">
-        <input id="fileInput" type="file">
-        <p style="color:#fff;"><strong>Tap / click here</strong> or drag your <code>index 15.js</code></p>
-        <span class="dz-btn">Choose index.js File</span>
-      </div>
-      <div class="fallback">
-        <span>Backup picker:</span>
-        <label for="fileAlt" class="browse">Browse Files</label>
-        <input id="fileAlt" type="file" style="position:absolute;left:-9999px;width:1px;height:1px;">
-      </div>
-    </div>
-    <div id="pPaste" class="hidden">
-      <textarea id="pasteBox" rows="8" placeholder="Paste full index 15.js code here..."></textarea>
-      <div class="row" style="margin-top:10px;"><button type="button" id="btnLoadPaste">Load Pasted Code</button></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h2 style="margin:0;">2. Core Bot Startup Settings (All Other Keys Editable in Website Admin Panel)</h2>
-      <button type="button" class="sm" id="btnToggle">Show Keys</button>
-    </div>
-    <div class="grid">
-      <div class="full">
-        <label class="lbl">Discord Bot Token (Required for Bot Login)</label>
-        <input id="botToken" class="sec" type="password" placeholder="Paste Discord Bot Token">
-      </div>
-      <div>
-        <label class="lbl">Initial Admin Panel Password</label>
-        <input id="adminPass" class="sec" type="password" value="398247">
-      </div>
-      <div>
-        <label class="lbl">Wispbyte Bridge Port</label>
-        <input id="port" type="number" value="15345">
-      </div>
-      <div>
-        <label class="lbl">Allowed CORS Origins</label>
-        <input id="origins" type="text" value="*">
-      </div>
-      <div>
-        <label class="lbl">Optional Discord Client ID (or set in Admin UI)</label>
-        <input id="clientId" type="text" placeholder="Can also be set later in admin.html">
-      </div>
-      <div>
-        <label class="lbl">Optional Discord Client Secret (or set in Admin UI)</label>
-        <input id="clientSecret" class="sec" type="password" placeholder="Can also be set later in admin.html">
-      </div>
-      <div class="full">
-        <label class="lbl">Optional Discord Redirect URI (or set in Admin UI)</label>
-        <input id="redirectUri" type="text" placeholder="e.g. https://your-site.vercel.app/">
-      </div>
-    </div>
-    <div class="row">
-      <button type="button" id="btnPatch" class="ok" disabled>Patch Everything &amp; Download index.js</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>3. Patch Log</h2>
-    <div id="log" class="log">Ready. Select your index 15.js above.</div>
+    <a class="btn alt" href="admin.html">Admin Settings</a>
   </div>
 </div>
 
+<!-- LOGIN VIEW -->
+<div id="viewLogin" class="center-box">
+  <h1>Manage Your Discord Server</h1>
+  <p>Sign in with Discord to control Parley Bot across servers where you have <strong>Manage Server</strong> or <strong>Administrator</strong> permissions.</p>
+  <button id="btnDiscordLogin" style="width:100%;justify-content:center;padding:12px;font-size:15px;">Login with Discord</button>
+  <div id="loginErr" style="color:var(--bad);font-size:13px;margin-top:12px;"></div>
+</div>
+
+<!-- SERVER PICKER VIEW -->
+<div id="viewServers" class="hidden">
+  <div style="max-width:960px;margin:24px auto 0;padding:0 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <h2 style="color:#fff;">Select a Server You Manage</h2>
+    <button class="alt" id="btnRefreshGuilds">Refresh Servers</button>
+  </div>
+  <div class="guild-grid" id="guildGrid"></div>
+</div>
+
+<!-- DASHBOARD WORKSPACE VIEW -->
+<div id="viewDash" class="layout hidden">
+  <aside>
+    <div id="activeGuildName" style="font-weight:700;color:#fff;padding:6px 8px;border-bottom:1px solid var(--line);margin-bottom:8px;">Server</div>
+    <h3>Modules</h3>
+    <button class="nav active" data-t="overview">Overview</button>
+    <button class="nav" data-t="welcome">Welcome &amp; Leave + DMs</button>
+    <button class="nav" data-t="leveling">Leveling &amp; XP Roles</button>
+    <button class="nav" data-t="automod">AutoMod &amp; Mod DMs</button>
+    <button class="nav" data-t="ai">Parley AI &amp; Knowledge</button>
+    <button class="nav" data-t="tags">Custom Tags</button>
+    <button class="nav" data-t="autosends">Auto-Sends</button>
+    <button class="nav" data-t="community">Birthdays, Starboard &amp; Status</button>
+    <button class="nav" data-t="music">Music &amp; Giveaways</button>
+    <button class="nav" data-t="announce">Announcements</button>
+  </aside>
+
+  <main>
+    <section id="tab-overview">
+      <div class="card">
+        <h2>Server Overview</h2>
+        <div class="stats" id="statsGrid"></div>
+      </div>
+    </section>
+
+    <section id="tab-welcome" class="hidden">
+      <div class="card">
+        <h2>Welcome &amp; Leave Channel Settings</h2>
+        <div class="grid">
+          <div><label class="lbl">Welcome Channel</label><select id="wChannel"></select></div>
+          <div><label class="lbl">Auto Role</label><select id="wAutoRole"></select></div>
+          <div><label class="lbl">Format</label><select id="wFormat"><option value="embed">Embed</option><option value="text">Text</option></select></div>
+          <div><label class="lbl">Welcome Card Color</label><input id="wColor"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="wCard"> Enable Welcome PNG Card</label>
+        <div style="margin-top:8px;"><label class="lbl">Welcome Message</label><textarea id="wMsg" rows="2"></textarea></div>
+        <div style="margin-top:8px;"><label class="lbl">Leave Message</label><textarea id="lMsg" rows="2"></textarea></div>
+      </div>
+      <div class="card">
+        <h2>Welcome &amp; Leave Direct Messages (DMs)</h2>
+        <div class="grid">
+          <div>
+            <label class="chk"><input type="checkbox" id="wdmEn"> Enable Welcome DM</label>
+            <label class="lbl">Welcome DM Title</label><input id="wdmTitle">
+            <label class="lbl" style="margin-top:6px;">Welcome DM Message</label><textarea id="wdmMsg" rows="3"></textarea>
+          </div>
+          <div>
+            <label class="chk"><input type="checkbox" id="ldmEn"> Enable Leave DM</label>
+            <label class="lbl">Leave DM Title</label><input id="ldmTitle">
+            <label class="lbl" style="margin-top:6px;">Leave DM Message</label><textarea id="ldmMsg" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="row"><button class="ok" id="saveWelcome">Save Welcome &amp; DMs</button></div>
+      </div>
+    </section>
+
+    <section id="tab-leveling" class="hidden">
+      <div class="card">
+        <h2>XP &amp; Level-Up Settings</h2>
+        <div class="grid">
+          <div><label class="lbl">Level-Up Channel</label><select id="lvChan"></select></div>
+          <div><label class="lbl">Global XP Multiplier</label><input id="lvMult" type="number" step="0.1" min="0" max="10"></div>
+          <div><label class="lbl">Level-Up Card Color</label><input id="lvColor"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="lvEn"> Level-Up Enabled</label>
+        <label class="chk"><input type="checkbox" id="lvCard"> Level-Up PNG Card</label>
+        <label class="chk"><input type="checkbox" id="lvStack"> Stack Level Roles</label>
+        <label class="chk"><input type="checkbox" id="lvVoice"> Voice XP Enabled</label>
+        <div style="margin-top:8px;"><label class="lbl">Level-Up Message</label><textarea id="lvMsg" rows="2"></textarea></div>
+        <div class="row"><button class="ok" id="saveLeveling">Save Leveling Settings</button></div>
+      </div>
+      <div class="card">
+        <h2>Level Reward Roles &amp; Role XP Boosts</h2>
+        <div class="grid">
+          <div>
+            <label class="lbl">Add Level Reward Role</label>
+            <div class="row" style="margin-top:0;">
+              <input id="lrLvl" type="number" min="1" placeholder="Level (e.g. 5)" style="width:110px;">
+              <select id="lrRole" style="flex:1;"></select>
+              <button id="btnAddLr">Add</button>
+            </div>
+            <div id="lrList" style="margin-top:10px;"></div>
+          </div>
+          <div>
+            <label class="lbl">Add Role XP Multiplier</label>
+            <div class="row" style="margin-top:0;">
+              <select id="xmRole" style="flex:1;"></select>
+              <input id="xmVal" type="number" step="0.1" min="1" max="10" value="1.5" style="width:85px;">
+              <button id="btnAddXm">Set</button>
+            </div>
+            <div id="xmList" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-automod" class="hidden">
+      <div class="card">
+        <h2>AutoMod &amp; Modlogs</h2>
+        <div class="grid">
+          <div><label class="lbl">Modlog Channel</label><select id="amLogCh"></select></div>
+          <div><label class="lbl">Spam Threshold (messages)</label><input id="amSpamF" type="number" min="2" max="20"></div>
+          <div><label class="lbl">Escalation Warn Threshold</label><input id="amEscWarn" type="number" min="1" max="20"></div>
+          <div><label class="lbl">Escalation Action</label><select id="amEscAct"><option value="mute">Mute</option><option value="kick">Kick</option><option value="ban">Ban</option></select></div>
+        </div>
+        <div class="grid" style="margin-top:10px;">
+          <div>
+            <label class="lbl">Protections</label>
+            <label class="chk"><input type="checkbox" id="amEn"> Master AutoMod Enabled</label>
+            <label class="chk"><input type="checkbox" id="amFlag"> Flagged Words</label>
+            <label class="chk"><input type="checkbox" id="amSpam"> Anti-Spam</label>
+            <label class="chk"><input type="checkbox" id="amInv"> Anti-Invite Links</label>
+            <label class="chk"><input type="checkbox" id="amCaps"> Anti-Caps</label>
+            <label class="chk"><input type="checkbox" id="amEscEn"> Warn Escalation Enabled</label>
+          </div>
+          <div>
+            <label class="lbl">Modlog Events</label>
+            <label class="chk"><input type="checkbox" id="mlJoin"> Joins / Leaves</label>
+            <label class="chk"><input type="checkbox" id="mlLife"> Bot Lifecycle</label>
+            <label class="chk"><input type="checkbox" id="mlBoost"> Boosts</label>
+            <label class="chk"><input type="checkbox" id="mlMod"> Moderation</label>
+            <label class="chk"><input type="checkbox" id="mlMsg"> Message Deletes/Edits</label>
+          </div>
+        </div>
+        <div style="margin-top:8px;"><label class="lbl">Custom Flagged Words (comma-separated)</label><input id="amWords"></div>
+      </div>
+      <div class="card">
+        <h2>Moderation DMs</h2>
+        <div class="grid">
+          <div><label class="lbl">DM Style</label><select id="mdMode"><option value="embed">Embed</option><option value="text">Plain Text</option></select></div>
+          <div><label class="lbl">Ban Appeal Link (Optional)</label><input id="mdAppeal" placeholder="https://..."></div>
+        </div>
+        <div style="margin-top:8px;"><label class="lbl">Warn DM Template</label><input id="mdWarn"></div>
+        <div style="margin-top:8px;"><label class="lbl">Mute DM Template</label><input id="mdMute"></div>
+        <div style="margin-top:8px;"><label class="lbl">Kick DM Template</label><input id="mdKick"></div>
+        <div style="margin-top:8px;"><label class="lbl">Ban DM Template</label><input id="mdBan"></div>
+        <div class="row"><button class="ok" id="saveAutomod">Save AutoMod, Logs &amp; Mod DMs</button></div>
+      </div>
+    </section>
+
+    <section id="tab-ai" class="hidden">
+      <div class="card">
+        <h2>Parley AI Settings</h2>
+        <div class="grid">
+          <div><label class="lbl">AI Nickname</label><input id="aiNick"></div>
+          <div><label class="lbl">Default Model</label><select id="aiModel"><option value="mind">Parley Mind</option><option value="openai">ChatGPT</option></select></div>
+          <div><label class="lbl">Response Style</label><select id="aiStyle"><option value="default">Default</option><option value="polite">Polite</option><option value="moderate">Moderate</option><option value="rude">Rude</option><option value="custom">Custom</option></select></div>
+          <div><label class="lbl">Auto-Reply Channel</label><select id="aiChan"></select></div>
+          <div><label class="lbl">Cooldown (seconds)</label><input id="aiCd" type="number" min="0" max="120"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="aiEn"> Parley AI Enabled</label>
+        <label class="chk"><input type="checkbox" id="aiMent"> Reply on @Mention</label>
+        <label class="chk"><input type="checkbox" id="aiWeb"> Default Web Search</label>
+        <label class="chk"><input type="checkbox" id="aiLearn"> Auto-Learn Server Knowledge</label>
+        <div style="margin-top:8px;"><label class="lbl">Custom Instructions</label><textarea id="aiInstr" rows="2"></textarea></div>
+        <div class="row"><button class="ok" id="saveAi">Save Parley AI</button></div>
+      </div>
+      <div class="card">
+        <h2>Server Knowledge Base</h2>
+        <div class="row" style="margin-top:0;margin-bottom:10px;">
+          <input id="kbText" placeholder="Add a server rule, FAQ, or info..." style="flex:1;">
+          <button id="btnAddKb">Add</button>
+        </div>
+        <div id="kbList"></div>
+      </div>
+    </section>
+
+    <section id="tab-tags" class="hidden">
+      <div class="card">
+        <h2>Custom Tags (/tag)</h2>
+        <div class="grid">
+          <div><label class="lbl">Tag Name</label><input id="tagName" placeholder="rules"></div>
+          <div><label class="lbl">Tag Reply Content</label><input id="tagVal" placeholder="Read #rules before chatting!"></div>
+        </div>
+        <div class="row"><button class="ok" id="btnAddTag">Save Tag</button></div>
+        <div id="tagList" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-autosends" class="hidden">
+      <div class="card">
+        <h2>Recurring Auto-Sends</h2>
+        <div class="grid">
+          <div><label class="lbl">Channel</label><select id="asChan"></select></div>
+          <div><label class="lbl">Interval (Hours)</label><input id="asHrs" type="number" min="1" max="720" value="24"></div>
+        </div>
+        <div style="margin-top:8px;"><label class="lbl">Message</label><textarea id="asMsg" rows="2"></textarea></div>
+        <div class="row"><button class="ok" id="btnAddAs">Create Auto-Send</button></div>
+        <div id="asList" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-community" class="hidden">
+      <div class="card">
+        <h2>Birthdays, Boosts, Starboard, Suggestions &amp; Server Status</h2>
+        <div class="grid">
+          <div><label class="lbl">Boost Channel</label><select id="cBoostCh"></select></div>
+          <div><label class="lbl">Boost Bonus Coins</label><input id="cBoostCoins" type="number" min="0"></div>
+          <div><label class="lbl">Birthday Channel</label><select id="cBdayCh"></select></div>
+          <div><label class="lbl">Birthday Role</label><select id="cBdayRole"></select></div>
+          <div><label class="lbl">Starboard Channel</label><select id="cStarCh"></select></div>
+          <div><label class="lbl">Starboard Threshold</label><input id="cStarThr" type="number" min="1" max="20"></div>
+          <div><label class="lbl">Suggestions Channel</label><select id="cSugCh"></select></div>
+          <div><label class="lbl">Server Status Timezone</label><input id="cTz" placeholder="Asia/Hong_Kong"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="cSsEn"> Server Status Voice Channels Enabled</label>
+        <div style="margin-top:8px;"><label class="lbl">Boost Message</label><input id="cBoostMsg"></div>
+        <div style="margin-top:8px;"><label class="lbl">Birthday Message</label><input id="cBdayMsg"></div>
+        <div class="row"><button class="ok" id="saveCommunity">Save Community Settings</button></div>
+      </div>
+    </section>
+
+    <section id="tab-music" class="hidden">
+      <div class="card">
+        <h2>Voice Music Player</h2>
+        <div id="musicState" style="color:var(--mut);font-size:13px;">No active session.</div>
+        <div class="row">
+          <button class="alt" onclick="musicAct('pause')">Pause</button>
+          <button class="ok" onclick="musicAct('resume')">Resume</button>
+          <button class="bad" onclick="musicAct('stop')">Stop</button>
+          <input id="mVol" type="number" min="10" max="150" value="70" style="width:90px;">
+          <button onclick="musicAct('volume')">Volume %</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Giveaways</h2>
+        <div id="gwList"></div>
+      </div>
+    </section>
+
+    <section id="tab-announce" class="hidden">
+      <div class="card">
+        <h2>Send Announcement / Embed</h2>
+        <div class="grid">
+          <div><label class="lbl">Channel</label><select id="annCh"></select></div>
+          <div><label class="lbl">Embed Color</label><input id="annCol" value="#5865F2"></div>
+        </div>
+        <div style="margin-top:8px;"><label class="lbl">Embed Title</label><input id="annTitle"></div>
+        <div style="margin-top:8px;"><label class="lbl">Embed Description</label><textarea id="annDesc" rows="4"></textarea></div>
+        <div style="margin-top:8px;"><label class="lbl">Plain Text / Ping (Optional)</label><input id="annTxt"></div>
+        <div class="row"><button class="ok" id="btnSendAnn">Send Message</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
 <script>
-let srcCode = '';
-const C_START = '// === PARLEY_CONFIG_START ===';
-const C_END = '// === PARLEY_CONFIG_END ===';
+const PROXY = '/api/proxy';
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-function log(m, c = '') {
-  const d = document.createElement('div');
-  if (c) d.className = c;
-  d.textContent = m;
-  $('log').appendChild(d);
-  $('log').scrollTop = $('log').scrollHeight;
+let sessionToken = localStorage.getItem('parley_session') || '';
+let activeGuildId = '';
+let guildData = null;
+
+function toast(msg, err = false) {
+  const t = $('toast');
+  t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(window.__t); window.__t = setTimeout(() => t.style.display = 'none', 2800);
 }
 
-$('tUpload').onclick = () => { $('tUpload').classList.add('active'); $('tPaste').classList.remove('active'); $('pUpload').classList.remove('hidden'); $('pPaste').classList.add('hidden'); };
-$('tPaste').onclick = () => { $('tPaste').classList.add('active'); $('tUpload').classList.remove('active'); $('pPaste').classList.remove('hidden'); $('pUpload').classList.add('hidden'); };
-$('btnToggle').onclick = () => {
-  const show = $('botToken').type === 'password';
-  document.querySelectorAll('.sec').forEach(el => el.type = show ? 'text' : 'password');
-  $('btnToggle').textContent = show ? 'Hide Keys' : 'Show Keys';
-};
-
-function loadSource(name, text) {
-  srcCode = String(text || '');
-  $('log').innerHTML = '';
-  if (!srcCode.trim()) return log('[ERROR] File is empty.', 'err-t');
-  log('Loaded ' + name + ' (' + srcCode.length.toLocaleString() + ' bytes)', 'ok-t');
-  $('btnPatch').disabled = false;
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (sessionToken) headers['X-User-Session'] = sessionToken;
+  const res = await fetch(`${PROXY}?path=${encodeURIComponent(path)}`, {
+    method: opts.method || 'GET',
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
 }
 
-function readFile(f) {
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => loadSource(f.name, r.result);
-  r.onerror = () => log('[ERROR] Read failed — use Paste Code Manually.', 'err-t');
-  r.readAsText(f);
+function showView(name) {
+  $('viewLogin').classList.toggle('hidden', name !== 'login');
+  $('viewServers').classList.toggle('hidden', name !== 'servers');
+  $('viewDash').classList.toggle('hidden', name !== 'dash');
 }
 
-$('fileInput').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
-$('fileAlt').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
-$('dz').ondragover = e => { e.preventDefault(); $('dz').classList.add('over'); };
-$('dz').ondragleave = () => $('dz').classList.remove('over');
-$('dz').ondrop = e => { e.preventDefault(); $('dz').classList.remove('over'); readFile(e.dataTransfer.files[0]); };
-$('btnLoadPaste').onclick = () => loadSource('pasted-index.js', $('pasteBox').value);
-
-function buildConfigBlock() {
-  const cfg = {
-    botToken: $('botToken').value.trim(),
-    adminPassword: $('adminPass').value.trim() || '398247',
-    dashboardPort: Number($('port').value) || 15345,
-    allowedOrigins: $('origins').value.trim() || '*',
-    dashboardApiSecret: '',
-    discordClientId: $('clientId').value.trim(),
-    discordClientSecret: $('clientSecret').value.trim(),
-    discordRedirectUri: $('redirectUri').value.trim(),
-    mindUrl: 'https://parley-mind.leolam6367.workers.dev',
-    mindApiKey: '',
-    websiteUrl: 'https://parleyai2.vercel.app',
-    chatgptUrl: 'https://text.pollinations.ai/openai',
-    openaiApiKey: '',
-    openaiModel: 'openai'
-  };
-  return C_START + '\n' +
-    'const PARLEY_CONFIG = ' + JSON.stringify(cfg, null, 4) + ';\n' +
-    'function getLiveWebConfig() {\n' +
-    '    if (typeof db !== "undefined" && db) {\n' +
-    '        if (!db.webConfig || typeof db.webConfig !== "object") db.webConfig = {};\n' +
-    '        if (!db.webConfig.sessionSecret) {\n' +
-    '            db.webConfig.sessionSecret = crypto.randomBytes(32).toString("hex");\n' +
-    '            if (typeof saveDB === "function") saveDB(db);\n' +
-    '        }\n' +
-    '        return Object.assign({}, PARLEY_CONFIG, db.webConfig);\n' +
-    '    }\n' +
-    '    return Object.assign({}, PARLEY_CONFIG);\n' +
-    '}\n' +
-    C_END;
+function fillSelect(id, items, val, allowNone = true) {
+  $(id).innerHTML = (allowNone ? '<option value="">— None —</option>' : '') +
+    items.map(x => `<option value="${esc(x.id)}" ${x.id === val ? 'selected' : ''}>${esc(x.prefix || '')}${esc(x.name)}</option>`).join('');
 }
 
-function buildBridgeV5() {
-  return [
-    '// ==========================================',
-    '// 12.5 PARLEY DASHBOARD BRIDGE v5.0 (Discord OAuth2 + Live Admin Settings + Full Control)',
-    '// ==========================================',
-    'const DASHBOARD_PORT = Number(PARLEY_CONFIG.dashboardPort || process.env.DASHBOARD_PORT || process.env.SERVER_PORT || process.env.PORT || 15345);',
-    'const DASHBOARD_MAX_BODY = 256 * 1024;',
-    'const DASHBOARD_LOG_BUFFER = [];',
-    '(function hookDashboardLogs() {',
-    '    if (global.__parleyLogsHooked) return;',
-    '    global.__parleyLogsHooked = true;',
-    '    for (const level of ["log", "warn", "error"]) {',
-    '        const orig = console[level].bind(console);',
-    '        console[level] = (...args) => {',
-    '            const text = args.map(a => typeof a === "string" ? a : (a && a.stack ? a.stack : (() => { try { return JSON.stringify(a); } catch { return String(a); } })())).join(" ");',
-    '            DASHBOARD_LOG_BUFFER.push({ ts: Date.now(), level, text: text.slice(0, 600) });',
-    '            if (DASHBOARD_LOG_BUFFER.length > 150) DASHBOARD_LOG_BUFFER.shift();',
-    '            orig(...args);',
-    '        };',
-    '    }',
-    '})();',
-    '',
-    'function isSnowflake(s) { return typeof s === "string" && /^[0-9]{15,22}$/.test(s); }',
-    'function safeEq(a, b) {',
-    '    if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;',
-    '    const aa = Buffer.from(a); const bb = Buffer.from(b);',
-    '    return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);',
-    '}',
-    'function b64urlEncode(str) { return Buffer.from(str, "utf8").toString("base64").replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, ""); }',
-    'function b64urlDecode(str) {',
-    '    const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));',
-    '    return Buffer.from(str.replace(/-/g, "+").replace(/_/g, "/") + pad, "base64").toString("utf8");',
-    '}',
-    'function signToken(payloadObj) {',
-    '    const secret = getLiveWebConfig().sessionSecret || "parley-fallback-secret";',
-    '    const body = b64urlEncode(JSON.stringify(payloadObj));',
-    '    const sig = crypto.createHmac("sha256", secret).update(body).digest("base64").replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");',
-    '    return body + "." + sig;',
-    '}',
-    'function verifyToken(token) {',
-    '    if (typeof token !== "string" || !token.includes(".")) return null;',
-    '    const parts = token.split(".");',
-    '    if (parts.length !== 2) return null;',
-    '    const secret = getLiveWebConfig().sessionSecret || "parley-fallback-secret";',
-    '    const expected = crypto.createHmac("sha256", secret).update(parts[0]).digest("base64").replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");',
-    '    if (!safeEq(parts[1], expected)) return null;',
-    '    try {',
-    '        const data = JSON.parse(b64urlDecode(parts[0]));',
-    '        if (data.exp && Date.now() > data.exp) return null;',
-    '        return data;',
-    '    } catch { return null; }',
-    '}',
-    'function dJson(res, status, payload, extra = {}) {',
-    '    const body = JSON.stringify(payload);',
-    '    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": Buffer.byteLength(body), ...extra });',
-    '    res.end(body);',
-    '}',
-    'function dCors(req) {',
-    '    const cfg = getLiveWebConfig();',
-    '    const allowed = String(cfg.allowedOrigins || "*").split(",").map(s => s.trim()).filter(Boolean);',
-    '    const origin = req.headers.origin || "";',
-    '    const headers = {',
-    '        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Admin-Password, X-User-Session",',
-    '        "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS"',
-    '    };',
-    '    if (allowed.includes("*")) { headers["Access-Control-Allow-Origin"] = origin || "*"; headers["Vary"] = "Origin"; return { ok: true, headers }; }',
-    '    if (!origin || allowed.includes(origin)) { if (origin) { headers["Access-Control-Allow-Origin"] = origin; headers["Vary"] = "Origin"; } return { ok: true, headers }; }',
-    '    return { ok: false, headers };',
-    '}',
-    'function dBody(req) {',
-    '    return new Promise((resolve, reject) => {',
-    '        let raw = ""; let size = 0;',
-    '        req.on("data", c => { size += c.length; if (size > DASHBOARD_MAX_BODY) { reject(Object.assign(new Error("Body too large"), { statusCode: 413 })); req.destroy(); return; } raw += c.toString("utf8"); });',
-    '        req.on("end", () => {',
-    '            if (!raw) return resolve({});',
-    '            try { const p = JSON.parse(raw); if (!p || typeof p !== "object" || Array.isArray(p)) return reject(Object.assign(new Error("JSON object required"), { statusCode: 400 })); resolve(p); }',
-    '            catch { reject(Object.assign(new Error("Invalid JSON"), { statusCode: 400 })); }',
-    '        });',
-    '        req.on("error", reject);',
-    '    });',
-    '}',
-    'function isAdminReq(req) {',
-    '    const cfg = getLiveWebConfig();',
-    '    const pass = String(req.headers["x-admin-password"] || "");',
-    '    return safeEq(pass, String(cfg.adminPassword || "398247"));',
-    '}',
-    'function getSessionFromReq(req) {',
-    '    const raw = String(req.headers["x-user-session"] || "");',
-    '    return raw ? verifyToken(raw) : null;',
-    '}',
-    'async function canManageGuild(req, guild) {',
-    '    if (isAdminReq(req)) return { ok: true, isAdmin: true };',
-    '    const sess = getSessionFromReq(req);',
-    '    if (!sess || !Array.isArray(sess.guildIds) || !sess.guildIds.includes(guild.id)) return { ok: false };',
-    '    const member = guild.members.cache.get(sess.userId) || await guild.members.fetch(sess.userId).catch(() => null);',
-    '    if (member) {',
-    '        const allowed = guild.ownerId === sess.userId || member.permissions.has(PermissionFlagsBits.Administrator) || member.permissions.has(PermissionFlagsBits.ManageGuild);',
-    '        if (!allowed) return { ok: false };',
-    '    }',
-    '    return { ok: true, isAdmin: false, session: sess };',
-    '}',
-    'function buildUserGuildPayload(rawGuilds, clientId) {',
-    '    return (rawGuilds || []).filter(g => {',
-    '        try {',
-    '            const p = BigInt(g.permissions || "0");',
-    '            return Boolean(g.owner) || (p & 0x20n) !== 0n || (p & 0x8n) !== 0n;',
-    '        } catch { return Boolean(g.owner); }',
-    '    }).map(g => {',
-    '        const botGuild = client.guilds.cache.get(g.id);',
-    '        return {',
-    '            id: g.id,',
-    '            name: botGuild ? botGuild.name : g.name,',
-    '            icon: g.icon ? ("https://cdn.discordapp.com/icons/" + g.id + "/" + g.icon + ".png?size=128") : null,',
-    '            inGuild: Boolean(botGuild),',
-    '            memberCount: botGuild ? botGuild.memberCount : null,',
-    '            inviteUrl: clientId ? ("https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(clientId) + "&permissions=8&scope=bot%20applications.commands&guild_id=" + encodeURIComponent(g.id)) : null',
-    '        };',
-    '    }).sort((a, b) => Number(b.inGuild) - Number(a.inGuild) || a.name.localeCompare(b.name));',
-    '}',
-    'function guildSummary(guild) {',
-    '    return {',
-    '        id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }),',
-    '        memberCount: guild.memberCount, boostCount: guild.premiumSubscriptionCount || 0, boostTier: guild.premiumTier || 0, ownerId: guild.ownerId,',
-    '        channels: guild.channels.cache.filter(ch => ch.isTextBased() && ch.viewable).map(ch => ({ id: ch.id, name: ch.name, type: ch.type })).slice(0, 250),',
-    '        voiceChannels: guild.channels.cache.filter(ch => ch.type === ChannelType.GuildVoice || ch.type === ChannelType.GuildStageVoice).map(ch => ({ id: ch.id, name: ch.name })).slice(0, 100),',
-    '        categories: guild.channels.cache.filter(ch => ch.type === ChannelType.GuildCategory).map(ch => ({ id: ch.id, name: ch.name })).slice(0, 100),',
-    '        roles: guild.roles.cache.filter(r => r.id !== guild.id && !r.managed).map(r => ({ id: r.id, name: r.name, color: r.hexColor, position: r.position })).sort((a, b) => b.position - a.position).slice(0, 250)',
-    '    };',
-    '}',
-    '',
-    'function startDashboardBridge() {',
-    '    const server = http.createServer(async (req, res) => {',
-    '        const cors = dCors(req);',
-    '        if (req.method === "OPTIONS") { res.writeHead(204, cors.headers); return res.end(); }',
-    '        if (!cors.ok) return dJson(res, 403, { error: "Origin not allowed" }, cors.headers);',
-    '        const cfg = getLiveWebConfig();',
-    '        const url = new URL(req.url, "http://127.0.0.1");',
-    '        const parts = url.pathname.split("/").filter(Boolean);',
-    '',
-    '        if (url.pathname === "/health" || url.pathname === "/") {',
-    '            return dJson(res, 200, { ok: true, service: "parley-bridge-v5", ready: client.isReady(), botTag: client.user?.tag || null, ping: client.ws?.ping ?? -1, guilds: client.guilds?.cache?.size || 0, oauthReady: Boolean(cfg.discordClientId && cfg.discordClientSecret && cfg.discordRedirectUri) }, cors.headers);',
-    '        }',
-    '',
-    '        // Optional shared bridge secret check if user configured one',
-    '        if (cfg.dashboardApiSecret && !isAdminReq(req)) {',
-    '            const auth = req.headers.authorization || "";',
-    '            if (!auth.startsWith("Bearer ") || !safeEq(auth.slice(7), cfg.dashboardApiSecret)) {',
-    '                return dJson(res, 401, { error: "Invalid bridge secret" }, cors.headers);',
-    '            }',
-    '        }',
-    '',
-    '        try {',
-    '            // --- DISCORD OAUTH2 ROUTES ---',
-    '            if (req.method === "GET" && url.pathname === "/v1/auth/url") {',
-    '                const cid = String(cfg.discordClientId || client.user?.id || "").trim();',
-    '                const redir = String(cfg.discordRedirectUri || "").trim();',
-    '                if (!cid || !cfg.discordClientSecret || !redir) {',
-    '                    return dJson(res, 200, { configured: false, error: "Discord OAuth2 not configured yet. Open Admin Panel -> Admin Settings to add Client ID, Client Secret, and Redirect URI." }, cors.headers);',
-    '                }',
-    '                const state = signToken({ kind: "oauth_state", nonce: crypto.randomBytes(8).toString("hex"), exp: Date.now() + 10 * 60 * 1000 });',
-    '                const authUrl = "https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(cid) + "&response_type=code&redirect_uri=" + encodeURIComponent(redir) + "&scope=identify%20guilds&state=" + encodeURIComponent(state);',
-    '                return dJson(res, 200, { configured: true, url: authUrl, botTag: client.user?.tag || "Parley Bot", botAvatar: client.user?.displayAvatarURL({ size: 128 }) || null }, cors.headers);',
-    '            }',
-    '',
-    '            if (req.method === "POST" && url.pathname === "/v1/auth/callback") {',
-    '                const body = await dBody(req);',
-    '                const code = String(body.code || "").trim();',
-    '                const state = String(body.state || "").trim();',
-    '                const st = verifyToken(state);',
-    '                if (!code || !st || st.kind !== "oauth_state") return dJson(res, 400, { error: "Invalid or expired Discord login state. Please try logging in again." }, cors.headers);',
-    '                const cid = String(cfg.discordClientId || client.user?.id || "").trim();',
-    '                const csec = String(cfg.discordClientSecret || "").trim();',
-    '                const redir = String(cfg.discordRedirectUri || "").trim();',
-    '                if (!cid || !csec || !redir) return dJson(res, 500, { error: "Discord OAuth2 settings incomplete in Admin Settings" }, cors.headers);',
-    '',
-    '                const form = new URLSearchParams({ client_id: cid, client_secret: csec, grant_type: "authorization_code", code, redirect_uri: redir });',
-    '                const tokRes = await fetch("https://discord.com/api/v10/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });',
-    '                const tokData = await tokRes.json().catch(() => ({}));',
-    '                if (!tokRes.ok || !tokData.access_token) return dJson(res, 400, { error: "Discord token exchange failed: " + (tokData.error_description || tokData.error || tokRes.status) }, cors.headers);',
-    '',
-    '                const hdrs = { Authorization: "Bearer " + tokData.access_token };',
-    '                const [meRes, gRes] = await Promise.all([',
-    '                    fetch("https://discord.com/api/v10/users/@me", { headers: hdrs }),',
-    '                    fetch("https://discord.com/api/v10/users/@me/guilds", { headers: hdrs })',
-    '                ]);',
-    '                const me = await meRes.json().catch(() => null);',
-    '                const rawGuilds = await gRes.json().catch(() => []);',
-    '                if (!meRes.ok || !me || !me.id) return dJson(res, 400, { error: "Failed to fetch Discord user profile" }, cors.headers);',
-    '',
-    '                const guilds = buildUserGuildPayload(Array.isArray(rawGuilds) ? rawGuilds : [], cid);',
-    '                const avatar = me.avatar ? ("https://cdn.discordapp.com/avatars/" + me.id + "/" + me.avatar + ".png?size=128") : "https://cdn.discordapp.com/embed/avatars/0.png";',
-    '                const userObj = { id: me.id, username: me.global_name || me.username, tag: me.username, avatar };',
-    '                const sessionToken = signToken({ kind: "user_session", userId: me.id, user: userObj, guildIds: guilds.map(g => g.id), rawGuilds: guilds.map(g => ({ id: g.id, name: g.name, icon: g.icon })), exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });',
-    '                return dJson(res, 200, { ok: true, sessionToken, user: userObj, guilds, botTag: client.user?.tag || null, ping: client.ws.ping }, cors.headers);',
-    '            }',
-    '',
-    '            if (req.method === "GET" && url.pathname === "/v1/auth/me") {',
-    '                const sess = getSessionFromReq(req);',
-    '                if (!sess || sess.kind !== "user_session") return dJson(res, 401, { error: "Not logged in" }, cors.headers);',
-    '                const cid = String(cfg.discordClientId || client.user?.id || "").trim();',
-    '                const guilds = (sess.rawGuilds || []).map(g => {',
-    '                    const botGuild = client.guilds.cache.get(g.id);',
-    '                    return {',
-    '                        id: g.id, name: botGuild ? botGuild.name : g.name, icon: g.icon, inGuild: Boolean(botGuild),',
-    '                        memberCount: botGuild ? botGuild.memberCount : null,',
-    '                        inviteUrl: cid ? ("https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(cid) + "&permissions=8&scope=bot%20applications.commands&guild_id=" + encodeURIComponent(g.id)) : null',
-    '                    };',
-    '                }).sort((a, b) => Number(b.inGuild) - Number(a.inGuild) || a.name.localeCompare(b.name));',
-    '                return dJson(res, 200, { ok: true, user: sess.user, guilds, botTag: client.user?.tag || null, ping: client.ws.ping }, cors.headers);',
-    '            }',
-    '',
-    '            // --- PER-GUILD ROUTES (STRICT PERMISSION ENFORCED) ---',
-    '            if (parts[0] === "v1" && parts[1] === "guilds" && isSnowflake(parts[2])) {',
-    '                const guild = client.guilds.cache.get(parts[2]);',
-    '                if (!guild) return dJson(res, 404, { error: "Bot is not in that server" }, cors.headers);',
-    '                const perm = await canManageGuild(req, guild);',
-    '                if (!perm.ok) return dJson(res, 403, { error: "Access denied: Manage Server or Administrator permission required" }, cors.headers);',
-    '',
-    '                const record = ensureGuild(guild.id);',
-    '                const sub = parts[3] || "";',
-    '                const subId = parts[4] || "";',
-    '                const subAct = parts[5] || "";',
-    '',
-    '                if (req.method === "GET" && !sub) {',
-    '                    const activeMusic = typeof guildMusicSessions !== "undefined" ? guildMusicSessions.get(guild.id) : null;',
-    '                    const giveaways = Object.entries(db.giveaways || {}).filter(([, gw]) => gw.guildId === guild.id).map(([id, gw]) => ({ id, channelId: gw.channelId, title: gw.title, ended: Boolean(gw.ended), endTime: gw.endTime, winnersCount: gw.winnersCount, participants: (gw.participants || []).length }));',
-    '                    return dJson(res, 200, {',
-    '                        guild: guildSummary(guild),',
-    '                        settings: record.settings, modlogEvents: record.modlogEvents, welcomeDMs: record.welcomeDMs, modDMs: record.modDMs,',
-    '                        automod: record.automod, parleyAI: record.parleyAI, tags: record.tags || {}, autoSends: record.autoSends || [],',
-    '                        levelRoles: record.levelRoles || {}, xpMultipliers: record.xpMultipliers || {}, ignoredXpChannels: record.ignoredXpChannels || [],',
-    '                        serverStatus: record.serverStatus || {},',
-    '                        counts: { warnings: Object.values(record.warnings || {}).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0), stickies: Object.keys(record.stickies || {}).length, reactionRoles: Object.keys(record.reactionRoles || {}).length, birthdays: Object.keys(record.birthdays || {}).length },',
-    '                        giveaways,',
-    '                        music: activeMusic ? { active: true, channelName: activeMusic.channelName, styleKey: activeMusic.styleKey, trackTitle: activeMusic.trackTitle, volume: activeMusic.volume, paused: activeMusic.paused } : { active: false }',
-    '                    }, cors.headers);',
-    '                }',
-    '',
-    '                if (req.method === "PATCH" && (sub === "settings" || !sub)) {',
-    '                    const body = await dBody(req);',
-    '                    if (body.settings && typeof body.settings === "object") Object.assign(record.settings, body.settings);',
-    '                    if (body.modlogEvents && typeof body.modlogEvents === "object") Object.assign(record.modlogEvents, body.modlogEvents);',
-    '                    if (body.welcomeDMs && typeof body.welcomeDMs === "object") {',
-    '                        if (body.welcomeDMs.welcome) Object.assign(record.welcomeDMs.welcome, body.welcomeDMs.welcome);',
-    '                        if (body.welcomeDMs.leave) Object.assign(record.welcomeDMs.leave, body.welcomeDMs.leave);',
-    '                    }',
-    '                    if (body.modDMs && typeof body.modDMs === "object") Object.assign(record.modDMs, body.modDMs);',
-    '                    if (body.automod && typeof body.automod === "object") {',
-    '                        const { punishments, escalation, ...amRest } = body.automod;',
-    '                        Object.assign(record.automod, amRest);',
-    '                        if (punishments && typeof punishments === "object") {',
-    '                            for (const k of ["flagword", "spam", "links", "caps"]) {',
-    '                                if (punishments[k] && typeof punishments[k] === "object") Object.assign(record.automod.punishments[k], punishments[k]);',
-    '                            }',
-    '                        }',
-    '                        if (escalation && typeof escalation === "object") Object.assign(record.automod.escalation, escalation);',
-    '                    }',
-    '                    if (body.parleyAI && typeof body.parleyAI === "object") {',
-    '                        const { knowledge, ...aiRest } = body.parleyAI;',
-    '                        Object.assign(record.parleyAI, aiRest);',
-    '                        if (knowledge && typeof knowledge === "object") {',
-    '                            if (typeof knowledge.autoLearn === "boolean") record.parleyAI.knowledge.autoLearn = knowledge.autoLearn;',
-    '                            if (Array.isArray(knowledge.channels)) record.parleyAI.knowledge.channels = knowledge.channels.filter(isSnowflake);',
-    '                        }',
-    '                    }',
-    '                    if (body.tags && typeof body.tags === "object" && !Array.isArray(body.tags)) record.tags = body.tags;',
-    '                    if (Array.isArray(body.autoSends)) record.autoSends = body.autoSends;',
-    '                    if (body.levelRoles && typeof body.levelRoles === "object") record.levelRoles = body.levelRoles;',
-    '                    if (body.xpMultipliers && typeof body.xpMultipliers === "object") record.xpMultipliers = body.xpMultipliers;',
-    '                    if (Array.isArray(body.ignoredXpChannels)) record.ignoredXpChannels = body.ignoredXpChannels.filter(isSnowflake);',
-    '                    if (body.serverStatus && typeof body.serverStatus === "object") Object.assign(record.serverStatus, body.serverStatus);',
-    '                    saveDB(db);',
-    '                    return dJson(res, 200, { ok: true, savedAt: Date.now() }, cors.headers);',
-    '                }',
-    '',
-    '                if (sub === "knowledge") {',
-    '                    const kCfg = record.parleyAI.knowledge;',
-    '                    if (req.method === "POST" && !subId) {',
-    '                        const body = await dBody(req);',
-    '                        const text = String(body.text || "").trim();',
-    '                        if (!text || text.length > 1200) return dJson(res, 400, { error: "Text must be 1-1200 chars" }, cors.headers);',
-    '                        const entry = { id: kCfg.nextId++, text, source: "dashboard", createdAt: Date.now(), createdBy: perm.session?.userId || "admin", channelId: null };',
-    '                        kCfg.entries.push(entry);',
-    '                        const max = Math.max(20, Math.min(500, Number(kCfg.maxEntries) || 150));',
-    '                        if (kCfg.entries.length > max) kCfg.entries.splice(0, kCfg.entries.length - max);',
-    '                        saveDB(db);',
-    '                        return dJson(res, 201, { ok: true, entry }, cors.headers);',
-    '                    }',
-    '                    if (req.method === "DELETE" && subId) {',
-    '                        kCfg.entries = kCfg.entries.filter(e => Number(e.id) !== Number(subId));',
-    '                        saveDB(db);',
-    '                        return dJson(res, 200, { ok: true }, cors.headers);',
-    '                    }',
-    '                }',
-    '',
-    '                if (req.method === "POST" && sub === "autosends") {',
-    '                    const body = await dBody(req);',
-    '                    const chId = String(body.channelId || "");',
-    '                    const msg = String(body.message || "").trim();',
-    '                    const hours = Math.max(1, Math.min(720, Number(body.intervalHours) || 24));',
-    '                    if (!isSnowflake(chId) || !msg) return dJson(res, 400, { error: "Valid channel and message required" }, cors.headers);',
-    '                    const intervalMs = hours * 3600000;',
-    '                    const job = { id: crypto.randomBytes(4).toString("hex"), channelId: chId, message: msg.slice(0, 1900), intervalMs, enabled: true, createdBy: perm.session?.userId || "admin", createdAt: Date.now(), nextRunAt: Date.now() + intervalMs, lastSentAt: null, lastError: null };',
-    '                    record.autoSends.push(job);',
-    '                    saveDB(db);',
-    '                    return dJson(res, 201, { ok: true, job }, cors.headers);',
-    '                }',
-    '                if (sub === "autosends" && subId) {',
-    '                    const job = record.autoSends.find(x => x.id === subId);',
-    '                    if (!job) return dJson(res, 404, { error: "AutoSend not found" }, cors.headers);',
-    '                    if (req.method === "DELETE") { record.autoSends = record.autoSends.filter(x => x.id !== subId); saveDB(db); return dJson(res, 200, { ok: true }, cors.headers); }',
-    '                    if (req.method === "PATCH") { const body = await dBody(req); if (typeof body.enabled === "boolean") job.enabled = body.enabled; saveDB(db); return dJson(res, 200, { ok: true, job }, cors.headers); }',
-    '                }',
-    '',
-    '                if (req.method === "POST" && sub === "music") {',
-    '                    const body = await dBody(req);',
-    '                    const session = typeof guildMusicSessions !== "undefined" ? guildMusicSessions.get(guild.id) : null;',
-    '                    if (!session) return dJson(res, 404, { error: "No active music session" }, cors.headers);',
-    '                    if (body.action === "pause") { session.player.pause(); session.paused = true; }',
-    '                    else if (body.action === "resume") { session.player.unpause(); session.paused = false; }',
-    '                    else if (body.action === "stop") { stopGuildMusic(guild.id); }',
-    '                    else if (body.action === "volume" && Number.isFinite(Number(body.volume))) {',
-    '                        session.volume = Math.min(150, Math.max(10, Number(body.volume)));',
-    '                        if (session.resource?.volume) session.resource.volume.setVolume(session.volume / 100);',
-    '                    }',
-    '                    return dJson(res, 200, { ok: true }, cors.headers);',
-    '                }',
-    '',
-    '                if (req.method === "POST" && sub === "giveaways" && subId && subAct === "end") {',
-    '                    const gw = db.giveaways && db.giveaways[subId];',
-    '                    if (!gw || gw.guildId !== guild.id) return dJson(res, 404, { error: "Giveaway not found" }, cors.headers);',
-    '                    if (gw.ended) return dJson(res, 400, { error: "Already ended" }, cors.headers);',
-    '                    await concludeGiveaway(subId);',
-    '                    return dJson(res, 200, { ok: true }, cors.headers);',
-    '                }',
-    '',
-    '                if (req.method === "POST" && sub === "announce") {',
-    '                    const body = await dBody(req);',
-    '                    const channel = guild.channels.cache.get(String(body.channelId || ""));',
-    '                    if (!channel || !channel.isTextBased()) return dJson(res, 400, { error: "Valid text channel required" }, cors.headers);',
-    '                    const payload = {};',
-    '                    if (body.content) payload.content = String(body.content).slice(0, 2000);',
-    '                    if (body.embed && (body.embed.title || body.embed.description)) {',
-    '                        const emb = new EmbedBuilder();',
-    '                        if (body.embed.title) emb.setTitle(String(body.embed.title).slice(0, 256));',
-    '                        if (body.embed.description) emb.setDescription(String(body.embed.description).slice(0, 4096));',
-    '                        if (body.embed.color) { const n = parseInt(String(body.embed.color).replace("#", ""), 16); if (Number.isFinite(n)) emb.setColor(n); }',
-    '                        if (body.embed.footer) emb.setFooter({ text: String(body.embed.footer).slice(0, 2048) });',
-    '                        payload.embeds = [emb];',
-    '                    }',
-    '                    if (!payload.content && !payload.embeds) return dJson(res, 400, { error: "Message or embed required" }, cors.headers);',
-    '                    const sent = await channel.send(payload);',
-    '                    return dJson(res, 200, { ok: true, messageId: sent.id }, cors.headers);',
-    '                }',
-    '            }',
-    '',
-    '            // --- OWNER ADMIN PANEL ROUTES ---',
-    '            if (parts[0] === "v1" && parts[1] === "admin") {',
-    '                const body = ["POST", "PATCH", "DELETE"].includes(req.method) ? await dBody(req) : {};',
-    '                const supplied = String(req.headers["x-admin-password"] || body.password || "");',
-    '                if (!safeEq(supplied, String(cfg.adminPassword || "398247"))) {',
-    '                    return dJson(res, 403, { error: "Invalid Admin Password" }, cors.headers);',
-    '                }',
-    '',
-    '                if (url.pathname === "/v1/admin/verify") return dJson(res, 200, { ok: true }, cors.headers);',
-    '',
-    '                if (req.method === "GET" && url.pathname === "/v1/admin/config") {',
-    '                    return dJson(res, 200, {',
-    '                        ok: true,',
-    '                        config: {',
-    '                            discordClientId: cfg.discordClientId || client.user?.id || "",',
-    '                            hasDiscordClientSecret: Boolean(cfg.discordClientSecret),',
-    '                            discordRedirectUri: cfg.discordRedirectUri || "",',
-    '                            allowedOrigins: cfg.allowedOrigins || "*",',
-    '                            hasBridgeSecret: Boolean(cfg.dashboardApiSecret),',
-    '                            mindUrl: cfg.mindUrl || "",',
-    '                            hasMindApiKey: Boolean(cfg.mindApiKey),',
-    '                            websiteUrl: cfg.websiteUrl || "",',
-    '                            chatgptUrl: cfg.chatgptUrl || "",',
-    '                            hasOpenaiApiKey: Boolean(cfg.openaiApiKey),',
-    '                            openaiModel: cfg.openaiModel || "openai"',
-    '                        }',
-    '                    }, cors.headers);',
-    '                }',
-    '',
-    '                if (req.method === "PATCH" && url.pathname === "/v1/admin/config") {',
-    '                    if (!db.webConfig || typeof db.webConfig !== "object") db.webConfig = {};',
-    '                    const plainFields = ["discordClientId", "discordRedirectUri", "allowedOrigins", "mindUrl", "websiteUrl", "chatgptUrl", "openaiModel"];',
-    '                    for (const k of plainFields) {',
-    '                        if (Object.prototype.hasOwnProperty.call(body, k)) db.webConfig[k] = String(body[k] ?? "").trim();',
-    '                    }',
-    '                    const secretFields = ["discordClientSecret", "mindApiKey", "openaiApiKey", "dashboardApiSecret", "adminPassword"];',
-    '                    for (const k of secretFields) {',
-    '                        if (typeof body[k] === "string" && body[k].trim() !== "") db.webConfig[k] = body[k].trim();',
-    '                        if (body[k] === "__CLEAR__") db.webConfig[k] = "";',
-    '                    }',
-    '                    saveDB(db);',
-    '                    console.log("[AdminPanel] Updated live webConfig secrets & settings.");',
-    '                    return dJson(res, 200, { ok: true }, cors.headers);',
-    '                }',
-    '',
-    '                if (req.method === "GET" && url.pathname === "/v1/admin/overview") {',
-    '                    const mem = process.memoryUsage();',
-    '                    return dJson(res, 200, {',
-    '                        ok: true,',
-    '                        bot: {',
-    '                            tag: client.user?.tag || "Offline", id: client.user?.id || null,',
-    '                            ping: client.ws.ping, uptimeSec: Math.floor(process.uptime()),',
-    '                            rssMb: Number((mem.rss / 1024 / 1024).toFixed(1)), heapMb: Number((mem.heapUsed / 1024 / 1024).toFixed(1)),',
-    '                            node: process.version, bootCount: db.botState?.bootCount || 1, port: DASHBOARD_PORT',
-    '                        },',
-    '                        guilds: client.guilds.cache.map(g => ({ id: g.id, name: g.name, members: g.memberCount, boosts: g.premiumSubscriptionCount || 0, ownerId: g.ownerId })),',
-    '                        logs: DASHBOARD_LOG_BUFFER.slice(-100)',
-    '                    }, cors.headers);',
-    '                }',
-    '',
-    '                if (req.method === "POST" && url.pathname === "/v1/admin/presence") {',
-    '                    const status = ["online", "idle", "dnd", "invisible"].includes(body.status) ? body.status : "online";',
-    '                    const map = { playing: ActivityType.Playing, watching: ActivityType.Watching, listening: ActivityType.Listening, competing: ActivityType.Competing };',
-    '                    const txt = String(body.activity || "").trim().slice(0, 128);',
-    '                    client.user.setPresence({ status, activities: txt ? [{ name: txt, type: map[body.type] ?? ActivityType.Playing }] : [] });',
-    '                    return dJson(res, 200, { ok: true }, cors.headers);',
-    '                }',
-    '                if (req.method === "POST" && url.pathname === "/v1/admin/resync-commands") {',
-    '                    const rest = new REST({ version: "10" }).setToken(BOT_TOKEN);',
-    '                    await rest.put(Routes.applicationCommands(client.user.id), { body: slashCommands });',
-    '                    return dJson(res, 200, { ok: true, count: slashCommands.length }, cors.headers);',
-    '                }',
-    '                if (req.method === "POST" && url.pathname === "/v1/admin/leave-guild") {',
-    '                    const g = client.guilds.cache.get(String(body.guildId || ""));',
-    '                    if (!g) return dJson(res, 404, { error: "Guild not found" }, cors.headers);',
-    '                    await g.leave();',
-    '                    return dJson(res, 200, { ok: true }, cors.headers);',
-    '                }',
-    '                if (req.method === "GET" && url.pathname === "/v1/admin/backup") {',
-    '                    saveDB(db);',
-    '                    const safeCopy = Object.assign({}, db, { webConfig: "[REDACTED_FOR_SAFETY]" });',
-    '                    return dJson(res, 200, { ok: true, database: safeCopy }, cors.headers);',
-    '                }',
-    '                if (req.method === "POST" && url.pathname === "/v1/admin/restart") {',
-    '                    dJson(res, 200, { ok: true }, cors.headers);',
-    '                    setTimeout(() => handleProcessRestartSignal("ADMIN_PANEL", "Web Admin Panel"), 500);',
-    '                    return;',
-    '                }',
-    '            }',
-    '',
-    '            return dJson(res, 404, { error: "Endpoint not found" }, cors.headers);',
-    '        } catch (err) {',
-    '            console.error("Bridge v5 error:", err?.message || err);',
-    '            return dJson(res, err.statusCode || 500, { error: err.message || "Internal server error" }, cors.headers);',
-    '        }',
-    '    });',
-    '    server.on("error", e => console.error("❌ Bridge v5 error:", e.message));',
-    '    server.listen(DASHBOARD_PORT, "0.0.0.0", () => console.log("🌐 Parley Dashboard Bridge v5.0 (OAuth2 + Live Admin Config) listening on 0.0.0.0:" + DASHBOARD_PORT));',
-    '    return server;',
-    '}',
-    'startDashboardBridge();'
-  ].join('\n');
-}
-
-$('btnPatch').onclick = () => {
-  let out = srcCode.replace(/\r\n/g, '\n');
-
-  if (!out.includes("require('http')") && !out.includes('require("http")')) out = "const http = require('http');\n" + out;
-  if (!out.includes("require('crypto')") && !out.includes('require("crypto")')) out = "const crypto = require('crypto');\n" + out;
-
-  const cfgBlock = buildConfigBlock();
-  const botTokenCode = 'const BOT_TOKEN = (PARLEY_CONFIG.botToken || process.env.BOT_TOKEN || process.env.DISCORD_TOKEN || process.env.TOKEN || "").trim();';
-
-  const cS = out.indexOf(C_START), cE = out.indexOf(C_END);
-  if (cS !== -1 && cE !== -1) {
-    out = out.slice(0, cS) + cfgBlock + out.slice(cE + C_END.length);
-    log('[OK] Updated PARLEY_CONFIG + getLiveWebConfig().', 'ok-t');
-  } else if (/const BOT_TOKEN\s*=[\s\S]*?;/.test(out)) {
-    out = out.replace(/const BOT_TOKEN\s*=[\s\S]*?;/, () => cfgBlock + '\n\n' + botTokenCode);
-    log('[OK] Injected PARLEY_CONFIG + getLiveWebConfig().', 'ok-t');
+function renderGuildPicker(user, guilds) {
+  $('userChip').classList.remove('hidden');
+  $('uAvatar').src = user.avatar;
+  $('uName').textContent = user.username;
+  if (!guilds.length) {
+    $('guildGrid').innerHTML = '<div style="color:var(--mut);">No servers found where you have Manage Server or Administrator permission.</div>';
   } else {
-    out = cfgBlock + '\n\n' + out;
+    $('guildGrid').innerHTML = guilds.map(g => `
+      <div class="gcard">
+        <div class="gcard-top">
+          <div class="gicon">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(g.name.slice(0, 2).toUpperCase())}</div>
+          <div>
+            <div style="font-weight:700;color:#fff;">${esc(g.name)}</div>
+            <div style="font-size:12px;color:var(--mut);">${g.inGuild ? `${g.memberCount} members • Bot Ready` : 'Parley Bot not in server'}</div>
+          </div>
+        </div>
+        ${g.inGuild
+          ? `<button class="ok" onclick="openGuild('${esc(g.id)}')">Manage Server</button>`
+          : `<a class="btn alt" target="_blank" rel="noopener" href="${esc(g.inviteUrl || '#')}">Invite Parley Bot</a>`}
+      </div>`).join('');
   }
+  showView('servers');
+}
 
-  // Upgrade callOpenAICompatibleEndpoint to accept optional Bearer API key
-  if (!out.includes("apiKey = ''")) {
-    const fnRe = /async function callOpenAICompatibleEndpoint\(url,\s*model,\s*messages,\s*isPollinations\s*=\s*false,\s*timeoutMs\s*=\s*40000\)\s*\{\s*\n(\s*)const res = await fetch\(url,\s*\{\s*\n(\s*)method:\s*'POST',\s*\n(\s*)headers:\s*\{\s*'Content-Type':\s*'application\/json'\s*\},/;
-    if (fnRe.test(out)) {
-      out = out.replace(fnRe, (m, i1, i2, i3) =>
-        "async function callOpenAICompatibleEndpoint(url, model, messages, isPollinations = false, timeoutMs = 40000, apiKey = '') {\n" +
-        i1 + "const reqHeaders = { 'Content-Type': 'application/json' };\n" +
-        i1 + "if (apiKey && String(apiKey).trim()) reqHeaders['Authorization'] = 'Bearer ' + String(apiKey).trim();\n" +
-        i1 + "const res = await fetch(url, {\n" + i2 + "method: 'POST',\n" + i3 + "headers: reqHeaders,"
-      );
-      log('[OK] Upgraded AI endpoint caller for live Bearer API keys.', 'ok-t');
+async function boot() {
+  const qs = new URLSearchParams(location.search);
+  const code = qs.get('code');
+  const state = qs.get('state');
+  if (code && state) {
+    history.replaceState({}, document.title, location.pathname);
+    try {
+      const r = await api('/v1/auth/callback', { method: 'POST', body: { code, state } });
+      sessionToken = r.sessionToken;
+      localStorage.setItem('parley_session', sessionToken);
+      $('botStatus').textContent = r.botTag ? `${r.botTag} • ${r.ping}ms` : '';
+      renderGuildPicker(r.user, r.guilds);
+      toast('Logged in with Discord!');
+      return;
+    } catch (e) {
+      $('loginErr').textContent = e.message;
+      showView('login');
+      return;
     }
   }
-
-  // Wire live Admin Settings AI keys into askParleyAI
-  const oldChat = "replyText = await callOpenAICompatibleEndpoint(PARLEY_IDENTITY.chatgptChatUrl, 'openai', messages, true, 45000);";
-  const newChat = "const liveCfg = getLiveWebConfig(); const cUrl = liveCfg.chatgptUrl || PARLEY_IDENTITY.chatgptChatUrl; replyText = await callOpenAICompatibleEndpoint(cUrl, liveCfg.openaiModel || 'openai', messages, cUrl.toLowerCase().includes('pollinations.ai'), 45000, liveCfg.openaiApiKey);";
-  if (out.includes(oldChat)) { out = out.replace(oldChat, () => newChat); log('[OK] Wired live OpenAI URL/Key/Model into askParleyAI().', 'ok-t'); }
-
-  const oldMind = "replyText = await callOpenAICompatibleEndpoint(`${workerBase}/v1/chat/completions`, 'parley', messages, false, 40000);";
-  const newMind = "const liveCfgM = getLiveWebConfig(); const liveMindBase = (liveCfgM.mindUrl || workerBase).trim().replace(/\\/+$/, ''); replyText = await callOpenAICompatibleEndpoint(`${liveMindBase}/v1/chat/completions`, 'parley', messages, false, 40000, liveCfgM.mindApiKey);";
-  if (out.includes(oldMind)) { out = out.replace(oldMind, () => newMind); log('[OK] Wired live Parley Mind URL/Key into askParleyAI().', 'ok-t'); }
-
-  // Replace Section 12.5 with Bridge v5.0
-  const bridge = buildBridgeV5();
-  const sMarkers = [
-    '// ==========================================\n// 12.5 SECURE DASHBOARD BRIDGE',
-    '// ==========================================\n// 12.5 PARLEY DASHBOARD BRIDGE',
-    '// 12.5 SECURE DASHBOARD BRIDGE',
-    '// 12.5 PARLEY DASHBOARD BRIDGE'
-  ];
-  let sIdx = -1;
-  for (const mk of sMarkers) { const p = out.indexOf(mk); if (p !== -1) { sIdx = p; break; } }
-  const eIdx = out.indexOf('// ==========================================\n// 13. LOGIN WITH AUTOMATIC PRESENCE INTENT FALLBACK');
-  if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
-    out = out.slice(0, sIdx) + bridge + '\n\n' + out.slice(eIdx);
-    log('[SUCCESS] Replaced Section 12.5 with Bridge v5.0!', 'ok-t');
-  } else {
-    out = out + '\n\n' + bridge;
-    log('[SUCCESS] Appended Bridge v5.0!', 'ok-t');
+  if (sessionToken) {
+    try {
+      const r = await api('/v1/auth/me');
+      $('botStatus').textContent = r.botTag ? `${r.botTag} • ${r.ping}ms` : '';
+      renderGuildPicker(r.user, r.guilds);
+      return;
+    } catch {
+      localStorage.removeItem('parley_session');
+      sessionToken = '';
+    }
   }
+  showView('login');
+}
 
-  const blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'index.js'; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  log('[DOWNLOAD] Saved patched index.js — upload to Wispbyte and restart!', 'ok-t');
+$('btnDiscordLogin').onclick = async () => {
+  $('loginErr').textContent = '';
+  try {
+    const r = await api('/v1/auth/url');
+    if (!r.configured) { $('loginErr').textContent = r.error; return; }
+    location.href = r.url;
+  } catch (e) { $('loginErr').textContent = e.message; }
 };
+
+$('btnLogout').onclick = () => {
+  localStorage.removeItem('parley_session'); sessionToken = '';
+  $('userChip').classList.add('hidden');
+  showView('login');
+};
+$('btnSwitchServer').onclick = async () => { const r = await api('/v1/auth/me'); renderGuildPicker(r.user, r.guilds); };
+$('btnRefreshGuilds').onclick = async () => { const r = await api('/v1/auth/me'); renderGuildPicker(r.user, r.guilds); toast('Refreshed servers!'); };
+
+window.openGuild = async (gid) => {
+  activeGuildId = gid;
+  try {
+    const d = await api(`/v1/guilds/${gid}`);
+    guildData = d;
+    $('activeGuildName').textContent = d.guild.name;
+    const chs = d.guild.channels.map(c => ({ id: c.id, name: c.name, prefix: '#' }));
+    const rls = d.guild.roles.map(r => ({ id: r.id, name: r.name, prefix: '@' }));
+    const s = d.settings, am = d.automod, ml = d.modlogEvents, ai = d.parleyAI;
+
+    $('statsGrid').innerHTML = [
+      ['Members', d.guild.memberCount], ['Boosts', `${d.guild.boostCount} (T${d.guild.boostTier})`],
+      ['Warnings', d.counts.warnings], ['Tags', Object.keys(d.tags || {}).length],
+      ['Auto-Sends', (d.autoSends || []).length], ['Stickies', d.counts.stickies]
+    ].map(([k, v]) => `<div class="stat"><small>${esc(k)}</small><div>${esc(v)}</div></div>`).join('');
+
+    fillSelect('wChannel', chs, s.welcomeChannelId);
+    fillSelect('wAutoRole', rls, s.autoRoleId);
+    fillSelect('lvChan', chs, s.levelUpChannelId);
+    fillSelect('lrRole', rls, '', false);
+    fillSelect('xmRole', rls, '', false);
+    fillSelect('amLogCh', chs, s.logChannelId);
+    fillSelect('aiChan', chs, ai.autoChannelId);
+    fillSelect('asChan', chs, '', false);
+    fillSelect('cBoostCh', chs, s.boostChannelId);
+    fillSelect('cBdayCh', chs, s.birthdayChannelId);
+    fillSelect('cBdayRole', rls, s.birthdayRoleId);
+    fillSelect('cStarCh', chs, s.starboardChannelId);
+    fillSelect('cSugCh', chs, s.suggestionChannelId);
+    fillSelect('annCh', chs, '', false);
+
+    $('wFormat').value = s.welcomeFormat || 'embed'; $('wColor').value = s.welcomeCardColor || '#2ECC71';
+    $('wCard').checked = !!s.welcomeCardEnabled; $('wMsg').value = s.welcomeMessage || ''; $('lMsg').value = s.leaveMessage || '';
+    $('wdmEn').checked = !!d.welcomeDMs.welcome.enabled; $('wdmTitle').value = d.welcomeDMs.welcome.title || ''; $('wdmMsg').value = d.welcomeDMs.welcome.message || '';
+    $('ldmEn').checked = !!d.welcomeDMs.leave.enabled; $('ldmTitle').value = d.welcomeDMs.leave.title || ''; $('ldmMsg').value = d.welcomeDMs.leave.message || '';
+
+    $('lvMult').value = s.globalXpMultiplier ?? 1; $('lvColor').value = s.levelUpCardColor || '#9B59B6';
+    $('lvEn').checked = !!s.levelUpEnabled; $('lvCard').checked = !!s.levelUpCardEnabled; $('lvStack').checked = !!s.levelRoleStack; $('lvVoice').checked = !!s.voiceXpEnabled;
+    $('lvMsg').value = s.levelUpMessage || '';
+    renderLevelExtras();
+
+    $('amSpamF').value = am.spamFrequency ?? 4; $('amEscWarn').value = am.escalation?.warnThreshold ?? 5; $('amEscAct').value = am.escalation?.action || 'mute';
+    $('amEn').checked = !!am.enabled; $('amFlag').checked = !!am.flagword; $('amSpam').checked = !!am.spam; $('amInv').checked = !!am.antiInvite; $('amCaps').checked = !!am.antiCaps; $('amEscEn').checked = !!am.escalation?.enabled;
+    $('amWords').value = (am.customWords || []).join(', ');
+    $('mlJoin').checked = !!ml.joins_leaves; $('mlLife').checked = !!ml.bot_lifecycle; $('mlBoost').checked = !!ml.boosts; $('mlMod').checked = !!ml.moderation; $('mlMsg').checked = !!ml.messages;
+    $('mdMode').value = d.modDMs.mode || 'embed'; $('mdAppeal').value = d.modDMs.appealLink || '';
+    $('mdWarn').value = d.modDMs.warn || ''; $('mdMute').value = d.modDMs.mute || ''; $('mdKick').value = d.modDMs.kick || ''; $('mdBan').value = d.modDMs.ban || '';
+
+    $('aiNick').value = ai.nickname || 'Parley'; $('aiModel').value = ai.defaultModel || 'mind'; $('aiStyle').value = ai.style || 'default'; $('aiCd').value = ai.cooldownSec ?? 3;
+    $('aiEn').checked = !!ai.enabled; $('aiMent').checked = !!ai.mentionReply; $('aiWeb').checked = !!ai.defaultWebSearch; $('aiLearn').checked = !!ai.knowledge?.autoLearn;
+    $('aiInstr').value = ai.customInstructions || '';
+    renderKb(); renderTags(); renderAutoSends();
+
+    $('cBoostCoins').value = s.boostBonusCoins ?? 500; $('cStarThr').value = s.starboardThreshold ?? 3;
+    $('cTz').value = d.serverStatus?.timezone || 'Asia/Hong_Kong'; $('cSsEn').checked = !!d.serverStatus?.enabled;
+    $('cBoostMsg').value = s.boostMessage || ''; $('cBdayMsg').value = s.birthdayMessage || '';
+
+    $('musicState').innerHTML = d.music?.active ? `<strong>${esc(d.music.trackTitle)}</strong> in <code>${esc(d.music.channelName)}</code> • Vol ${d.music.volume}%` : 'No active music session.';
+    $('gwList').innerHTML = (d.giveaways || []).length
+      ? d.giveaways.map(g => `<div class="item"><span><strong>${esc(g.title)}</strong> (${g.participants} entries) • ${g.ended ? 'Ended' : 'Active'}</span>${g.ended ? '' : `<button class="bad" onclick="endGw('${esc(g.id)}')">End</button>`}</div>`).join('')
+      : '<div style="color:var(--mut);font-size:13px;">No giveaways.</div>';
+
+    showView('dash');
+  } catch (e) { toast(e.message, true); }
+};
+
+function roleName(id) { const r = guildData.guild.roles.find(x => x.id === id); return r ? '@' + r.name : id; }
+function chanName(id) { const c = guildData.guild.channels.find(x => x.id === id); return c ? '#' + c.name : id; }
+
+function renderLevelExtras() {
+  const lr = Object.entries(guildData.levelRoles || {});
+  $('lrList').innerHTML = lr.length ? lr.map(([lvl, rid]) => `<div class="item"><span>Level <strong>${esc(lvl)}</strong> → ${esc(roleName(rid))}</span><button class="bad" onclick="delLr('${esc(lvl)}')">Remove</button></div>`).join('') : '<div style="color:var(--mut);font-size:12px;">None set.</div>';
+  const xm = Object.entries(guildData.xpMultipliers || {});
+  $('xmList').innerHTML = xm.length ? xm.map(([rid, val]) => `<div class="item"><span>${esc(roleName(rid))} → <strong>${esc(val)}x</strong></span><button class="bad" onclick="delXm('${esc(rid)}')">Remove</button></div>`).join('') : '<div style="color:var(--mut);font-size:12px;">None set.</div>';
+}
+function renderKb() {
+  const arr = guildData.parleyAI.knowledge?.entries || [];
+  $('kbList').innerHTML = arr.length ? arr.map(e => `<div class="item"><span><strong>#${e.id}</strong> ${esc(e.text)}</span><button class="bad" onclick="delKb(${e.id})">Delete</button></div>`).join('') : '<div style="color:var(--mut);font-size:13px;">No entries yet.</div>';
+}
+function renderTags() {
+  const arr = Object.entries(guildData.tags || {});
+  $('tagList').innerHTML = arr.length ? arr.map(([k, v]) => `<div class="item"><span><strong>${esc(k)}</strong>: ${esc(v)}</span><button class="bad" onclick="delTag('${esc(k)}')">Delete</button></div>`).join('') : '<div style="color:var(--mut);font-size:13px;">No custom tags.</div>';
+}
+function renderAutoSends() {
+  const arr = guildData.autoSends || [];
+  $('asList').innerHTML = arr.length ? arr.map(j => `<div class="item"><span><strong>${esc(chanName(j.channelId))}</strong> (every ${Math.round(j.intervalMs/3600000)}h): ${esc(j.message.slice(0,80))}</span><div class="row" style="margin:0;"><button class="alt" onclick="toggleAs('${esc(j.id)}',${!j.enabled})">${j.enabled?'Pause':'Resume'}</button><button class="bad" onclick="delAs('${esc(j.id)}')">Delete</button></div></div>`).join('') : '<div style="color:var(--mut);font-size:13px;">No recurring auto-sends.</div>';
+}
+
+async function savePatch(body, msg) {
+  try { await api(`/v1/guilds/${activeGuildId}/settings`, { method: 'PATCH', body }); toast(msg); }
+  catch (e) { toast(e.message, true); }
+}
+
+$('saveWelcome').onclick = () => savePatch({
+  settings: { welcomeChannelId: $('wChannel').value || null, autoRoleId: $('wAutoRole').value || null, welcomeFormat: $('wFormat').value, welcomeCardColor: $('wColor').value, welcomeCardEnabled: $('wCard').checked, welcomeMessage: $('wMsg').value, leaveMessage: $('lMsg').value },
+  welcomeDMs: { welcome: { enabled: $('wdmEn').checked, title: $('wdmTitle').value, message: $('wdmMsg').value }, leave: { enabled: $('ldmEn').checked, title: $('ldmTitle').value, message: $('ldmMsg').value } }
+}, 'Welcome & DMs saved!');
+
+$('saveLeveling').onclick = () => savePatch({
+  settings: { levelUpChannelId: $('lvChan').value || null, globalXpMultiplier: Number($('lvMult').value) || 1, levelUpCardColor: $('lvColor').value, levelUpEnabled: $('lvEn').checked, levelUpCardEnabled: $('lvCard').checked, levelRoleStack: $('lvStack').checked, voiceXpEnabled: $('lvVoice').checked, levelUpMessage: $('lvMsg').value }
+}, 'Leveling saved!');
+
+$('btnAddLr').onclick = async () => {
+  const l = String(Number($('lrLvl').value)); const r = $('lrRole').value;
+  if (!Number(l) || !r) return;
+  guildData.levelRoles[l] = r;
+  await savePatch({ levelRoles: guildData.levelRoles }, 'Level role added!');
+  renderLevelExtras();
+};
+window.delLr = async (l) => { delete guildData.levelRoles[l]; await savePatch({ levelRoles: guildData.levelRoles }, 'Removed.'); renderLevelExtras(); };
+$('btnAddXm').onclick = async () => {
+  const r = $('xmRole').value; const v = Number($('xmVal').value);
+  if (!r || !v) return;
+  guildData.xpMultipliers[r] = v;
+  await savePatch({ xpMultipliers: guildData.xpMultipliers }, 'XP boost saved!');
+  renderLevelExtras();
+};
+window.delXm = async (r) => { delete guildData.xpMultipliers[r]; await savePatch({ xpMultipliers: guildData.xpMultipliers }, 'Removed.'); renderLevelExtras(); };
+
+$('saveAutomod').onclick = () => savePatch({
+  settings: { logChannelId: $('amLogCh').value || null },
+  automod: { enabled: $('amEn').checked, flagword: $('amFlag').checked, spam: $('amSpam').checked, antiInvite: $('amInv').checked, antiCaps: $('amCaps').checked, spamFrequency: Number($('amSpamF').value) || 4, customWords: $('amWords').value.split(',').map(s => s.trim()).filter(Boolean), escalation: { enabled: $('amEscEn').checked, warnThreshold: Number($('amEscWarn').value) || 5, action: $('amEscAct').value } },
+  modlogEvents: { joins_leaves: $('mlJoin').checked, bot_lifecycle: $('mlLife').checked, boosts: $('mlBoost').checked, moderation: $('mlMod').checked, messages: $('mlMsg').checked },
+  modDMs: { mode: $('mdMode').value, appealLink: $('mdAppeal').value.trim() || null, warn: $('mdWarn').value, mute: $('mdMute').value, kick: $('mdKick').value, ban: $('mdBan').value }
+}, 'AutoMod, Logs & Mod DMs saved!');
+
+$('saveAi').onclick = () => savePatch({
+  parleyAI: { nickname: $('aiNick').value.trim() || 'Parley', defaultModel: $('aiModel').value, style: $('aiStyle').value, autoChannelId: $('aiChan').value || null, cooldownSec: Number($('aiCd').value) || 3, enabled: $('aiEn').checked, mentionReply: $('aiMent').checked, defaultWebSearch: $('aiWeb').checked, customInstructions: $('aiInstr').value, knowledge: { autoLearn: $('aiLearn').checked } }
+}, 'Parley AI saved!');
+
+$('btnAddKb').onclick = async () => {
+  const text = $('kbText').value.trim(); if (!text) return;
+  await api(`/v1/guilds/${activeGuildId}/knowledge`, { method: 'POST', body: { text } });
+  $('kbText').value = ''; await openGuild(activeGuildId); toast('Knowledge added!');
+};
+window.delKb = async (id) => { await api(`/v1/guilds/${activeGuildId}/knowledge/${id}`, { method: 'DELETE' }); await openGuild(activeGuildId); toast('Deleted.'); };
+
+$('btnAddTag').onclick = async () => {
+  const k = $('tagName').value.trim().toLowerCase(), v = $('tagVal').value.trim();
+  if (!k || !v) return;
+  guildData.tags[k] = v;
+  await savePatch({ tags: guildData.tags }, 'Tag saved!');
+  $('tagName').value = ''; $('tagVal').value = ''; renderTags();
+};
+window.delTag = async (k) => { delete guildData.tags[k]; await savePatch({ tags: guildData.tags }, 'Tag deleted.'); renderTags(); };
+
+$('btnAddAs').onclick = async () => {
+  await api(`/v1/guilds/${activeGuildId}/autosends`, { method: 'POST', body: { channelId: $('asChan').value, intervalHours: Number($('asHrs').value) || 24, message: $('asMsg').value } });
+  $('asMsg').value = ''; await openGuild(activeGuildId); toast('Auto-Send created!');
+};
+window.toggleAs = async (id, enabled) => { await api(`/v1/guilds/${activeGuildId}/autosends/${id}`, { method: 'PATCH', body: { enabled } }); await openGuild(activeGuildId); };
+window.delAs = async (id) => { await api(`/v1/guilds/${activeGuildId}/autosends/${id}`, { method: 'DELETE' }); await openGuild(activeGuildId); toast('Deleted.'); };
+
+$('saveCommunity').onclick = () => savePatch({
+  settings: { boostChannelId: $('cBoostCh').value || null, boostBonusCoins: Number($('cBoostCoins').value) || 0, boostMessage: $('cBoostMsg').value, birthdayChannelId: $('cBdayCh').value || null, birthdayRoleId: $('cBdayRole').value || null, birthdayMessage: $('cBdayMsg').value, starboardChannelId: $('cStarCh').value || null, starboardThreshold: Number($('cStarThr').value) || 3, suggestionChannelId: $('cSugCh').value || null },
+  serverStatus: { enabled: $('cSsEn').checked, timezone: $('cTz').value.trim() || 'Asia/Hong_Kong' }
+}, 'Community settings saved!');
+
+window.musicAct = async (action) => {
+  await api(`/v1/guilds/${activeGuildId}/music`, { method: 'POST', body: action === 'volume' ? { action, volume: Number($('mVol').value) } : { action } });
+  await openGuild(activeGuildId); toast('Music updated!');
+};
+window.endGw = async (id) => { await api(`/v1/guilds/${activeGuildId}/giveaways/${id}/end`, { method: 'POST' }); await openGuild(activeGuildId); toast('Giveaway ended!'); };
+
+$('btnSendAnn').onclick = async () => {
+  await api(`/v1/guilds/${activeGuildId}/announce`, { method: 'POST', body: { channelId: $('annCh').value, content: $('annTxt').value.trim() || undefined, embed: { title: $('annTitle').value.trim() || undefined, description: $('annDesc').value.trim() || undefined, color: $('annCol').value } } });
+  toast('Announcement sent!');
+};
+
+document.querySelectorAll('.nav').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.nav').forEach(x => x.classList.remove('active')); b.classList.add('active');
+    document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+    $('tab-' + b.dataset.t).classList.remove('hidden');
+  };
+});
+
+boot();
 </script>
 </body>
 </html>
