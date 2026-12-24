@@ -1,1432 +1,772 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot & Dashboard — One-Click Patcher</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KMB Bus Sim — Sunshine Islands Overhaul Patcher</title>
 <style>
-  :root {
-    --bg: #0b101b;
-    --panel: #121a2a;
-    --panel-2: #172236;
-    --border: #24334d;
-    --brand: #0b7a75;
-    --accent: #3cc9bd;
-    --text: #e8f0f8;
-    --muted: #93a7c2;
-    --danger: #ef5350;
-    --warn: #f5b041;
-    --ok: #2ecc71;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: radial-gradient(circle at top right, #112833 0%, var(--bg) 52%);
-    color: var(--text);
-    line-height: 1.5;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 60px; }
-  header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
-    padding: 20px 24px; border: 1px solid var(--border); border-radius: 16px;
-    background: linear-gradient(135deg, rgba(11,122,117,.22), rgba(18,26,42,.95));
-    margin-bottom: 20px;
-  }
-  header h1 { margin: 0; font-size: 1.45rem; letter-spacing: -.01em; }
-  header p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-    background: rgba(60,201,189,.14); border: 1px solid rgba(60,201,189,.4); color: var(--accent);
-    font-size: .82rem; font-weight: 600;
-  }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px 20px; margin-bottom: 16px;
-  }
-  .card h2 {
-    margin: 0 0 12px; font-size: 1.08rem; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
-  .sub { color: var(--muted); font-size: .85rem; margin: -6px 0 14px; }
-  .dropzone {
-    border: 2px dashed var(--border); border-radius: 12px; padding: 18px; text-align: center;
-    background: rgba(23,34,54,.55); cursor: pointer; transition: .18s ease;
-  }
-  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(60,201,189,.08); }
-  .dropzone.loaded { border-color: var(--ok); background: rgba(46,204,113,.08); }
-  .dropzone input { display: none; }
-  .dropzone strong { display: block; font-size: .96rem; margin-bottom: 4px; }
-  .dropzone span { color: var(--muted); font-size: .83rem; }
-  .field { margin-bottom: 12px; }
-  .field label { display: flex; justify-content: space-between; font-size: .83rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-  .input-row { display: flex; gap: 6px; }
-  input[type="text"], input[type="password"], input[type="number"], input[type="url"] {
-    width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 9px; padding: 9px 11px; font-size: .9rem; outline: none;
-  }
-  input:focus { border-color: var(--accent); }
-  button {
-    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-    padding: 8px 13px; border-radius: 9px; font-weight: 600; font-size: .86rem; cursor: pointer;
-    transition: .15s ease; white-space: nowrap;
-  }
-  button:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--brand), #139b94); border-color: transparent; color: #fff;
-  }
-  .btn-primary:hover { filter: brightness(1.1); color: #fff; }
-  .btn-ok { background: #1c7c48; border-color: #2ecc71; color: #fff; }
-  .btn-ok:hover { filter: brightness(1.1); color: #fff; }
-  .btn-warn { background: rgba(245,176,65,.15); border-color: rgba(245,176,65,.5); color: var(--warn); }
-  .btn-danger { background: rgba(239,83,80,.14); border-color: rgba(239,83,80,.5); color: var(--danger); }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .custom-api-row { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 8px; margin-bottom: 8px; }
-  .check { display: flex; align-items: flex-start; gap: 9px; font-size: .87rem; color: var(--muted); margin: 8px 0; cursor: pointer; }
-  .check input { margin-top: 3px; accent-color: var(--accent); }
-  .log {
-    background: #070b13; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: .81rem; max-height: 220px; overflow: auto; white-space: pre-wrap; color: #b9d3ee;
-  }
-  .pill { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--muted); }
-  .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .hidden { display: none !important; }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#0c1e35,#123456 50%,#0a2239);color:#f0f6fc;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:740px;background:rgba(13,25,42,.92);border:1px solid rgba(120,200,255,.28);border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+  h1{margin:0 0 6px;font-size:24px;color:#66d9ff}
+  .sub{margin:0 0 18px;color:#9cc2df;font-size:14px;line-height:1.5}
+  .drop{border:2px dashed #4db8ff;border-radius:14px;padding:28px;text-align:center;background:rgba(40,120,200,.1);cursor:pointer;transition:.2s}
+  .drop:hover,.drop.over{background:rgba(40,150,230,.22);border-color:#9be0ff}
+  .drop input{display:none}
+  .drop b{display:block;font-size:17px;margin-bottom:4px}
+  .log{margin-top:18px;background:#071320;border:1px solid #1d3c5c;border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:13px;max-height:290px;overflow:auto;display:none}
+  .row{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .ok{color:#4ee486}.err{color:#ff6b6b}.info{color:#7cc8ff}
+  .btns{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  button{flex:1;min-width:180px;padding:13px 18px;border:0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
+  #dl{background:#18a957;color:#fff;display:none}
+  #dl:hover{background:#1ec266}
+  #play{background:#1d7ce0;color:#fff;display:none}
+  #play:hover{background:#2d90f5}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .tag{font-size:12px;background:rgba(102,217,255,.14);border:1px solid rgba(102,217,255,.3);color:#bfefff;padding:4px 9px;border-radius:20px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>⚡ Parley Bot + Dashboard Unified Patcher</h1>
-      <p>Auto-fills tokens, random secrets, Discord OAuth2 &amp; APIs into your bot <code>.js</code> and consolidates everything into one Admin Tab in your dashboard <code>.html</code>.</p>
-    </div>
-    <div class="toolbar">
-      <button type="button" class="btn-warn" id="btnRandomMissing">🎲 Fill Missing Random Secrets</button>
-      <button type="button" class="btn-danger" id="btnRandomAll">🎲 Regenerate All Secrets</button>
-    </div>
-  </header>
-
-  <!-- STEP 1: LOAD FILES -->
-  <div class="card">
-    <h2>1. Drop Your Files <span class="pill">Reads existing PARLEY_CONFIG automatically</span></h2>
-    <div class="grid-2">
-      <label class="dropzone" id="dzBot">
-        <input type="file" id="fileBot" accept=".js,.mjs,.cjs" />
-        <strong>🤖 Bot File (<code>index.js</code> / <code>index 16_2.js</code>)</strong>
-        <span id="botFileStatus">Click or drag &amp; drop your Discord bot .js file here (Required to patch bot)</span>
-      </label>
-      <label class="dropzone" id="dzHtml">
-        <input type="file" id="fileHtml" accept=".html,.htm" />
-        <strong>🌐 Dashboard File (<code>index.html</code> / <code>admin.html</code>)</strong>
-        <span id="htmlFileStatus">Optional — drop existing HTML to patch it, or leave empty to generate a brand-new Admin Dashboard</span>
-      </label>
-    </div>
+<div class="card">
+  <h1>🏝️ KMB Bus Sim — Sunshine Islands Patcher</h1>
+  <p class="sub">Upload your original <code>index.html</code> to patch road geometry, sea/bridge clearance, non-overlapping islands, safe shipping lanes, real boardable 3D ferries with passengers, and retextured MTR stations &amp; trains.</p>
+  <div class="tags">
+    <span class="tag">21×21 Bigger Map</span>
+    <span class="tag">Zero Water-on-Road</span>
+    <span class="tag">No Random City Hills</span>
+    <span class="tag">No Sea Crosswalks</span>
+    <span class="tag">Big City Islands</span>
+    <span class="tag">Real Boardable 3D Ferries + Passengers</span>
+    <span class="tag">Safe Ship Lanes</span>
+    <span class="tag">HD Retextured MTR Stations &amp; Trains</span>
   </div>
-
-  <!-- STEP 2: CONFIG FIELDS -->
-  <div class="grid-2">
-    <div class="card">
-      <h2>2. Bot Core &amp; Hosting</h2>
-      <p class="sub">Saved inside <code>PARLEY_CONFIG</code> in your bot <code>.js</code> file.</p>
-      <div class="field">
-        <label>Discord Bot Token <span>Private — stays in .js</span></label>
-        <div class="input-row">
-          <input type="password" id="cfg_botToken" placeholder="PASTE_YOUR_DISCORD_BOT_TOKEN_HERE" />
-          <button type="button" onclick="toggleVis('cfg_botToken')">👁️</button>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Dashboard Port (Wispbyte)</label>
-          <input type="number" id="cfg_dashboardPort" value="15345" />
-        </div>
-        <div class="field">
-          <label>Allowed Origins (CORS)</label>
-          <input type="text" id="cfg_allowedOrigins" value="*" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Bot Public API URL <span>Where your bot HTTP server lives</span></label>
-        <input type="url" id="cfg_botPublicUrl" placeholder="http://your-wispbyte-ip:15345" />
-      </div>
-      <div class="field">
-        <label>Dashboard Website URL</label>
-        <input type="url" id="cfg_websiteUrl" value="https://parleyai2.vercel.app" />
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>3. Random Secrets &amp; Admin Lock</h2>
-      <p class="sub">Uses browser <code>crypto.getRandomValues</code> for strong random secrets.</p>
-      <div class="field">
-        <label>Admin Password / PIN <span>Unlocks Admin Tab &amp; Bot Sync</span></label>
-        <div class="input-row">
-          <input type="text" id="cfg_adminPassword" placeholder="Click 🎲 to randomize" />
-          <button type="button" onclick="setRandomPin('cfg_adminPassword')">🎲 PIN</button>
-          <button type="button" onclick="setRandomPass('cfg_adminPassword')">🎲 Strong</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Dashboard API Secret <span>Shared bearer secret</span></label>
-        <div class="input-row">
-          <input type="password" id="cfg_dashboardApiSecret" placeholder="Auto-generated 64-char hex" />
-          <button type="button" onclick="toggleVis('cfg_dashboardApiSecret')">👁️</button>
-          <button type="button" onclick="setRandomHex('cfg_dashboardApiSecret', 32)">🎲</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Session Secret <span>Signs admin &amp; OAuth cookies/tokens</span></label>
-        <div class="input-row">
-          <input type="password" id="cfg_sessionSecret" placeholder="Auto-generated 64-char hex" />
-          <button type="button" onclick="toggleVis('cfg_sessionSecret')">👁️</button>
-          <button type="button" onclick="setRandomHex('cfg_sessionSecret', 32)">🎲</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid-2">
-    <div class="card">
-      <h2>4. Login with Discord (OAuth2) <span class="pill">Moved into Admin Tab</span></h2>
-      <p class="sub">Editable live in the Admin tab &amp; read directly from bot code.</p>
-      <div class="field">
-        <label>Discord Application Client ID</label>
-        <input type="text" id="cfg_discordClientId" placeholder="e.g. 1234567890123456789" />
-      </div>
-      <div class="field">
-        <label>Discord Client Secret</label>
-        <div class="input-row">
-          <input type="password" id="cfg_discordClientSecret" placeholder="Discord OAuth2 Client Secret" />
-          <button type="button" onclick="toggleVis('cfg_discordClientSecret')">👁️</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Discord Redirect URI</label>
-        <div class="input-row">
-          <input type="url" id="cfg_discordRedirectUri" placeholder="https://parleyai2.vercel.app/callback" />
-          <button type="button" id="btnAutoRedirect">✨ Auto</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>5. AI &amp; Other APIs <span class="pill">All in Admin Tab</span></h2>
-      <p class="sub">Parley Mind, ChatGPT/OpenAI, plus any extra custom APIs or tokens.</p>
-      <div class="grid-2">
-        <div class="field">
-          <label>Parley Mind URL</label>
-          <input type="url" id="cfg_mindUrl" value="https://parley-mind.leolam6367.workers.dev" />
-        </div>
-        <div class="field">
-          <label>Parley Mind API Key</label>
-          <div class="input-row">
-            <input type="password" id="cfg_mindApiKey" placeholder="Optional API key" />
-            <button type="button" onclick="toggleVis('cfg_mindApiKey')">👁️</button>
-          </div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>ChatGPT / OpenAI Endpoint URL</label>
-          <input type="url" id="cfg_chatgptUrl" value="https://text.pollinations.ai/openai" />
-        </div>
-        <div class="field">
-          <label>OpenAI Model</label>
-          <input type="text" id="cfg_openaiModel" value="openai" />
-        </div>
-      </div>
-      <div class="field">
-        <label>OpenAI / ChatGPT API Key</label>
-        <div class="input-row">
-          <input type="password" id="cfg_openaiApiKey" placeholder="sk-... (optional for Pollinations)" />
-          <button type="button" onclick="toggleVis('cfg_openaiApiKey')">👁️</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CUSTOM / OTHER APIS -->
-  <div class="card">
-    <h2>
-      6. Other Custom APIs &amp; Extra Secrets
-      <button type="button" id="btnAddCustomApi">+ Add Custom API / Secret</button>
-    </h2>
-    <p class="sub">Store any extra API keys, webhook URLs, or custom secrets here — they are saved in <code>PARLEY_CONFIG.customApis</code> and editable inside the Dashboard Admin Tab.</p>
-    <div id="customApiList"></div>
-  </div>
-
-  <!-- PATCH OPTIONS & RUN -->
-  <div class="card">
-    <h2>7. Patch &amp; Export</h2>
-    <label class="check">
-      <input type="checkbox" id="optInjectBotApi" checked />
-      <span><strong>Inject Unified Admin Sync API into Bot <code>.js</code></strong> — exposes <code>/api/public-config</code>, <code>/api/admin/config</code>, <code>/api/admin/bot-source</code>, and <code>/api/admin/randomize</code> inside your existing HTTP server (or starts one cleanly if none exists).</span>
-    </label>
-    <label class="check">
-      <input type="checkbox" id="optRelocateHtml" checked />
-      <span><strong>Consolidate Discord Login &amp; API Settings into Unified Admin Tab</strong> — injects the all-in-one Admin Hub + Bot <code>.js</code> Code Uploader/Reader into your dashboard HTML and neatly hides legacy scattered OAuth/API forms.</span>
-    </label>
-    <label class="check">
-      <input type="checkbox" id="optPrivateEmbed" />
-      <span><strong>Private Mode Only:</strong> Also pre-fill <code>botPublicUrl</code> + <code>dashboardApiSecret</code> inside the HTML so the dashboard auto-syncs without typing a password. <em>Leave UNCHECKED if hosting HTML on a public GitHub repo.</em></span>
-    </label>
-
-    <div class="toolbar" style="margin-top:14px;">
-      <button type="button" class="btn-primary" id="btnPatch">⚡ Patch Bot (.js) + Dashboard (.html)</button>
-      <button type="button" id="btnCopyJson">📋 Copy Config JSON</button>
-    </div>
-
-    <div class="downloads hidden" id="downloadBar">
-      <button type="button" class="btn-ok hidden" id="dlBotBtn">⬇️ Download Patched Bot (.js)</button>
-      <button type="button" class="btn-ok" id="dlHtmlBtn">⬇️ Download Patched Dashboard (.html)</button>
-    </div>
-
-    <div class="field" style="margin-top:14px; margin-bottom:0;">
-      <label>Patch Log</label>
-      <div class="log" id="patchLog">Ready. Drop your index.js (and optional dashboard .html), fill or randomize secrets, then click Patch.</div>
-    </div>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".html,.htm">
+    <b>📂 Drop your <code>index.html</code> here or click to browse</b>
+    <span style="font-size:13px;color:#9cc2df">Runs 100% locally in your browser — outputs a single patched HTML file</span>
+  </label>
+  <div class="log" id="log"></div>
+  <div class="btns">
+    <button id="dl">⬇️ Download Patched index.html</button>
+    <button id="play">▶️ Launch &amp; Play Patched Game</button>
   </div>
 </div>
 
 <script>
-const state = {
-  botFilename: 'index.js',
-  botSource: '',
-  htmlFilename: 'admin-dashboard.html',
-  htmlSource: '',
-  patchedBot: '',
-  patchedHtml: ''
-};
+const $ = id => document.getElementById(id);
+let patchedHTML = null;
 
-const FIELD_IDS = [
-  'botToken', 'adminPassword', 'dashboardPort', 'allowedOrigins',
-  'botPublicUrl', 'dashboardApiSecret', 'sessionSecret',
-  'discordClientId', 'discordClientSecret', 'discordRedirectUri',
-  'mindUrl', 'mindApiKey', 'websiteUrl', 'chatgptUrl', 'openaiApiKey', 'openaiModel'
-];
-
-function log(msg) {
-  const el = document.getElementById('patchLog');
-  el.textContent += (el.textContent ? '\n' : '') + msg;
-  el.scrollTop = el.scrollHeight;
-}
-function clearLog() { document.getElementById('patchLog').textContent = ''; }
-
-function randHex(bytes) {
-  const arr = new Uint8Array(bytes);
-  crypto.getRandomValues(arr);
-  return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
-}
-function randPin(len = 8) {
-  const arr = new Uint32Array(len);
-  crypto.getRandomValues(arr);
-  return Array.from(arr, n => String(n % 10)).join('');
-}
-function randPass(len = 18) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
-  const arr = new Uint32Array(len);
-  crypto.getRandomValues(arr);
-  return Array.from(arr, n => chars[n % chars.length]).join('');
-}
-function toggleVis(id) {
-  const el = document.getElementById(id);
-  el.type = el.type === 'password' ? 'text' : 'password';
-}
-function setRandomHex(id, bytes) { document.getElementById(id).value = randHex(bytes); }
-function setRandomPin(id) { document.getElementById(id).value = randPin(8); }
-function setRandomPass(id) { document.getElementById(id).value = randPass(18); }
-
-function fillRandomSecrets(forceAll) {
-  const pw = document.getElementById('cfg_adminPassword');
-  const apiSec = document.getElementById('cfg_dashboardApiSecret');
-  const sessSec = document.getElementById('cfg_sessionSecret');
-  if (forceAll || !pw.value.trim() || pw.value.trim() === '398247') pw.value = randPass(16);
-  if (forceAll || !apiSec.value.trim()) apiSec.value = randHex(32);
-  if (forceAll || !sessSec.value.trim()) sessSec.value = randHex(32);
-  log(forceAll ? '🎲 Regenerated all random secrets (adminPassword, dashboardApiSecret, sessionSecret).' : '🎲 Filled missing/default random secrets.');
+function logMsg(msg, cls='info'){
+  const d = document.createElement('div');
+  d.className = 'row ' + cls;
+  d.textContent = msg;
+  $('log').appendChild(d);
 }
 
-document.getElementById('btnRandomMissing').onclick = () => fillRandomSecrets(false);
-document.getElementById('btnRandomAll').onclick = () => fillRandomSecrets(true);
-document.getElementById('btnAutoRedirect').onclick = () => {
-  const site = (document.getElementById('cfg_websiteUrl').value || '').trim().replace(/\/+$/, '');
-  if (site) document.getElementById('cfg_discordRedirectUri').value = site + '/';
-};
-
-function addCustomApiRow(key = '', val = '') {
-  const wrap = document.getElementById('customApiList');
-  const row = document.createElement('div');
-  row.className = 'custom-api-row';
-  row.innerHTML =
-    '<input type="text" class="ca-key" placeholder="API / Secret Name (e.g. youtubeApiKey)" />' +
-    '<input type="text" class="ca-val" placeholder="Value / URL / Secret" />' +
-    '<button type="button" class="btn-danger">✕</button>';
-  row.querySelector('.ca-key').value = key;
-  row.querySelector('.ca-val').value = val;
-  row.querySelector('button').onclick = () => row.remove();
-  wrap.appendChild(row);
-}
-document.getElementById('btnAddCustomApi').onclick = () => addCustomApiRow();
-
-function getCustomApis() {
-  const out = {};
-  document.querySelectorAll('#customApiList .custom-api-row').forEach(r => {
-    const k = r.querySelector('.ca-key').value.trim();
-    const v = r.querySelector('.ca-val').value.trim();
-    if (k) out[k] = v;
-  });
-  return out;
-}
-function setCustomApis(obj) {
-  document.getElementById('customApiList').innerHTML = '';
-  if (obj && typeof obj === 'object') {
-    Object.entries(obj).forEach(([k, v]) => addCustomApiRow(k, String(v ?? '')));
+function replaceExact(src, find, repl, label){
+  if(!src.includes(find)){
+    logMsg('❌ FAILED: ' + label + ' (anchor not found)', 'err');
+    return {src, ok:false};
   }
+  logMsg('✅ ' + label, 'ok');
+  return {src: src.replace(find, () => repl), ok:true};
 }
 
-// Balanced brace parser to extract PARLEY_CONFIG safely from any .js file
-function extractParleyConfigFromJs(src) {
-  const m = src.match(/(?:const|let|var)\s+PARLEY_CONFIG\s*=\s*\{/);
-  if (!m) return null;
-  const startBrace = src.indexOf('{', m.index);
-  let depth = 0, inStr = null, esc = false, inLineComment = false, inBlockComment = false;
-  for (let i = startBrace; i < src.length; i++) {
-    const ch = src[i], nxt = src[i + 1];
-    if (inLineComment) { if (ch === '\n') inLineComment = false; continue; }
-    if (inBlockComment) { if (ch === '*' && nxt === '/') { inBlockComment = false; i++; } continue; }
-    if (inStr) {
-      if (esc) { esc = false; continue; }
-      if (ch === '\\') { esc = true; continue; }
-      if (ch === inStr) inStr = null;
-      continue;
-    }
-    if (ch === '/' && nxt === '/') { inLineComment = true; i++; continue; }
-    if (ch === '/' && nxt === '*') { inBlockComment = true; i++; continue; }
-    if (ch === '"' || ch === "'" || ch === '`') { inStr = ch; continue; }
-    if (ch === '{') depth++;
-    else if (ch === '}') {
-      depth--;
-      if (depth === 0) {
-        const rawObj = src.slice(startBrace, i + 1);
-        try { return JSON.parse(rawObj); } catch {}
-        try { return (new Function('return (' + rawObj + ')'))(); } catch { return null; }
-      }
+function replaceBetween(src, startAnchor, endAnchor, repl, label, includeEnd=true){
+  const i = src.indexOf(startAnchor);
+  if(i < 0){ logMsg('❌ FAILED: ' + label + ' (start anchor not found)', 'err'); return {src, ok:false}; }
+  const j = src.indexOf(endAnchor, i + startAnchor.length);
+  if(j < 0){ logMsg('❌ FAILED: ' + label + ' (end anchor not found)', 'err'); return {src, ok:false}; }
+  const endPos = includeEnd ? j + endAnchor.length : j;
+  logMsg('✅ ' + label, 'ok');
+  return {src: src.slice(0, i) + repl + src.slice(endPos), ok:true};
+}
+
+function applyPatches(html){
+  $('log').style.display = 'block';
+  $('log').innerHTML = '';
+  let s = html, okCount = 0, total = 0;
+  const run = fn => { total++; const r = fn(s); s = r.src; if(r.ok) okCount++; };
+
+  // 1. Bright Sunshine Islands Sky, Fog & Extended Camera Far Plane
+  run(src => replaceExact(
+    src,
+    "const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xcfe0ec,150,900);\nconst cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3000);",
+    "const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xd4eefc,280,1750);\nconst cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,5200);",
+    "Extended draw distance & bright Sunshine Islands fog"
+  ));
+
+  // 2. Bigger 21x21 Map Grid (2.1km x 2.1km)
+  run(src => replaceExact(
+    src,
+    "const G=17,B=100,RW=14,PAD=B-RW,HW=G*B/2,KB=.3,SG=['茶餐廳','大排檔','藥房','金鋪','麵家','酒樓','糖水','髮廊','電器','燒味','麻雀','海鮮'];",
+    "const G=21,B=100,RW=14,PAD=B-RW,HW=G*B/2,KB=.3,SG=['茶餐廳','大排檔','藥房','金鋪','麵家','酒樓','糖水','髮廊','電器','燒味','麻雀','海鮮'];",
+    "Expanded city grid to 21×21 (2.1km × 2.1km archipelago)"
+  ));
+
+  // 3. Vibrant Sunshine Sky + Fluffy Clouds
+  run(src => replaceExact(
+    src,
+    "{const[c,x]=cv(2,256),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f8fd0');g.addColorStop(.7,'#bcd9ee');g.addColorStop(1,'#e8f0f4');x.fillStyle=g;x.fillRect(0,0,2,256);scene.background=CT(c)}",
+    "{const[c,x]=cv(4,256),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1e78e8');g.addColorStop(.45,'#64b8f5');g.addColorStop(.82,'#bce4fc');g.addColorStop(1,'#eef9ff');x.fillStyle=g;x.fillRect(0,0,4,256);scene.background=CT(c);\n const clG=new THREE.SphereGeometry(1,10,8),clM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82,fog:false});\n for(let q=0;q<28;q++){const cg=new THREE.Group(),a=q/28*TAU+rnd(0,.2),r=rnd(600,2400);cg.position.set(r*Math.cos(a),rnd(340,560),r*Math.sin(a));for(let k=0;k<4;k++){const m=new THREE.Mesh(clG,clM);m.scale.set(rnd(55,110),rnd(18,32),rnd(45,90));m.position.set(rnd(-60,60),rnd(-8,10),rnd(-35,35));cg.add(m)}scene.add(cg)}}",
+    "Added Sunshine Islands bright sky gradient & 3D clouds"
+  ));
+
+  // 4. Crystal Turquoise Sunshine Ocean Texture
+  run(src => replaceExact(
+    src,
+    "function waterTex(){const[c,x]=cv(256,256);x.fillStyle='#1f6a9c';x.fillRect(0,0,256,256);for(let i=0;i<260;i++){x.strokeStyle='rgba(255,255,255,'+rnd(.04,.16)+')';x.lineWidth=rnd(1,2.5);const px=rnd(0,256),py=rnd(0,256);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+10,py-4,px+22,py);x.stroke()}return CT(c,285)}",
+    "function waterTex(){const[c,x]=cv(256,256),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#0e7ab5');g.addColorStop(.5,'#1490cc');g.addColorStop(1,'#0d6ea6');x.fillStyle=g;x.fillRect(0,0,256,256);for(let i=0;i<320;i++){x.strokeStyle='rgba(255,255,255,'+rnd(.06,.22)+')';x.lineWidth=rnd(1,2.5);const px=rnd(0,256),py=rnd(0,256);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+12,py-4,px+26,py);x.stroke()}return CT(c,420)}",
+    "Upgraded ocean texture to vibrant Sunshine turquoise sea"
+  ));
+
+  // 5. Reasonable Archipelago Land/Sea Layout + 3 High Bridges (Zero Water-on-Road, Zero Random Mid-City Hills)
+  run(src => replaceBetween(
+    src,
+    "// land / sea (rule: one coast side + inlet, roads only where land, bridges only to span water)",
+    "const Ey=(x,z)=>{",
+    `// land / sea: clean Sunshine Islands dual-metropolis harbour + 3 high suspension bridges (no water on road, no random hills)
+const CW=4,CR=8,SEA=[],land=(i,j)=>i>=0&&j>=0&&i<G&&j<G&&!SEA[i*G+j];
+for(let i=0;i<G;i++)for(let j=0;j<G;j++){
+  const inHarbour=(j>=CR&&j<CR+CW);
+  const cornerBay=(i==0&&(j==0||j==G-1))||(i==G-1&&(j==0||j==G-1));
+  SEA[i*G+j]=inHarbour||cornerBay;
+}
+const iland=(k,m)=>land(k-1,m-1)||land(k,m-1)||land(k-1,m)||land(k,m),EH=[],EV=[];
+for(let i=0;i<G;i++)for(let j=0;j<=G;j++){const n=land(i,j-1)+land(i,j);EH[i*(G+1)+j]=n?1:0}
+for(let k=0;k<=G;k++)for(let j=0;j<G;j++){const n=land(k-1,j)+land(k,j);EV[k*G+j]=n?1:0}
+const eh=(i,j)=>i>=0&&i<G&&j>=0&&j<=G?EH[i*(G+1)+j]:0,ev=(k,j)=>k>=0&&k<=G&&j>=0&&j<G?EV[k*G+j]:0;
+const HILL=new Set(),COR=[],sm=t=>t*t*(3-2*t),BN=['陽光跨海大橋','青馬大橋','昂船洲大橋','汲水門大橋','港珠澳大橋'].sort(()=>R()-.5);
+{[3,10,17].forEach((k,q)=>{
+  const L=CW*B;
+  COR.push({k,type:'bridge',name:BN[q],X0:ln(k),Z0:ln(CR),Z1:ln(CR+CW),L,prof:x=>24*sm(Math.min(1,Math.min(x,L-x)/135))});
+  for(let j=CR;j<CR+CW;j++)EV[k*G+j]=4;
+});}
+const Ey=(x,z)=>{`,
+    "Fixed road/sea layout: removed random mid-city hills & water-flooded tunnels; built 3 high-clearance bridges"
+  ));
+
+  // 6. Larger 9000x9000 Ocean Plane at y = -1.8 (Zero water clipping)
+  run(src => replaceExact(
+    src,
+    "const wt=waterTex(),wt2=waterTex();wt2.repeat.set(170,170);const sea=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshPhongMaterial({map:wt,specular:0x88aacc,shininess:70}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.6;scene.add(sea);\nconst sea2=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshBasicMaterial({map:wt2,transparent:true,opacity:.22,depthWrite:false}));sea2.rotation.x=-Math.PI/2;sea2.position.y=-1.55;scene.add(sea2);",
+    "const wt=waterTex(),wt2=waterTex();wt2.repeat.set(260,260);const sea=new THREE.Mesh(new THREE.PlaneGeometry(9500,9500),new THREE.MeshPhongMaterial({map:wt,specular:0x99d8ff,shininess:85}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.8;scene.add(sea);\nconst sea2=new THREE.Mesh(new THREE.PlaneGeometry(9500,9500),new THREE.MeshBasicMaterial({map:wt2,transparent:true,opacity:.22,depthWrite:false}));sea2.rotation.x=-Math.PI/2;sea2.position.y=-1.75;scene.add(sea2);",
+    "Expanded ocean plane to 9500×9500 and lowered sea level cleanly below roads"
+  ));
+
+  // 7. Fix Intersections so Crosswalks NEVER Float on Sea Top
+  run(src => replaceExact(
+    src,
+    "const iG=new THREE.PlaneGeometry(RW,RW).rotateX(-Math.PI/2),cG=new THREE.PlaneGeometry(24,24).rotateX(-Math.PI/2);\nfor(let k=0;k<=G;k++)for(let m=0;m<=G;m++){if(!(eh(k-1,m)||eh(k,m)||ev(k,m-1)==1||ev(k,m)==1))continue;const x=ln(k),z=ln(m),grp=CG[Math.min(k,G-1)*G+Math.min(m,G-1)];\n const a=new THREE.Mesh(iG,plainM);a.position.set(x,.035,z);grp.add(a);const c=new THREE.Mesh(cG,crossM);c.position.set(x,.06,z);grp.add(c);\n if(!(land(k-1,m-1)&&land(k,m-1)&&land(k-1,m)&&land(k,m)))slab(x,z,RW+20,RW+20);RR.push([x-RW/2,x+RW/2,z-RW/2,z+RW/2,1])}",
+    `const iG=new THREE.PlaneGeometry(RW,RW).rotateX(-Math.PI/2);
+const zebraTex=(()=>{const[c,x]=cv(128,32);x.clearRect(0,0,128,32);x.fillStyle='#f4f4f4';for(let i=6;i<122;i+=16)x.fillRect(i,2,9,28);return CT(c)})();
+const zebraM=new THREE.MeshBasicMaterial({map:zebraTex,transparent:true,depthWrite:false});
+const zHG=new THREE.PlaneGeometry(11.6,3.2).rotateX(-Math.PI/2),zVG=new THREE.PlaneGeometry(3.2,11.6).rotateX(-Math.PI/2);
+for(let k=0;k<=G;k++)for(let m=0;m<=G;m++){
+  const wE=eh(k-1,m),eE=eh(k,m),nE=ev(k,m-1)==1,sE=ev(k,m)==1;
+  if(!(wE||eE||nE||sE))continue;
+  const x=ln(k),z=ln(m),grp=CG[Math.min(k,G-1)*G+Math.min(m,G-1)];
+  const a=new THREE.Mesh(iG,plainM);a.position.set(x,.035,z);grp.add(a);
+  if(nE){const cw=new THREE.Mesh(zHG,zebraM);cw.position.set(x,.055,z-RW/2-2.1);grp.add(cw)}
+  if(sE){const cw=new THREE.Mesh(zHG,zebraM);cw.position.set(x,.055,z+RW/2+2.1);grp.add(cw)}
+  if(wE){const cw=new THREE.Mesh(zVG,zebraM);cw.position.set(x-RW/2-2.1,.055,z);grp.add(cw)}
+  if(eE){const cw=new THREE.Mesh(zVG,zebraM);cw.position.set(x+RW/2+2.1,.055,z);grp.add(cw)}
+  if(!(land(k-1,m-1)&&land(k,m-1)&&land(k-1,m)&&land(k,m)))slab(x,z,RW+1,RW+1);
+  RR.push([x-RW/2,x+RW/2,z-RW/2,z+RW/2,1]);
+}`,
+    "Fixed coastal intersections: crosswalks now only appear on actual land road arms (zero markings on sea)"
+  ));
+
+  // 8. Clear Central Shipping Channel Under Bridges (No Pillars in Shipping Lane)
+  run(src => replaceExact(
+    src,
+    "for(let s=20;s<L;s+=40){const y=c.prof(s);if(y>1.5)box(2.4,y+2.7,2.4,0x8a8a86,X,(y-5.3)/2,c.Z0+s)}",
+    "for(let s=25;s<L;s+=40){if(s>95&&s<L-95)continue;const y=c.prof(s);if(y>1.5)box(2.8,y+4.2,2.8,0xd4d8dc,X,(y-4.2)/2,c.Z0+s)}",
+    "Opened wide 210m clear shipping channel under every harbour bridge"
+  ));
+
+  // 9. Remove Random Ugly Half-Cylinder Street Tunnels
+  run(src => replaceBetween(
+    src,
+    "for(let q=0;q<2&&freeE.length;q++){const e=freeE[ri(freeE.length)],g=new THREE.Group(),len=B-RW-2;",
+    "g.position.set(e.x,0,e.z);if(!e.h)g.rotation.y=Math.PI/2;scene.add(g)}",
+    "// random mid-street cylinder tunnels removed for realistic city road layout",
+    "Removed random street half-cylinder tunnels"
+  ));
+
+  // 10. Big Outer City Islands (Zero Road Overlap), Safe-Lane Big Ships, Realistic Piers & Real Boardable 3D Ferries with Passengers
+  run(src => replaceBetween(
+    src,
+    "for(let q=0;q<26;q++){const a=q/26*TAU+rnd(0,.2),r=rnd(1500,2100)",
+    "function stepShips(dt){stepShuttles(dt);ships.forEach(s=>{s.g.position.x+=s.sp*dt;if(s.g.position.x>HW+90)s.g.position.x=-HW-90;if(s.g.position.x<-HW-90)s.g.position.x=HW+90;s.g.position.y=-.6+Math.sin(T*.8+s.ph)*.15;s.g.rotation.z=Math.sin(T*.6+s.ph)*.015})}",
+    `// Distant scenic mountains strictly outside archipelago
+for(let q=0;q<30;q++){const a=q/30*TAU+rnd(0,.15),r=rnd(2900,3700),h=rnd(220,460),c=new THREE.Mesh(new THREE.ConeGeometry(rnd(240,420),h,7),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(.36,.28,rnd(.46,.6)),fog:false}));c.position.set(r*Math.cos(a),h/2-40,r*Math.sin(a));scene.add(c)}
+
+// Safe-lane Big Ships (Container Ships & Luxury Cruise Liners) — mathematically guaranteed never to hit land or bridge pillars
+const ships=[];
+function mkBigShip(kind){
+  const g=new THREE.Group();
+  if(kind=='cruise'){
+    box(66,4.2,13,0xffffff,0,1.4,0,g);box(62,1.6,12.2,0x0b3b75,0,-1.1,0,g);
+    box(52,3.4,11.8,0xf6f8fa,0,5.1,0,g);box(42,3.2,10.6,0xffffff,2,8.3,0,g);box(26,2.8,9.2,0xf6f8fa,6,11.2,0,g);
+    box(50,.9,12.05,0x193855,0,5.2,0,g);box(40,.9,10.85,0x193855,2,8.4,0,g);box(24,.8,9.45,0x193855,6,11.3,0,g);
+    box(7,4.2,4.5,0xc8102e,-8,14.2,0,g);box(7.4,.7,4.8,0x1a1a1a,-8,16.2,0,g);
+    box(10,.25,5.5,0x27b5e8,-16,6.9,0,g);
+  }else{
+    box(62,5.6,12.5,0x1e2633,0,1.2,0,g);box(60,1.8,11.8,0xa62620,0,-1.6,0,g);box(60,.35,11.6,0x7c2d23,0,4.1,0,g);
+    const cols=[0xd63031,0x0984e3,0xfdcb6e,0x00b894,0xe17055,0x636e72];
+    for(let k=0;k<5;k++)for(let l=0;l<3;l++){const st=1+ri(3);for(let h=0;h<st;h++)box(9.2,2.5,3.1,cols[ri(cols.length)],-19+k*9.6,5.4+h*2.55,-3.3+l*3.3,g)}
+    box(7.5,11.5,10.5,0xf2f4f7,23,9.2,0,g);box(3,2.2,11.5,0x1c2b3a,25.5,13.2,0,g);box(2.8,4,2.8,0xe67e22,20,16.2,0,g);
+  }
+  const wake=new THREE.Mesh(new THREE.PlaneGeometry(24,8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false}));
+  wake.position.set(-42,-1.65,0);g.add(wake);
+  scene.add(g);return g;
+}
+{
+  const midZ=(ln(CR)+ln(CR+CW))/2;
+  // Harbour central deep-water shipping lanes (strictly inside middle 140m of the 400m harbour, clear of all piers & bridge towers)
+  [midZ-48,midZ,midZ+48].forEach((z,idx)=>{
+    const sp=(idx%2?1:-1)*rnd(5.5,8.5),g=mkBigShip(idx==1?'cruise':'cargo');
+    g.position.set(rnd(-HW-200,HW+200),-0.4,z);g.rotation.y=sp>0?0:Math.PI;
+    ships.push({g,sp,ph:rnd(0,6),minX:-HW-750,maxX:HW+750});
+  });
+  // Outer ocean shipping lanes far outside the city
+  [-HW-235,HW+235].forEach((z,idx)=>{
+    const sp=(idx?1:-1)*rnd(6.5,9.5),g=mkBigShip(idx?'cruise':'cargo');
+    g.position.set(rnd(-HW,HW),-0.4,z);g.rotation.y=sp>0?0:Math.PI;
+    ships.push({g,sp,ph:rnd(0,6),minX:-HW-950,maxX:HW+950});
+  });
+}
+
+// Big City Islands & Scenic Outer Islands (Mathematically guaranteed ZERO road overlap!) + Real Boardable 3D Ferries + Passengers
+const ISLS=[],PIERS=[],SHUT=[];
+function otherLand(x,z){
+  for(const p of PIERS){
+    const dx=x-p.x,dz=z-p.z,al=dx*p.dx+dz*p.dz,ac=-dx*p.dz+dz*p.dx;
+    if(Math.abs(al)<p.hl+0.8&&Math.abs(ac)<p.hw+0.8)return p.y;
+  }
+  for(const I of ISLS){
+    const dx=x-I.x,dz=z-I.z;
+    if(Math.abs(dx)>I.rad*1.25||Math.abs(dz)>I.rad*1.25)continue;
+    const c=Math.cos(I.rot),sn=Math.sin(I.rot),lx=dx*c-dz*sn,lz=dx*sn+dz*c,u=lx/I.rad,v=lz/(I.rad*I.kz),r2=u*u+v*v;
+    if(r2<.96){
+      if(I.city&&r2<.62)return 1.25;
+      const t=Math.max(0,1-r2);
+      return Math.max(0.25, -1.2 + I.h*1.6*Math.sqrt(t));
     }
   }
   return null;
 }
-
-function populateFormFromConfig(cfg) {
-  if (!cfg || typeof cfg !== 'object') return;
-  for (const k of FIELD_IDS) {
-    const el = document.getElementById('cfg_' + k);
-    if (el && cfg[k] !== undefined && cfg[k] !== null && String(cfg[k]) !== '') {
-      el.value = String(cfg[k]);
+function isleBlock(x,z){
+  for(const I of ISLS){
+    if(Math.abs(x-I.x)>I.rad*1.25||Math.abs(z-I.z)>I.rad*1.25)continue;
+    for(const o of I.obs){
+      if(o.w){if(Math.abs(x-o.x)<o.w/2+0.8&&Math.abs(z-o.z)<o.d/2+0.8)return true}
+      else if(Math.hypot(x-o.x,z-o.z)<o.r)return true;
     }
   }
-  if (cfg.customApis && typeof cfg.customApis === 'object') {
-    setCustomApis(cfg.customApis);
-  }
+  return false;
 }
 
-function collectConfig() {
-  const cfg = {
-    botToken: document.getElementById('cfg_botToken').value.trim() || 'PASTE_YOUR_DISCORD_BOT_TOKEN_HERE',
-    adminPassword: document.getElementById('cfg_adminPassword').value.trim() || randPass(16),
-    dashboardPort: parseInt(document.getElementById('cfg_dashboardPort').value, 10) || 15345,
-    allowedOrigins: document.getElementById('cfg_allowedOrigins').value.trim() || '*',
-    botPublicUrl: document.getElementById('cfg_botPublicUrl').value.trim(),
-    dashboardApiSecret: document.getElementById('cfg_dashboardApiSecret').value.trim() || randHex(32),
-    sessionSecret: document.getElementById('cfg_sessionSecret').value.trim() || randHex(32),
-    discordClientId: document.getElementById('cfg_discordClientId').value.trim(),
-    discordClientSecret: document.getElementById('cfg_discordClientSecret').value.trim(),
-    discordRedirectUri: document.getElementById('cfg_discordRedirectUri').value.trim(),
-    mindUrl: document.getElementById('cfg_mindUrl').value.trim() || 'https://parley-mind.leolam6367.workers.dev',
-    mindApiKey: document.getElementById('cfg_mindApiKey').value.trim(),
-    websiteUrl: document.getElementById('cfg_websiteUrl').value.trim() || 'https://parleyai2.vercel.app',
-    chatgptUrl: document.getElementById('cfg_chatgptUrl').value.trim() || 'https://text.pollinations.ai/openai',
-    openaiApiKey: document.getElementById('cfg_openaiApiKey').value.trim(),
-    openaiModel: document.getElementById('cfg_openaiModel').value.trim() || 'openai',
-    customApis: getCustomApis()
-  };
-  return cfg;
-}
-
-// Drag & Drop Helpers
-function setupDropzone(dzId, inputId, onFile) {
-  const dz = document.getElementById(dzId);
-  const inp = document.getElementById(inputId);
-  inp.addEventListener('change', e => { if (e.target.files[0]) onFile(e.target.files[0]); });
-  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
-  dz.addEventListener('drop', e => {
-    e.preventDefault(); dz.classList.remove('drag');
-    if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+const pileG=new THREE.CylinderGeometry(.32,.32,4.2,8),pileM=M(0x4b3b2c);
+const ferryWoodM=new THREE.MeshLambertMaterial({color:0xb88b58});
+function mkBoardableFerry(routeName){
+  const g=new THREE.Group();
+  // Hull (34m long along Z, 10m wide along X)
+  box(9.6,2.8,32,0x146b42,0,0.4,0,g);
+  box(9.2,1.2,30.5,0xa02820,0,-1.1,0,g);
+  // Bow & stern taper blocks
+  box(7.2,2.8,2.4,0x146b42,0,0.4,16.6,g);box(7.2,2.8,2.4,0x146b42,0,0.4,-16.6,g);
+  // Lower deck walkable floor (local y = 1.85)
+  box(9.4,.22,31.5,ferryWoodM,0,1.76,0,g);
+  // Lower deck side railings & boarding gangway openings (z in -3.5..+3.5 open)
+  [-1,1].forEach(sd=>{
+    box(.18,1.1,11.5,0xffffff,sd*4.6,2.4,-9.5,g);
+    box(.18,1.1,11.5,0xffffff,sd*4.6,2.4,9.5,g);
+    // Gangway safety chains/posts
+    box(.2,1.2,.2,0xe5b800,sd*4.6,2.45,-3.6,g);box(.2,1.2,.2,0xe5b800,sd*4.6,2.45,3.6,g);
+    // Lifebuoys
+    box(.15,.7,.7,0xff4d2a,sd*4.72,2.5,7,g);box(.15,.7,.7,0xff4d2a,sd*4.72,2.5,-7,g);
   });
-}
-
-setupDropzone('dzBot', 'fileBot', file => {
-  const reader = new FileReader();
-  reader.onload = () => {
-    state.botFilename = file.name;
-    state.botSource = String(reader.result || '');
-    document.getElementById('dzBot').classList.add('loaded');
-    const parsed = extractParleyConfigFromJs(state.botSource);
-    const lines = state.botSource.split(/\r?\n/).length;
-    document.getElementById('botFileStatus').textContent =
-      'Loaded ' + file.name + ' (' + lines.toLocaleString() + ' lines)' + (parsed ? ' • PARLEY_CONFIG auto-loaded!' : ' • No existing PARLEY_CONFIG found (will inject cleanly)');
-    if (parsed) {
-      populateFormFromConfig(parsed);
-      log('✅ Loaded ' + file.name + ' and imported existing PARLEY_CONFIG values.');
-    } else {
-      log('ℹ️ Loaded ' + file.name + ' (no existing PARLEY_CONFIG block; will prepend cleanly on patch).');
-    }
-  };
-  reader.readAsText(file);
-});
-
-setupDropzone('dzHtml', 'fileHtml', file => {
-  const reader = new FileReader();
-  reader.onload = () => {
-    state.htmlFilename = file.name;
-    state.htmlSource = String(reader.result || '');
-    document.getElementById('dzHtml').classList.add('loaded');
-    document.getElementById('htmlFileStatus').textContent =
-      'Loaded ' + file.name + ' (' + (state.htmlSource.length / 1024).toFixed(1) + ' KB) — ready to patch!';
-    log('✅ Loaded dashboard HTML: ' + file.name);
-  };
-  reader.readAsText(file);
-});
-
-// ======================================================
-// BOT (.JS) PATCH GENERATOR
-// ======================================================
-function buildBotConfigBlock(cfg, injectApi) {
-  const jsonCfg = JSON.stringify(cfg, null, 4);
-  const apiHelpers = injectApi ? `
-function getPublicWebConfig() {
-    const live = getLiveWebConfig();
-    return {
-        botOnline: Boolean(typeof client !== 'undefined' && client && client.isReady && client.isReady()),
-        botTag: (typeof client !== 'undefined' && client && client.user) ? client.user.tag : null,
-        guildCount: (typeof client !== 'undefined' && client && client.guilds) ? client.guilds.cache.size : 0,
-        dashboardPort: live.dashboardPort,
-        botPublicUrl: live.botPublicUrl || '',
-        websiteUrl: live.websiteUrl || '',
-        discordClientId: live.discordClientId || '',
-        discordRedirectUri: live.discordRedirectUri || '',
-        oauthConfigured: Boolean(live.discordClientId && live.discordClientSecret),
-        mindUrl: live.mindUrl || '',
-        chatgptUrl: live.chatgptUrl || '',
-        openaiModel: live.openaiModel || 'openai',
-        customApiKeys: Object.keys(live.customApis || {})
-    };
-}
-
-function updateLiveWebConfig(patch, writeToBotFile = false) {
-    if (typeof db === 'undefined' || !db) return getLiveWebConfig();
-    if (!db.webConfig || typeof db.webConfig !== 'object') db.webConfig = {};
-    const allowedKeys = [
-        'botToken', 'adminPassword', 'dashboardPort', 'allowedOrigins', 'botPublicUrl',
-        'dashboardApiSecret', 'sessionSecret', 'discordClientId', 'discordClientSecret',
-        'discordRedirectUri', 'mindUrl', 'mindApiKey', 'websiteUrl', 'chatgptUrl',
-        'openaiApiKey', 'openaiModel', 'customApis'
-    ];
-    for (const k of allowedKeys) {
-        if (Object.prototype.hasOwnProperty.call(patch, k) && patch[k] !== undefined) {
-            if (k === 'dashboardPort') db.webConfig[k] = Number(patch[k]) || PARLEY_CONFIG.dashboardPort;
-            else if (k === 'customApis' && patch[k] && typeof patch[k] === 'object') db.webConfig[k] = patch[k];
-            else db.webConfig[k] = patch[k];
-            PARLEY_CONFIG[k] = db.webConfig[k];
-        }
-    }
-    if (typeof saveDB === 'function') saveDB(db);
-    if (writeToBotFile) {
-        try {
-            const currentSrc = fs.readFileSync(__filename, 'utf8');
-            const cfgStart = currentSrc.indexOf('const PARLEY_CONFIG = {');
-            if (cfgStart !== -1) {
-                const startBrace = currentSrc.indexOf('{', cfgStart);
-                let depth = 0, inStr = null, esc = false, endBrace = -1;
-                for (let i = startBrace; i < currentSrc.length; i++) {
-                    const ch = currentSrc[i];
-                    if (inStr) { if (esc) esc = false; else if (ch === '\\\\') esc = true; else if (ch === inStr) inStr = null; continue; }
-                    if (ch === '"' || ch === "'" || ch === '\`') { inStr = ch; continue; }
-                    if (ch === '{') depth++;
-                    else if (ch === '}') { depth--; if (depth === 0) { endBrace = i; break; } }
-                }
-                if (endBrace !== -1) {
-                    const updatedSrc = currentSrc.slice(0, startBrace) + JSON.stringify(getLiveWebConfig(), null, 4) + currentSrc.slice(endBrace + 1);
-                    fs.writeFileSync(__filename, updatedSrc, 'utf8');
-                }
-            }
-        } catch (err) {
-            console.warn('Could not persist PARLEY_CONFIG back to bot file:', err?.message || err);
-        }
-    }
-    return getLiveWebConfig();
-}
-
-function _parleySignAdminToken(secret) {
-    const exp = Date.now() + 12 * 60 * 60 * 1000;
-    const payload = Buffer.from(JSON.stringify({ role: 'admin', exp })).toString('base64url');
-    const sig = crypto.createHmac('sha256', String(secret || 'parley')).update(payload).digest('base64url');
-    return payload + '.' + sig;
-}
-
-function _parleyVerifyAdminToken(token, secret) {
-    if (!token || typeof token !== 'string' || !token.includes('.')) return false;
-    const [payload, sig] = token.split('.');
-    const expected = crypto.createHmac('sha256', String(secret || 'parley')).update(payload).digest('base64url');
-    if (sig !== expected) return false;
-    try {
-        const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-        return parsed && parsed.role === 'admin' && Number(parsed.exp) > Date.now();
-    } catch { return false; }
-}
-
-function _parleyReadJsonBody(req) {
-    return new Promise((resolve) => {
-        let raw = '';
-        req.on('data', chunk => { if (raw.length < 1024 * 512) raw += chunk; });
-        req.on('end', () => {
-            try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
-        });
-        req.on('error', () => resolve({}));
+  box(9.4,1.1,.18,0xffffff,0,2.4,15.6,g);box(9.4,1.1,.18,0xffffff,0,2.4,-15.6,g);
+  // Cabin pillars supporting upper deck
+  [-1,1].forEach(sd=>{[-11,-5,5,11].forEach(z=>box(.28,3.0,.28,0xf2f2f2,sd*4.3,3.35,z,g))});
+  // Upper deck floor (local y = 4.85) with stair cutout on starboard (x > 2.3, z in -4.5..1.5)
+  box(6.8,.22,28,ferryWoodM,-1.2,4.76,0,g);
+  box(2.6,.22,12.5,ferryWoodM,3.4,4.76,7.75,g);
+  box(2.6,.22,9.5,ferryWoodM,3.4,4.76,-9.25,g);
+  // Staircase from lower deck (y=1.85, z=-4.5) to upper deck (y=4.85, z=1.5)
+  for(let st=0;st<10;st++)box(1.7,.16,.62,0x7d5a38,3.35,1.95+st*.3,-4.2+st*.58,g);
+  // Upper deck railings & canopy
+  [-1,1].forEach(sd=>box(.14,1.05,27.5,0xffffff,sd*4.5,5.4,0,g));
+  box(9.2,1.05,.14,0xffffff,0,5.4,13.8,g);box(9.2,1.05,.14,0xffffff,0,5.4,-13.8,g);
+  box(8.8,.22,20,0xf8fafc,0,7.55,-1.5,g);box(9.0,.28,20.2,0x146b42,0,7.72,-1.5,g);
+  [-1,1].forEach(sd=>{[-10,-3,4,8].forEach(z=>box(.2,2.7,.2,0xdddddd,sd*4.1,6.2,z,g))});
+  // Wheelhouse at front upper deck
+  box(5.6,2.5,4.2,0xffffff,0,6.1,10.8,g);box(5.7,1.1,4.3,0x1b3048,0,6.5,10.85,g);
+  box(1.4,2.8,1.8,0x146b42,0,8.9,-5,g);box(1.5,.5,1.9,0xffc400,0,9.8,-5,g);
+  // Navigation lights (port red, starboard green)
+  box(.3,.3,.3,new THREE.MeshBasicMaterial({color:0xff2222}),-4.6,7.6,9.5,g);
+  box(.3,.3,.3,new THREE.MeshBasicMaterial({color:0x22ff55}),4.6,7.6,9.5,g);
+  // Name signboards on sides
+  const fSign=new THREE.MeshBasicMaterial({map:label('天星渡輪 SUNSHINE FERRY · '+routeName,512,64,'#146b42','#fff','bold 30px sans-serif'),side:2});
+  [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(11,1.1),fSign);p.position.set(sd*4.66,4.78,0);p.rotation.y=sd*Math.PI/2;g.add(p)});
+  // Walkable benches (both decks) + NPC passengers on board!
+  const seats=[];
+  [-1,1].forEach(sd=>{
+    [-10,-6.5,6.5,10].forEach(z=>{
+      box(.9,.48,2.4,0x1b6ea5,sd*3.3,2.08,z,g);box(.15,.55,2.4,0x124d75,sd*3.75,2.5,z,g);
+      seats.push({x:sd*3.25,y:2.35,z,rot:sd>0?-Math.PI/2:Math.PI/2});
     });
-}
-
-function _parleyIsAdminAuthorized(req, live, body = {}) {
-    const hPass = String(req.headers['x-admin-password'] || body.password || '').trim();
-    const hSec = String(req.headers['x-api-secret'] || body.secret || '').trim();
-    const auth = String(req.headers['authorization'] || '').replace(/^Bearer\\s+/i, '').trim();
-    if (live.adminPassword && (hPass === String(live.adminPassword) || auth === String(live.adminPassword))) return true;
-    if (live.dashboardApiSecret && (hSec === String(live.dashboardApiSecret) || auth === String(live.dashboardApiSecret))) return true;
-    if (auth && _parleyVerifyAdminToken(auth, live.sessionSecret)) return true;
-    return false;
-}
-
-function _parleyBotMeta() {
-    let lines = 0, size = 0, slashCount = 0;
-    try {
-        const src = fs.readFileSync(__filename, 'utf8');
-        size = Buffer.byteLength(src, 'utf8');
-        lines = src.split(/\\r?\\n/).length;
-        slashCount = (src.match(/new SlashCommandBuilder\\(/g) || []).length;
-    } catch {}
-    return {
-        filename: path.basename(__filename),
-        size,
-        lines,
-        slashCommands: slashCount,
-        uptimeSec: Math.floor(process.uptime()),
-        pingMs: (typeof client !== 'undefined' && client && client.ws) ? client.ws.ping : null,
-        botTag: (typeof client !== 'undefined' && client && client.user) ? client.user.tag : null,
-        guildCount: (typeof client !== 'undefined' && client && client.guilds) ? client.guilds.cache.size : 0
-    };
-}
-
-async function handleParleyUnifiedAdminRoute(req, res) {
-    const reqUrl = new URL(req.url || '/', 'http://localhost');
-    const p = reqUrl.pathname.replace(/\\/+$/, '') || '/';
-    const handledPaths = ['/api/public-config', '/api/admin/login', '/api/admin/config', '/api/admin/randomize', '/api/admin/bot-source'];
-    if (!handledPaths.includes(p)) return false;
-
-    const live = getLiveWebConfig();
-    const origin = live.allowedOrigins || '*';
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Password, X-Api-Secret');
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-
-    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return true; }
-
-    if (p === '/api/public-config' && req.method === 'GET') {
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: true, publicConfig: getPublicWebConfig() }));
-        return true;
-    }
-
-    const body = (req.method === 'POST' || req.method === 'PUT') ? await _parleyReadJsonBody(req) : {};
-
-    if (p === '/api/admin/login' && req.method === 'POST') {
-        if (!_parleyIsAdminAuthorized(req, live, body)) {
-            res.writeHead(401);
-            res.end(JSON.stringify({ ok: false, error: 'Invalid admin password or API secret.' }));
-            return true;
-        }
-        const token = _parleySignAdminToken(live.sessionSecret);
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: true, token, config: live, meta: _parleyBotMeta() }));
-        return true;
-    }
-
-    if (!_parleyIsAdminAuthorized(req, live, body)) {
-        res.writeHead(401);
-        res.end(JSON.stringify({ ok: false, error: 'Unauthorized. Provide X-Admin-Password, X-Api-Secret, or Bearer admin token.' }));
-        return true;
-    }
-
-    if (p === '/api/admin/config' && req.method === 'GET') {
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: true, config: live, meta: _parleyBotMeta() }));
-        return true;
-    }
-
-    if (p === '/api/admin/config' && (req.method === 'POST' || req.method === 'PUT')) {
-        const updated = updateLiveWebConfig(body.config || body, Boolean(body.writeToBotFile));
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: true, config: updated, writtenToBotFile: Boolean(body.writeToBotFile), meta: _parleyBotMeta() }));
-        return true;
-    }
-
-    if (p === '/api/admin/randomize' && req.method === 'POST') {
-        const fields = Array.isArray(body.fields) && body.fields.length ? body.fields : ['dashboardApiSecret', 'sessionSecret'];
-        const nextPatch = {};
-        if (fields.includes('adminPassword')) nextPatch.adminPassword = crypto.randomBytes(9).toString('base64url');
-        if (fields.includes('dashboardApiSecret')) nextPatch.dashboardApiSecret = crypto.randomBytes(32).toString('hex');
-        if (fields.includes('sessionSecret')) nextPatch.sessionSecret = crypto.randomBytes(32).toString('hex');
-        const updated = updateLiveWebConfig(nextPatch, Boolean(body.writeToBotFile));
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: true, rotated: Object.keys(nextPatch), config: updated }));
-        return true;
-    }
-
-    if (p === '/api/admin/bot-source' && req.method === 'GET') {
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: true, meta: _parleyBotMeta(), config: live }));
-        return true;
-    }
-
-    return false;
-}` : '';
-
-  return `// === PARLEY_CONFIG_START ===
-// Patched by Parley Unified Patcher. Keep this file private (upload to Wispbyte, never public GitHub).
-const PARLEY_CONFIG = ${jsonCfg};
-
-function getLiveWebConfig() {
-    const base = Object.assign({}, PARLEY_CONFIG, { customApis: Object.assign({}, PARLEY_CONFIG.customApis || {}) });
-    if (typeof db !== 'undefined' && db) {
-        if (!db.webConfig || typeof db.webConfig !== 'object') db.webConfig = {};
-        if (!db.webConfig.sessionSecret) {
-            db.webConfig.sessionSecret = base.sessionSecret || crypto.randomBytes(32).toString('hex');
-            if (typeof saveDB === 'function') saveDB(db);
-        }
-        for (const [k, v] of Object.entries(db.webConfig)) {
-            if (v === undefined || v === null) continue;
-            if (k === 'customApis' && typeof v === 'object') {
-                base.customApis = Object.assign({}, base.customApis, v);
-            } else if (typeof v === 'string' && v === '' && base[k]) {
-                continue;
-            } else {
-                base[k] = v;
-            }
-        }
-    }
-    return base;
-}
-${apiHelpers}
-// === PARLEY_CONFIG_END ===`;
-}
-
-function patchBotJs(source, cfg, injectApi) {
-  let out = source;
-  const block = buildBotConfigBlock(cfg, injectApi);
-
-  // 1. Replace or inject PARLEY_CONFIG block
-  const startMarker = '// === PARLEY_CONFIG_START ===';
-  const endMarker = '// === PARLEY_CONFIG_END ===';
-  if (out.includes(startMarker) && out.includes(endMarker)) {
-    const s = out.indexOf(startMarker);
-    const e = out.indexOf(endMarker) + endMarker.length;
-    out = out.slice(0, s) + block + out.slice(e);
-    log('✅ Updated existing PARLEY_CONFIG_START ... PARLEY_CONFIG_END block in bot .js.');
-  } else {
-    out = block + '\n\n' + out;
-    log('✅ Inserted new PARLEY_CONFIG block at top of bot .js.');
+    [-9.5,-5.5,-1.5,2.5,6.5].forEach(z=>{
+      if(sd>0&&z>-4.8&&z<2.2)return;
+      box(.9,.48,2.4,0x1b6ea5,sd*3.2,5.08,z,g);box(.15,.55,2.4,0x124d75,sd*3.65,5.5,z,g);
+      seats.push({x:sd*3.15,y:5.35,z,rot:sd>0?-Math.PI/2:Math.PI/2});
+    });
+  });
+  // Captain in wheelhouse
+  const cap=person(2);cap.position.set(0,4.88,10.4);cap.st='idle';g.add(cap);
+  // 8 animated NPC passengers riding on lower & upper decks!
+  const used=new Set();
+  for(let q=0;q<8;q++){
+    const idx=ri(seats.length);
+    if(used.has(idx))continue;used.add(idx);
+    const sp=seats[idx],p=person();
+    p.position.set(sp.x,sp.y-.85*p.scale.y,sp.z+rnd(-.5,.5));
+    p.rotation.y=sp.rot;p.st='sit';g.add(p);
   }
-
-  // Clean old hook / standalone server blocks before re-applying
-  out = out.replace(/\n?\s*\/\/ === PARLEY_ADMIN_HOOK_START ===[\s\S]*?\/\/ === PARLEY_ADMIN_HOOK_END ===\n?/g, '\n');
-  out = out.replace(/\n?\s*\/\/ === PARLEY_ADMIN_SERVER_START ===[\s\S]*?\/\/ === PARLEY_ADMIN_SERVER_END ===\n?/g, '\n');
-
-  if (injectApi) {
-    // 2. Try hooking into an existing http.createServer callback cleanly
-    const serverRe = /(http\.createServer\s*\(\s*)(async\s+)?(?:function\s*)?\(\s*([a-zA-Z_$][\w$]*)\s*,\s*([a-zA-Z_$][\w$]*)\s*\)\s*(=>\s*)?\{/;
-    const match = out.match(serverRe);
-    if (match) {
-      const full = match[0];
-      const prefix = match[1];
-      const reqVar = match[3];
-      const resVar = match[4];
-      const arrow = match[5] || '';
-      const isFn = !arrow;
-      const replacementHeader = isFn
-        ? `${prefix}async function (${reqVar}, ${resVar}) {`
-        : `${prefix}async (${reqVar}, ${resVar}) => {`;
-      const hookSnippet =
-        `\n    // === PARLEY_ADMIN_HOOK_START ===\n` +
-        `    if (await handleParleyUnifiedAdminRoute(${reqVar}, ${resVar})) return;\n` +
-        `    // === PARLEY_ADMIN_HOOK_END ===`;
-      out = out.replace(full, replacementHeader + hookSnippet);
-      log('✅ Hooked Unified Admin Sync API into existing http.createServer(' + reqVar + ', ' + resVar + ') — zero port conflicts.');
-    } else {
-      const standaloneServer = `
-// === PARLEY_ADMIN_SERVER_START ===
-const _parleyUnifiedHttpServer = http.createServer(async (req, res) => {
-    try {
-        if (await handleParleyUnifiedAdminRoute(req, res)) return;
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: 'Not Found' }));
-    } catch (err) {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: err?.message || 'Internal Server Error' }));
-    }
-});
-_parleyUnifiedHttpServer.listen(Number(PARLEY_CONFIG.dashboardPort) || 15345, '0.0.0.0', () => {
-    console.log('🌐 Parley Unified Admin API listening on port ' + (Number(PARLEY_CONFIG.dashboardPort) || 15345));
-});
-// === PARLEY_ADMIN_SERVER_END ===
-`;
-      out = out + '\n' + standaloneServer;
-      log('✅ Added standalone Unified Admin HTTP Server on port ' + cfg.dashboardPort + '.');
-    }
+  for(let q=0;q<3;q++){
+    const p=person();p.position.set(rnd(-2.2,1.6),4.86,rnd(-9,6));p.rotation.y=rnd(0,TAU);p.st='idle';g.add(p);
   }
-  return out;
+  const wake=new THREE.Mesh(new THREE.PlaneGeometry(8,18).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));
+  wake.position.set(0,-1.25,-22);g.add(wake);
+  scene.add(g);
+  return{g,seats};
 }
 
-// ======================================================
-// DASHBOARD (.HTML) UNIFIED ADMIN HUB GENERATOR
-// ======================================================
-function buildUnifiedAdminInjection(cfg, includePrivateSecret) {
-  const safeDefaults = {
-    botPublicUrl: cfg.botPublicUrl || '',
-    websiteUrl: cfg.websiteUrl || '',
-    dashboardPort: cfg.dashboardPort || 15345,
-    discordClientId: cfg.discordClientId || '',
-    discordRedirectUri: cfg.discordRedirectUri || '',
-    mindUrl: cfg.mindUrl || '',
-    chatgptUrl: cfg.chatgptUrl || '',
-    openaiModel: cfg.openaiModel || 'openai',
-    ...(includePrivateSecret ? { dashboardApiSecret: cfg.dashboardApiSecret || '' } : {})
+function mkPier(sx,sz,dx,dz,len,y,name,destName){
+  const hl=len/2,hw=5.2,cx=sx+dx*hl,cz=sz+dz*hl,g=new THREE.Group();
+  g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dx,dz);scene.add(g);
+  // Concrete & timber pier deck
+  box(hw*2,.5,len,0xcfcfca,0,y,0,g);
+  box(hw*2-.8,.12,len-1,ferryWoodM,0,y+.28,0,g);
+  for(let k=0;k<=len;k+=7)[-1,1].forEach(sd=>{const c=new THREE.Mesh(pileG,pileM);c.position.set(sd*(hw-.4),y-2.1,-hl+k);g.add(c)});
+  // Railings (leave boarding gap on starboard side near tip)
+  box(.12,1.05,len,0x2c3e50,-hw,y+.78,0,g);
+  box(.12,1.05,len-14,0x2c3e50,hw,y+.78,-7,g);
+  box(hw*2,1.05,.12,0x2c3e50,0,y+.78,hl,g);
+  // Rubber fenders along berth side
+  for(let z=hl-14;z<hl-1;z+=3.2)box(.45,.9,1.2,0x1a1a1a,hw+.22,y-.1,z,g);
+  // Covered Ferry Terminal Hall
+  box(7.6,4.2,12,0xeef2f6,-0.8,y+2.3,-hl+10,g);
+  box(8.8,.5,14,0x0d6efd,-0.8,y+4.6,-hl+10,g);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(8.2,1.5),new THREE.MeshBasicMaterial({map:label('⛴ '+name+' · 往 '+destName,512,96,'#0a58ca','#fff','bold 30px sans-serif'),side:2}));
+  sg.position.set(-0.8,y+5.45,-hl+10);g.add(sg);
+  const sg2=sg.clone();sg2.rotation.y=Math.PI;sg2.position.z=-hl+10.05;g.add(sg2);
+  // Waiting NPC passengers on pier!
+  for(let q=0;q<5;q++){
+    const p=person();p.position.set(rnd(-2.5,3.2),y+.34,rnd(-hl+17,hl-4));p.rotation.y=Math.PI/2;p.st='idle';g.add(p);
+  }
+  PIERS.push({x:cx,z:cz,dx,dz,hl,hw,y:y+.35,name,destName});
+  const rx=dz,rz=-dx;
+  // Berth center right alongside starboard boarding area of pier
+  const dockX=sx+dx*(len-7)+rx*(hw+5.4),dockZ=sz+dz*(len-7)+rz*(hw+5.4);
+  const landX=sx+dx*(len-7)+rx*(hw-2.0),landZ=sz+dz*(len-7)+rz*(hw-2.0);
+  return{
+    dock:{x:dockX,z:dockZ,name},
+    land:{x:landX,z:landZ,y:y+.35,name,dx,dz}
   };
+}
 
-  const scriptOpen = '<' + 'script>';
-  const scriptClose = '<' + '/script>';
-
-  return `<!-- === PARLEY_UNIFIED_ADMIN_START === -->
-<style>
-  #parley-admin-fab {
-    position: fixed; right: 18px; bottom: 18px; z-index: 99990;
-    background: linear-gradient(135deg, #0b7a75, #14a39c); color: #fff; border: 1px solid rgba(60,201,189,.6);
-    padding: 11px 16px; border-radius: 999px; font: 600 14px/1 Inter, system-ui, sans-serif;
-    cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,.45); display: flex; align-items: center; gap: 8px;
-  }
-  #parley-admin-fab:hover { filter: brightness(1.1); transform: translateY(-1px); }
-  #parley-admin-modal {
-    position: fixed; inset: 0; z-index: 99995; background: rgba(6,10,18,.82); backdrop-filter: blur(6px);
-    display: none; align-items: center; justify-content: center; padding: 16px;
-    font-family: Inter, system-ui, -apple-system, sans-serif; color: #e8f0f8;
-  }
-  #parley-admin-modal.open { display: flex; }
-  .pa-shell {
-    width: 100%; max-width: 980px; max-height: 92vh; overflow: auto;
-    background: #101828; border: 1px solid #263652; border-radius: 16px; padding: 20px 22px;
-    box-shadow: 0 24px 70px rgba(0,0,0,.6);
-  }
-  .pa-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #22324c; padding-bottom: 12px; margin-bottom: 14px; }
-  .pa-head h2 { margin: 0; font-size: 1.2rem; }
-  .pa-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .pa-tab { background: #172338; color: #9db2cc; border: 1px solid #263652; border-radius: 9px; padding: 7px 12px; font-weight: 600; font-size: .84rem; cursor: pointer; }
-  .pa-tab.active { background: #0b7a75; color: #fff; border-color: #3cc9bd; }
-  .pa-sec { display: none; }
-  .pa-sec.active { display: block; }
-  .pa-card { background: #141f33; border: 1px solid #243450; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
-  .pa-card h3 { margin: 0 0 10px; font-size: .98rem; color: #3cc9bd; }
-  .pa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-  .pa-field { margin-bottom: 10px; }
-  .pa-field label { display: block; font-size: .78rem; color: #95abc7; margin-bottom: 4px; font-weight: 600; }
-  .pa-row { display: flex; gap: 6px; }
-  .pa-shell input { width: 100%; background: #0c1322; color: #eef5fc; border: 1px solid #283a59; border-radius: 8px; padding: 8px 10px; font-size: .86rem; }
-  .pa-btn { background: #1b2a44; color: #e8f0f8; border: 1px solid #2e4366; border-radius: 8px; padding: 8px 12px; font-size: .83rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .pa-btn:hover { border-color: #3cc9bd; color: #3cc9bd; }
-  .pa-btn-main { background: linear-gradient(135deg, #0b7a75, #14a39c); color: #fff; border: none; }
-  .pa-btn-ok { background: #1c7c48; color: #fff; border: 1px solid #2ecc71; }
-  .pa-btn-danger { background: rgba(239,83,80,.15); color: #ff7976; border: 1px solid rgba(239,83,80,.45); }
-  .pa-drop { border: 2px dashed #324a70; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; background: rgba(60,201,189,.05); margin-bottom: 12px; }
-  .pa-drop:hover { border-color: #3cc9bd; }
-  .pa-status { font-size: .82rem; padding: 9px 12px; border-radius: 8px; background: #0a101c; border: 1px solid #22324c; color: #b7d2ef; margin-top: 10px; white-space: pre-wrap; font-family: ui-monospace, monospace; }
-  .pa-custom-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 6px; margin-bottom: 6px; }
-</style>
-
-<button type="button" id="parley-admin-fab" title="Open All-in-One Admin Hub">⚙️ Admin Hub</button>
-
-<div id="parley-admin-modal" aria-hidden="true">
-  <div class="pa-shell">
-    <div class="pa-head">
-      <div>
-        <h2>⚙️ Parley Unified Admin Hub</h2>
-        <div style="font-size:.82rem;color:#93a7c2;">Bot Code Reader • Login with Discord (OAuth2) • All AI &amp; Custom APIs • Secrets</div>
-      </div>
-      <div class="pa-row">
-        <button type="button" class="pa-btn pa-btn-main" id="paPushLive">☁️ Push Live to Bot</button>
-        <button type="button" class="pa-btn pa-btn-ok" id="paExportJs">⬇️ Export Bot .js</button>
-        <button type="button" class="pa-btn" id="paClose">✕ Close</button>
-      </div>
-    </div>
-
-    <div class="pa-tabs">
-      <button type="button" class="pa-tab active" data-psec="sync">📥 Bot Code &amp; Sync</button>
-      <button type="button" class="pa-tab" data-psec="discord">💬 Login with Discord</button>
-      <button type="button" class="pa-tab" data-psec="apis">🤖 AI &amp; Other APIs</button>
-      <button type="button" class="pa-tab" data-psec="secrets">🔐 Tokens &amp; Secrets</button>
-    </div>
-
-    <!-- TAB 1: BOT CODE UPLOAD & LIVE SYNC -->
-    <div class="pa-sec active" id="psec-sync">
-      <div class="pa-card">
-        <h3>📥 Upload Bot Code (.js) — Reads All Secrets, OAuth &amp; APIs Automatically</h3>
-        <label class="pa-drop" id="paDropBot">
-          <input type="file" id="paFileBot" accept=".js,.mjs,.cjs" style="display:none;" />
-          <strong>Click or Drag &amp; Drop your Bot File (<code>index.js</code> / <code>index 16_2.js</code>) here</strong>
-          <div style="font-size:.8rem;color:#95abc7;margin-top:4px;">Instantly reads <code>PARLEY_CONFIG</code>, Discord OAuth2, AI keys, Custom APIs &amp; code stats directly from your bot file!</div>
-        </label>
-        <div class="pa-grid">
-          <div class="pa-field">
-            <label>Bot Public API URL</label>
-            <input id="pa_botPublicUrl" placeholder="http://your-wispbyte-ip:15345" />
-          </div>
-          <div class="pa-field">
-            <label>Admin Password (for Live Bot Sync)</label>
-            <div class="pa-row">
-              <input type="password" id="pa_loginPass" placeholder="Enter Admin Password or API Secret" />
-              <button type="button" class="pa-btn pa-btn-main" id="paPullLive">🔄 Pull From Bot</button>
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
-          <label style="font-size:.82rem;color:#9db2cc;display:flex;align-items:center;gap:6px;">
-            <input type="checkbox" id="paWriteToFile" checked style="width:auto;" /> Also save changes directly into bot <code>.js</code> file on host when pushing live
-          </label>
-        </div>
-        <div class="pa-status" id="paStatus">Ready. Upload your patched bot .js file above OR enter your Bot URL + Admin Password and click "Pull From Bot".</div>
-      </div>
-    </div>
-
-    <!-- TAB 2: LOGIN WITH DISCORD (OAUTH2) -->
-    <div class="pa-sec" id="psec-discord">
-      <div class="pa-card">
-        <h3>💬 Login with Discord (OAuth2) — Centralized in Admin</h3>
-        <div class="pa-grid">
-          <div class="pa-field">
-            <label>Discord Client ID</label>
-            <input id="pa_discordClientId" placeholder="Application Client ID" />
-          </div>
-          <div class="pa-field">
-            <label>Discord Client Secret</label>
-            <div class="pa-row">
-              <input type="password" id="pa_discordClientSecret" placeholder="OAuth2 Client Secret" />
-              <button type="button" class="pa-btn" onclick="window._paToggle('pa_discordClientSecret')">👁️</button>
-            </div>
-          </div>
-        </div>
-        <div class="pa-field">
-          <label>Discord Redirect URI</label>
-          <div class="pa-row">
-            <input id="pa_discordRedirectUri" placeholder="https://parleyai2.vercel.app/" />
-            <button type="button" class="pa-btn" id="paAutoRedirect">✨ Use Current Page</button>
-          </div>
-        </div>
-        <div class="pa-row" style="flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="pa-btn pa-btn-main" id="paTestDiscordLogin">🔗 Launch Login with Discord</button>
-          <button type="button" class="pa-btn" id="paApplyLocal">💾 Apply to Dashboard Now</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: ALL AI & CUSTOM APIS -->
-    <div class="pa-sec" id="psec-apis">
-      <div class="pa-card">
-        <h3>🧠 Parley Mind &amp; ChatGPT / OpenAI</h3>
-        <div class="pa-grid">
-          <div class="pa-field">
-            <label>Parley Mind Worker URL</label>
-            <input id="pa_mindUrl" />
-          </div>
-          <div class="pa-field">
-            <label>Parley Mind API Key</label>
-            <div class="pa-row">
-              <input type="password" id="pa_mindApiKey" />
-              <button type="button" class="pa-btn" onclick="window._paToggle('pa_mindApiKey')">👁️</button>
-            </div>
-          </div>
-          <div class="pa-field">
-            <label>ChatGPT / OpenAI Endpoint URL</label>
-            <input id="pa_chatgptUrl" />
-          </div>
-          <div class="pa-field">
-            <label>OpenAI Model</label>
-            <input id="pa_openaiModel" />
-          </div>
-        </div>
-        <div class="pa-field">
-          <label>OpenAI / ChatGPT API Key</label>
-          <div class="pa-row">
-            <input type="password" id="pa_openaiApiKey" />
-            <button type="button" class="pa-btn" onclick="window._paToggle('pa_openaiApiKey')">👁️</button>
-          </div>
-        </div>
-      </div>
-      <div class="pa-card">
-        <h3 style="display:flex;justify-content:space-between;align-items:center;">
-          <span>🔌 Other / Custom APIs &amp; Secrets</span>
-          <button type="button" class="pa-btn" id="paAddCustomApi">+ Add API</button>
-        </h3>
-        <div id="paCustomApis"></div>
-      </div>
-    </div>
-
-    <!-- TAB 4: TOKENS & SECRETS -->
-    <div class="pa-sec" id="psec-secrets">
-      <div class="pa-card">
-        <h3 style="display:flex;justify-content:space-between;align-items:center;">
-          <span>🔐 Bot Token, Hosting &amp; Random Secrets</span>
-          <button type="button" class="pa-btn" id="paRandomizeAll">🎲 Randomize Secrets</button>
-        </h3>
-        <div class="pa-field">
-          <label>Discord Bot Token</label>
-          <div class="pa-row">
-            <input type="password" id="pa_botToken" />
-            <button type="button" class="pa-btn" onclick="window._paToggle('pa_botToken')">👁️</button>
-          </div>
-        </div>
-        <div class="pa-grid">
-          <div class="pa-field">
-            <label>Admin Password</label>
-            <div class="pa-row">
-              <input type="text" id="pa_adminPassword" />
-              <button type="button" class="pa-btn" id="paRandPw">🎲</button>
-            </div>
-          </div>
-          <div class="pa-field">
-            <label>Dashboard Port</label>
-            <input type="number" id="pa_dashboardPort" />
-          </div>
-          <div class="pa-field">
-            <label>Website URL</label>
-            <input id="pa_websiteUrl" />
-          </div>
-          <div class="pa-field">
-            <label>Allowed Origins (CORS)</label>
-            <input id="pa_allowedOrigins" />
-          </div>
-        </div>
-        <div class="pa-field">
-          <label>Dashboard API Secret</label>
-          <div class="pa-row">
-            <input type="password" id="pa_dashboardApiSecret" />
-            <button type="button" class="pa-btn" onclick="window._paToggle('pa_dashboardApiSecret')">👁️</button>
-            <button type="button" class="pa-btn" id="paRandApi">🎲</button>
-          </div>
-        </div>
-        <div class="pa-field">
-          <label>Session Secret</label>
-          <div class="pa-row">
-            <input type="password" id="pa_sessionSecret" />
-            <button type="button" class="pa-btn" onclick="window._paToggle('pa_sessionSecret')">👁️</button>
-            <button type="button" class="pa-btn" id="paRandSess">🎲</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-${scriptOpen}
-(function () {
-  const DEFAULTS = ${JSON.stringify(safeDefaults)};
-  const STORAGE_KEY = 'parley_unified_admin_config_v2';
-  const FIELDS = [
-    'botToken','adminPassword','dashboardPort','allowedOrigins','botPublicUrl',
-    'dashboardApiSecret','sessionSecret','discordClientId','discordClientSecret',
-    'discordRedirectUri','mindUrl','mindApiKey','websiteUrl','chatgptUrl','openaiApiKey','openaiModel'
+// Build 4 Big Outer City Islands + 5 Scenic Outer Islands — ALL strictly outside the city bounding box!
+{
+  const crown=new THREE.SphereGeometry(1.9,8,6),trunk=new THREE.CylinderGeometry(.22,.28,3.2,6),cM=M(0x278a42),tM=M(0x634326);
+  const citySpecs=[
+    {name:'陽光島 Sunshine Isle', x:0, z:-HW-460, rad:185, h:16, kz:.85, dir:[0,1], pierBase:[0,-HW]},
+    {name:'長洲 Cheung Chau', x:0, z:HW+460, rad:180, h:15, kz:.85, dir:[0,-1], pierBase:[0,HW]},
+    {name:'南丫島 Lamma Island', x:HW+470, z:-420, rad:175, h:17, kz:.9, dir:[-1,0], pierBase:[HW,-420]},
+    {name:'大嶼山灣 Lantau Bay', x:-HW-470, z:420, rad:180, h:17, kz:.9, dir:[1,0], pierBase:[-HW,420]}
   ];
-
-  let uploadedBotFile = { name: 'index.js', source: '' };
-  let adminToken = sessionStorage.getItem('parley_admin_token') || '';
-
-  const $ = id => document.getElementById(id);
-  const setStatus = msg => { const el = $('paStatus'); if (el) el.textContent = msg; };
-  const hexRand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2,'0')).join('');
-  window._paToggle = id => { const el = $(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; };
-
-  function loadStored() {
-    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); }
-    catch { return Object.assign({}, DEFAULTS); }
-  }
-
-  function addCustomRow(k = '', v = '') {
-    const row = document.createElement('div');
-    row.className = 'pa-custom-row';
-    row.innerHTML = '<input placeholder="API Name" class="pk"><input placeholder="Key / URL / Secret" class="pv"><button type="button" class="pa-btn pa-btn-danger">✕</button>';
-    row.querySelector('.pk').value = k;
-    row.querySelector('.pv').value = v;
-    row.querySelector('button').onclick = () => row.remove();
-    $('paCustomApis').appendChild(row);
-  }
-
-  function fillUI(cfg) {
-    FIELDS.forEach(k => {
-      const el = $('pa_' + k);
-      if (el && cfg[k] !== undefined && cfg[k] !== null) el.value = String(cfg[k]);
-    });
-    if (cfg.adminPassword && !$('pa_loginPass').value) $('pa_loginPass').value = cfg.adminPassword;
-    $('paCustomApis').innerHTML = '';
-    if (cfg.customApis && typeof cfg.customApis === 'object') {
-      Object.entries(cfg.customApis).forEach(([k, v]) => addCustomRow(k, String(v ?? '')));
+  const wallCols=[0xf4efe6,0xe8f1f8,0xf8e9dc,0xe4f3e8,0xf6f0d8];
+  citySpecs.forEach((sp,idx)=>{
+    const I={x:sp.x,z:sp.z,rad:sp.rad,h:sp.h,kz:sp.kz,rot:0,obs:[],name:sp.name,city:true};
+    ISLS.push(I);
+    const g=new THREE.Group();g.position.set(sp.x,0,sp.z);scene.add(g);
+    // Sandy beach ring
+    const beach=new THREE.Mesh(new THREE.CylinderGeometry(sp.rad*.96,sp.rad*1.06,2.2,32),M(0xe6d3a7));
+    beach.scale.z=sp.kz;beach.position.y=-.8;g.add(beach);
+    // Lush island base & flat town plateau
+    const ht=padTex(1);ht.repeat.set(10,10);
+    const grass=new THREE.Mesh(new THREE.CylinderGeometry(sp.rad*.84,sp.rad*.95,1.8,28),new THREE.MeshLambertMaterial({map:ht}));
+    grass.scale.z=sp.kz;grass.position.y=.32;g.add(grass);
+    const plaza=new THREE.Mesh(new THREE.CylinderGeometry(sp.rad*.62,sp.rad*.65,.18,24),new THREE.MeshLambertMaterial({map:padTex(0)}));
+    plaza.scale.z=sp.kz;plaza.position.y=1.22;g.add(plaza);
+    // City island buildings (apartments, resort hotels, shops)
+    for(let bx=-2;bx<=2;bx++)for(let bz=-2;bz<=2;bz++){
+      if(bx==0&&bz==0)continue;
+      if(Math.abs(bx)==2&&Math.abs(bz)==2)continue;
+      const lx=bx*32+rnd(-3,3),lz=bz*28+rnd(-3,3);
+      if(Math.hypot(lx/sp.rad,lz/(sp.rad*sp.kz))>.52)continue;
+      const w=rnd(14,20),d=rnd(14,20),h=rnd(14,48);
+      const sm=sideMats[ri(5)];
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[sm,sm,roofMat,roofMat,sm,sm]);
+      m.position.set(lx,1.25+h/2,lz);g.add(m);
+      I.obs.push({x:sp.x+lx,z:sp.z+lz,w,d});
     }
-    syncToWindowAndLegacy(cfg);
-  }
-
-  function readUI() {
-    const cfg = {};
-    FIELDS.forEach(k => {
-      const el = $('pa_' + k);
-      if (!el) return;
-      cfg[k] = k === 'dashboardPort' ? (parseInt(el.value, 10) || 15345) : el.value.trim();
-    });
-    const customApis = {};
-    document.querySelectorAll('#paCustomApis .pa-custom-row').forEach(r => {
-      const k = r.querySelector('.pk').value.trim();
-      const v = r.querySelector('.pv').value.trim();
-      if (k) customApis[k] = v;
-    });
-    cfg.customApis = customApis;
-    return cfg;
-  }
-
-  function syncToWindowAndLegacy(cfg) {
-    window.PARLEY_SYNC_CONFIG = Object.assign({}, cfg);
-    try {
-      const safeLocal = Object.assign({}, cfg);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeLocal));
-      // Sync common legacy dashboard keys so existing buttons/fetchers pick them up seamlessly
-      if (cfg.botPublicUrl) localStorage.setItem('botApiUrl', cfg.botPublicUrl);
-      if (cfg.discordClientId) localStorage.setItem('discordClientId', cfg.discordClientId);
-      if (cfg.discordRedirectUri) localStorage.setItem('discordRedirectUri', cfg.discordRedirectUri);
-      if (cfg.mindUrl) localStorage.setItem('mindUrl', cfg.mindUrl);
-    } catch {}
-    window.dispatchEvent(new CustomEvent('parley:config-updated', { detail: cfg }));
-  }
-
-  function extractConfigFromJs(src) {
-    const m = src.match(/(?:const|let|var)\\s+PARLEY_CONFIG\\s*=\\s*\\{/);
-    if (!m) return null;
-    const startBrace = src.indexOf('{', m.index);
-    let depth = 0, inStr = null, esc = false, lineC = false, blkC = false;
-    for (let i = startBrace; i < src.length; i++) {
-      const ch = src[i], nxt = src[i + 1];
-      if (lineC) { if (ch === '\\n') lineC = false; continue; }
-      if (blkC) { if (ch === '*' && nxt === '/') { blkC = false; i++; } continue; }
-      if (inStr) { if (esc) esc = false; else if (ch === '\\\\') esc = true; else if (ch === inStr) inStr = null; continue; }
-      if (ch === '/' && nxt === '/') { lineC = true; i++; continue; }
-      if (ch === '/' && nxt === '*') { blkC = true; i++; continue; }
-      if (ch === '"' || ch === "'" || ch === '\`') { inStr = ch; continue; }
-      if (ch === '{') depth++;
-      else if (ch === '}') {
-        depth--;
-        if (depth === 0) {
-          const raw = src.slice(startBrace, i + 1);
-          try { return { cfg: JSON.parse(raw), startBrace, endBrace: i }; } catch {}
-          try { return { cfg: (new Function('return (' + raw + ')'))(), startBrace, endBrace: i }; } catch { return null; }
-        }
-      }
+    // Central landmark lighthouse / clock tower
+    const lh=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3.4,24,12),M(0xffffff));lh.position.set(0,13.2,0);g.add(lh);
+    const rb=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.7,3.5,12),M(0xd92638));rb.position.set(0,18,0);g.add(rb);
+    const lt=new THREE.Mesh(new THREE.SphereGeometry(2.0,10,8),new THREE.MeshBasicMaterial({color:0xffe484}));lt.position.set(0,26,0);g.add(lt);
+    I.obs.push({x:sp.x,z:sp.z,r:4});
+    // Island trees & strolling villagers
+    for(let k=0;k<28;k++){
+      const a=rnd(0,TAU),r=rnd(.64,.82),lx=Math.cos(a)*sp.rad*r,lz=Math.sin(a)*sp.rad*sp.kz*r;
+      const sc=rnd(1,1.6);
+      const tr=new THREE.Mesh(trunk,tM);tr.position.set(lx,1.2+1.5*sc,lz);tr.scale.setScalar(sc);g.add(tr);
+      const cr=new THREE.Mesh(crown,cM);cr.position.set(lx,1.2+4.2*sc,lz);cr.scale.setScalar(sc);g.add(cr);
+      I.obs.push({x:sp.x+lx,z:sp.z+lz,r:1.1*sc});
     }
-    return null;
-  }
-
-  // Modal & Tabs
-  const modal = $('parley-admin-modal');
-  const openModal = () => { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); };
-  const closeModal = () => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); };
-  $('parley-admin-fab').onclick = openModal;
-  $('paClose').onclick = closeModal;
-  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-
-  document.querySelectorAll('.pa-tab').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.pa-tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.pa-sec').forEach(s => s.classList.remove('active'));
-      btn.classList.add('active');
-      $('psec-' + btn.dataset.psec).classList.add('active');
-    };
+    // Mainland Pier <-> Big City Island Pier + Real Boardable Ferry!
+    const d=sp.dir, mainStart=[sp.pierBase[0]-d[0]*7.5, sp.pierBase[1]-d[1]*7.5];
+    const pMain=mkPier(mainStart[0],mainStart[1],-d[0],-d[1],44,.95,'市區碼頭 City Pier',sp.name);
+    const isleEdgeX=sp.x+d[0]*sp.rad*.88, isleEdgeZ=sp.z+d[1]*sp.rad*sp.kz*.88;
+    const pIsle=mkPier(isleEdgeX,isleEdgeZ,d[0],d[1],44,.95,sp.name,'市區 City');
+    const fObj=mkBoardableFerry(sp.name);
+    const dist=Math.hypot(pMain.dock.x-pIsle.dock.x,pMain.dock.z-pIsle.dock.z);
+    SHUT.push({g:fObj.g,seats:fObj.seats,a:pMain.dock,b:pIsle.dock,pierA:pMain.land,pierB:pIsle.land,d:dist,t:idx*11,ph:rnd(0,6),docked:1,name:sp.name});
   });
 
-  // Upload Bot .js directly inside Admin Tab
-  function handleBotUpload(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const src = String(reader.result || '');
-      uploadedBotFile = { name: file.name, source: src };
-      const res = extractConfigFromJs(src);
-      const lines = src.split(/\\r?\\n/).length;
-      const cmds = (src.match(/new SlashCommandBuilder\\(/g) || []).length;
-      if (!res || !res.cfg) {
-        setStatus('⚠️ Loaded ' + file.name + ' (' + lines + ' lines), but no PARLEY_CONFIG block was found. Run parley-patcher.html on this file first.');
-        return;
-      }
-      fillUI(Object.assign(loadStored(), res.cfg));
-      setStatus(
-        '✅ Read ALL data from bot code: ' + file.name + '\\n' +
-        '• Lines: ' + lines.toLocaleString() + ' | Slash Commands: ' + cmds + '\\n' +
-        '• Discord OAuth2: ' + (res.cfg.discordClientId ? 'Configured (' + res.cfg.discordClientId + ')' : 'Empty') + '\\n' +
-        '• Custom APIs: ' + Object.keys(res.cfg.customApis || {}).length + ' | Port: ' + (res.cfg.dashboardPort || 15345) + '\\n' +
-        'All Admin tabs have been populated automatically!'
-      );
-    };
-    reader.readAsText(file);
+  // Cross-Harbour Star Ferry connecting North City Island <-> South City Island right across the 400m harbour!
+  {
+    const fx=ln(6); // cleanly between bridge k=3 and bridge k=10!
+    const pN=mkPier(fx,ln(CR)+7.5,0,1,42,.95,'中環碼頭 Central Pier','尖沙咀 TST');
+    const pS=mkPier(fx,ln(CR+CW)-7.5,0,-1,42,.95,'尖沙咀碼頭 TST Pier','中環 Central');
+    const fObj=mkBoardableFerry('維港天星 Star Ferry');
+    const dist=Math.hypot(pN.dock.x-pS.dock.x,pN.dock.z-pS.dock.z);
+    SHUT.push({g:fObj.g,seats:fObj.seats,a:pN.dock,b:pS.dock,pierA:pN.land,pierB:pS.land,d:dist,t:0,ph:0,docked:1,name:'維港渡輪 Star Ferry'});
   }
 
-  $('paFileBot').addEventListener('change', e => { if (e.target.files[0]) handleBotUpload(e.target.files[0]); });
-  $('paDropBot').addEventListener('dragover', e => { e.preventDefault(); });
-  $('paDropBot').addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) handleBotUpload(e.dataTransfer.files[0]); });
-
-  // Live Sync: Pull from running Bot API
-  $('paPullLive').onclick = async () => {
-    const base = ($('pa_botPublicUrl').value || '').trim().replace(/\\/+$/, '');
-    const pass = ($('pa_loginPass').value || $('pa_adminPassword').value || $('pa_dashboardApiSecret').value || '').trim();
-    if (!base) return setStatus('❌ Enter your Bot Public API URL first (e.g. http://your-host:15345).');
-    setStatus('🔄 Connecting to ' + base + '/api/admin/login ...');
-    try {
-      const r = await fetch(base + '/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass, 'X-Api-Secret': pass },
-        body: JSON.stringify({ password: pass, secret: pass })
-      });
-      const data = await r.json();
-      if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
-      adminToken = data.token || '';
-      sessionStorage.setItem('parley_admin_token', adminToken);
-      fillUI(Object.assign({ botPublicUrl: base }, data.config || {}));
-      const m = data.meta || {};
-      setStatus(
-        '✅ Synced LIVE from bot (' + (m.botTag || 'Online') + ')!\\n' +
-        '• Bot File: ' + (m.filename || 'index.js') + ' (' + (m.lines || '?') + ' lines, ' + (m.slashCommands || '?') + ' slash cmds)\\n' +
-        '• Servers: ' + (m.guildCount ?? '?') + ' | Ping: ' + (m.pingMs ?? '?') + 'ms | Uptime: ' + (m.uptimeSec ?? 0) + 's'
-      );
-    } catch (err) {
-      setStatus('❌ Could not reach bot API: ' + err.message + '\\nTip: You can still drop your index.js file above to read everything offline.');
+  // 6 Additional Scenic Green Outer Islands (Strictly outside city & non-overlapping)
+  const scenic=[
+    {name:'坪洲 Peng Chau',x:HW+480,z:420,rad:115},
+    {name:'東龍洲 Tung Lung',x:-HW-480,z:-420,rad:125},
+    {name:'蒲台島 Po Toi',x:720,z:HW+480,rad:105},
+    {name:'喜靈洲 Hei Ling',x:-720,z:HW+480,rad:110},
+    {name:'馬灣 Ma Wan',x:-720,z:-HW-480,rad:120},
+    {name:'青洲 Green Island',x:720,z:-HW-480,rad:100}
+  ];
+  scenic.forEach(sc=>{
+    const I={x:sc.x,z:sc.z,rad:sc.rad,h:sc.rad*.28,kz:.88,rot:rnd(0,TAU),obs:[],name:sc.name,city:false};
+    ISLS.push(I);
+    const g=new THREE.Group();g.position.set(sc.x,-1.2,sc.z);g.rotation.y=I.rot;scene.add(g);
+    const ht=padTex(1);ht.repeat.set(6,4);
+    const m=new THREE.Mesh(new THREE.SphereGeometry(1,22,10),new THREE.MeshLambertMaterial({map:ht}));
+    m.scale.set(I.rad,I.h*2,I.rad*I.kz);g.add(m);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(I.rad*.96,I.rad*1.05,1.6,20),M(0xe6d3a7));
+    sh.scale.z=I.kz;sh.position.y=-.2;g.add(sh);
+    for(let k=0;k<18;k++){
+      const a2=rnd(0,TAU),u=rnd(0,.78),lx=Math.cos(a2)*u*I.rad,lz=Math.sin(a2)*u*I.rad*I.kz,ly=I.h*2*Math.sqrt(Math.max(0,1-u*u))-.5;
+      const tr=new THREE.Mesh(trunk,tM);tr.position.set(lx,ly+1.4,lz);g.add(tr);
+      const cr=new THREE.Mesh(crown,cM);cr.position.set(lx,ly+4.0,lz);g.add(cr);
     }
-  };
-
-  // Live Sync: Push all Admin settings to running Bot
-  $('paPushLive').onclick = async () => {
-    const cfg = readUI();
-    syncToWindowAndLegacy(cfg);
-    const base = (cfg.botPublicUrl || '').trim().replace(/\\/+$/, '');
-    const pass = ($('pa_loginPass').value || cfg.adminPassword || cfg.dashboardApiSecret || '').trim();
-    if (!base) return setStatus('💾 Saved locally in Dashboard! Add your Bot Public API URL to also push live to your running bot.');
-    setStatus('☁️ Pushing all Admin settings to ' + base + '/api/admin/config ...');
-    try {
-      const headers = { 'Content-Type': 'application/json', 'X-Admin-Password': pass, 'X-Api-Secret': cfg.dashboardApiSecret || pass };
-      if (adminToken) headers['Authorization'] = 'Bearer ' + adminToken;
-      const r = await fetch(base + '/api/admin/config', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ config: cfg, writeToBotFile: $('paWriteToFile').checked })
-      });
-      const data = await r.json();
-      if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
-      setStatus('✅ Pushed ALL settings live to bot!' + (data.writtenToBotFile ? ' (Also saved directly into bot .js on host!)' : ''));
-    } catch (err) {
-      setStatus('⚠️ Saved locally in Dashboard, but live push failed: ' + err.message);
-    }
-  };
-
-  // Export updated Bot .js directly from Admin tab
-  $('paExportJs').onclick = () => {
-    if (!uploadedBotFile.source) {
-      return setStatus('ℹ️ Upload your bot .js file on the "Bot Code & Sync" tab first so I can export an updated .js file.');
-    }
-    const cfg = readUI();
-    const res = extractConfigFromJs(uploadedBotFile.source);
-    if (!res) return setStatus('❌ Could not locate PARLEY_CONFIG inside uploaded .js.');
-    const updatedSrc = uploadedBotFile.source.slice(0, res.startBrace) + JSON.stringify(cfg, null, 4) + uploadedBotFile.source.slice(res.endBrace + 1);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([updatedSrc], { type: 'application/javascript' }));
-    a.download = uploadedBotFile.name || 'index.js';
-    a.click();
-    setStatus('⬇️ Exported updated ' + a.download + ' with all current Admin settings!');
-  };
-
-  // Discord OAuth2 helpers inside Admin Tab
-  $('paAutoRedirect').onclick = () => { $('pa_discordRedirectUri').value = location.origin + location.pathname; };
-  $('paApplyLocal').onclick = () => { syncToWindowAndLegacy(readUI()); setStatus('💾 Applied settings to this dashboard.'); };
-  $('paTestDiscordLogin').onclick = () => {
-    const cfg = readUI();
-    if (!cfg.discordClientId) return setStatus('❌ Enter your Discord Client ID first (or upload your bot .js).');
-    const redirect = cfg.discordRedirectUri || (location.origin + location.pathname);
-    const url = 'https://discord.com/oauth2/authorize?client_id=' + encodeURIComponent(cfg.discordClientId) +
-      '&redirect_uri=' + encodeURIComponent(redirect) + '&response_type=code&scope=identify%20guilds';
-    window.open(url, '_blank', 'noopener');
-  };
-
-  // Randomizers
-  $('paAddCustomApi').onclick = () => addCustomRow();
-  $('paRandPw').onclick = () => { $('pa_adminPassword').value = hexRand(10); };
-  $('paRandApi').onclick = () => { $('pa_dashboardApiSecret').value = hexRand(32); };
-  $('paRandSess').onclick = () => { $('pa_sessionSecret').value = hexRand(32); };
-  $('paRandomizeAll').onclick = () => {
-    $('pa_adminPassword').value = hexRand(10);
-    $('pa_dashboardApiSecret').value = hexRand(32);
-    $('pa_sessionSecret').value = hexRand(32);
-    setStatus('🎲 Generated fresh random Admin Password, Dashboard API Secret, and Session Secret. Click "Push Live to Bot" or "Export Bot .js" to save!');
-  };
-
-  // Relocate / bridge existing Dashboard "Admin" tabs & OAuth login buttons automatically
-  document.addEventListener('DOMContentLoaded', () => {
-    const initial = loadStored();
-    fillUI(initial);
-    // Auto-fetch safe public config from bot if botPublicUrl is configured
-    if (initial.botPublicUrl) {
-      fetch(initial.botPublicUrl.replace(/\\/+$/, '') + '/api/public-config')
-        .then(r => r.ok ? r.json() : null)
-        .then(d => {
-          if (d && d.ok && d.publicConfig) {
-            fillUI(Object.assign({}, loadStored(), d.publicConfig));
-          }
-        }).catch(() => {});
-    }
-    // Wire any existing Discord OAuth login buttons if they don't already have an href
-    document.querySelectorAll('[data-discord-login], .discord-login-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cfg = loadStored();
-        if (cfg.discordClientId && !btn.getAttribute('href')) {
-          const redir = cfg.discordRedirectUri || (location.origin + location.pathname);
-          location.href = 'https://discord.com/oauth2/authorize?client_id=' + encodeURIComponent(cfg.discordClientId) +
-            '&redirect_uri=' + encodeURIComponent(redir) + '&response_type=code&scope=identify%20guilds';
-        }
-      });
-    });
   });
-
-  // Expose helper API for existing dashboard scripts
-  window.PARLEY_ADMIN = {
-    open: openModal,
-    close: closeModal,
-    getConfig: () => loadStored(),
-    setConfig: cfg => fillUI(Object.assign(loadStored(), cfg))
-  };
-})();
-${scriptClose}
-<!-- === PARLEY_UNIFIED_ADMIN_END === -->`;
 }
 
-function buildStandaloneDashboardHtml(cfg, includePrivateSecret) {
-  const injection = buildUnifiedAdminInjection(cfg, includePrivateSecret);
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot — Unified Admin Dashboard</title>
-<style>
-  body { margin:0; font-family: Inter, system-ui, sans-serif; background:#0b101b; color:#e8f0f8; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
-  .hero { max-width:680px; width:100%; background:#121a2a; border:1px solid #24334d; border-radius:18px; padding:28px; text-align:center; }
-  h1 { margin:0 0 8px; font-size:1.6rem; }
-  p { color:#93a7c2; margin:0 0 20px; }
-  .actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
-  button { padding:11px 18px; border-radius:10px; font-weight:600; font-size:.94rem; cursor:pointer; border:1px solid #2e4366; background:#19253b; color:#fff; }
-  .primary { background:linear-gradient(135deg,#0b7a75,#14a39c); border:none; }
-</style>
-</head>
-<body>
-  <div class="hero">
-    <h1>🤖 Parley Bot Control Center</h1>
-    <p>All Bot Secrets, Login with Discord (OAuth2), AI Keys, Custom APIs, and Bot Code Reading are unified in the Admin Hub.</p>
-    <div class="actions">
-      <button type="button" class="primary" onclick="window.PARLEY_ADMIN && window.PARLEY_ADMIN.open()">⚙️ Open Unified Admin Tab</button>
-      <button type="button" class="discord-login-btn">💬 Login with Discord</button>
-    </div>
-  </div>
-${injection}
-<${'script'}>window.addEventListener('DOMContentLoaded', () => { if (window.PARLEY_ADMIN) window.PARLEY_ADMIN.open(); });<${'/script'}>
-</body>
-</html>`;
+function stepShuttles(dt){
+  SHUT.forEach(s=>{
+    const prevD=s.docked;
+    s.t+=dt;
+    const dockT=16, sailT=Math.max(14,s.d/14), cyc=2*(dockT+sailT), u=s.t%cyc;
+    let f=0, fw=1;
+    if(u<dockT){f=0;fw=1;s.docked=1;s.etaA=0;s.etaB=Math.ceil(dockT-u+sailT)}
+    else if(u<dockT+sailT){f=(u-dockT)/sailT;fw=1;s.docked=0;s.etaB=Math.ceil(dockT+sailT-u);s.etaA=Math.ceil(cyc-u)}
+    else if(u<2*dockT+sailT){f=1;fw=-1;s.docked=2;s.etaB=0;s.etaA=Math.ceil(2*dockT+sailT-u+sailT)}
+    else{f=1-(u-2*dockT-sailT)/sailT;fw=-1;s.docked=0;s.etaA=Math.ceil(cyc-u);s.etaB=Math.ceil(cyc-u+dockT+sailT)}
+    const e=f*f*(3-2*f);
+    s.g.position.set(s.a.x+(s.b.x-s.a.x)*e, -.48+Math.sin(T*1.6+s.ph)*.09, s.a.z+(s.b.z-s.a.z)*e);
+    const dx=(s.b.x-s.a.x)*fw, dz=(s.b.z-s.a.z)*fw;
+    s.g.rotation.order='YXZ';
+    s.g.rotation.y=Math.atan2(dx,dz);
+    s.g.rotation.z=Math.sin(T*1.1+s.ph)*.014;
+    s.g.updateMatrixWorld(true);
+    if(prevD&&!s.docked&&ply.onFerry===s){tone(145,.85,'sawtooth',.14);toast('⛴ 渡輪開出 Departing for '+(fw>0?s.pierB.name:s.pierA.name)+'!')}
+    if(!prevD&&s.docked&&ply.onFerry===s){tone(620,.35,'sine',.14);toast('⛴ 已泊岸 Arrived at '+(s.docked==1?s.pierA.name:s.pierB.name)+' · 行去船邊或按 F 落船')}
+  });
 }
+function stepShips(dt){
+  stepShuttles(dt);
+  ships.forEach(s=>{
+    s.g.position.x+=s.sp*dt;
+    if(s.g.position.x>s.maxX)s.g.position.x=s.minX;
+    if(s.g.position.x<s.minX)s.g.position.x=s.maxX;
+    s.g.position.y=-.45+Math.sin(T*.7+s.ph)*.14;
+    s.g.rotation.z=Math.sin(T*.55+s.ph)*.012;
+  });
+}`,
+    "Built 4 Big City Islands + 6 Scenic Islands (zero road overlap), safe-lane big ships, realistic piers & boardable 3D ferries with passengers"
+  ));
 
-function patchDashboardHtml(source, cfg, relocateHtml, includePrivateSecret) {
-  if (!source || !source.trim()) {
-    log('✅ No existing HTML uploaded — generated a ready-to-deploy standalone admin-dashboard.html!');
-    return buildStandaloneDashboardHtml(cfg, includePrivateSecret);
+  // 11. Retexture MTR Station Exterior, Mosaic Tile Interior & High-Res Realistic MTR Trains
+  run(src => replaceExact(
+    src,
+    "else if(kind=='mtr'){x.fillStyle='#f2f3f5';x.fillRect(0,0,256,128);x.fillStyle='#c8102e';x.fillRect(0,52,256,12);x.strokeStyle='rgba(0,0,0,.15)';for(let i=0;i<256;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke()}}",
+    `else if(kind=='mtr'){
+      x.fillStyle='#b8252a';x.fillRect(0,0,256,128);
+      for(let r=0;r<16;r++)for(let col=0;col<32;col++){
+        const l=38+((r*7+col*13)%9)-4;
+        x.fillStyle='hsl(356,66%,'+l+'%)';x.fillRect(col*8+1,r*8+1,6.5,6.5);
+      }
+      x.fillStyle='#f5f6f8';x.fillRect(0,0,256,18);x.fillStyle='#242830';x.fillRect(0,114,256,14);
+      x.fillStyle='rgba(255,255,255,.92)';x.fillRect(0,52,256,20);
+      x.fillStyle='#b8252a';x.font='bold 13px sans-serif';x.textAlign='center';x.textBaseline='middle';
+      x.fillText('港鐵 MTR · 荃灣綫 TSUEN WAN LINE',128,62);
+    }`,
+    "Retextured MTR station walls with authentic Hong Kong mosaic ceramic tiles"
+  ));
+
+  run(src => replaceBetween(
+    src,
+    "function carSideTex(){",
+    "const carLeafMat=new THREE.MeshLambertMaterial({map:carLeafTex(),side:2});",
+    `function carSideTex(){
+  const[c,x]=cv(1024,435),g=x.createLinearGradient(0,0,0,435);
+  g.addColorStop(0,'#e8ecf0');g.addColorStop(.28,'#cfd6de');g.addColorStop(.52,'#eef2f6');g.addColorStop(.78,'#a9b2bc');g.addColorStop(1,'#7d8691');
+  x.fillStyle=g;x.fillRect(0,0,1024,435);
+  // Subtle stainless steel horizontal corrugation
+  for(let y=260;y<390;y+=5){x.fillStyle=y%10?'rgba(255,255,255,.16)':'rgba(0,0,0,.09)';x.fillRect(0,y,1024,2)}
+  // MTR red & dark blue livery stripe
+  x.fillStyle='#d21826';x.fillRect(0,286,1024,26);x.fillStyle='#0d2d6c';x.fillRect(0,312,1024,10);
+  x.fillStyle='#232830';x.fillRect(0,388,1024,47);
+  // Roof equipment band
+  x.fillStyle='#8c949e';x.fillRect(0,0,1024,26);x.fillStyle='#5c646e';for(let i=40;i<980;i+=180)x.fillRect(i,4,110,18);
+  // Rounded panoramic tinted windows with sky reflections
+  const wins=[[28,176],[330,694],[848,996]];
+  wins.forEach(a=>{
+    x.fillStyle='#101822';x.fillRect(a[0],84,a[1]-a[0],154);
+    const wg=x.createLinearGradient(a[0],84,a[0],238);wg.addColorStop(0,'rgba(120,175,220,.32)');wg.addColorStop(.5,'rgba(30,50,75,.25)');wg.addColorStop(1,'rgba(255,255,255,.1)');
+    x.fillStyle=wg;x.fillRect(a[0]+4,88,a[1]-a[0]-8,146);
+    x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.moveTo(a[0]+14,234);x.lineTo(a[0]+64,88);x.lineTo(a[0]+96,88);x.lineTo(a[0]+46,234);x.fill();
+    x.strokeStyle='#39414a';x.lineWidth=6;x.strokeRect(a[0],84,a[1]-a[0],154);
+  });
+  // Door pockets + LED route indicator above
+  [252,772].forEach(d=>{
+    x.fillStyle='#0b1016';x.fillRect(d-72,66,144,316);
+    x.strokeStyle='#f2c200';x.lineWidth=4;x.strokeRect(d-72,66,144,316);
+    x.fillStyle='#111';x.fillRect(d-44,44,88,16);x.fillStyle='#ff9f1a';x.fillRect(d-36,49,72,6);
+  });
+  // MTR emblem
+  x.fillStyle='#fff';x.beginPath();x.arc(512,352,24,0,6.3);x.fill();
+  x.fillStyle='#c8102e';x.font='bold 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',512,355);
+  return CT(c);
+}
+function carLeafTex(){
+  const[c,x]=cv(128,256),g=x.createLinearGradient(0,0,128,0);
+  g.addColorStop(0,'#cfd5dc');g.addColorStop(.5,'#eef2f6');g.addColorStop(1,'#aeb6c0');
+  x.fillStyle=g;x.fillRect(0,0,128,256);
+  x.fillStyle='#131c26';x.fillRect(16,20,96,144);
+  x.fillStyle='rgba(170,215,255,.22)';x.beginPath();x.moveTo(18,162);x.lineTo(64,22);x.lineTo(90,22);x.lineTo(44,162);x.fill();
+  x.strokeStyle='#434b54';x.lineWidth=5;x.strokeRect(16,20,96,144);
+  x.fillStyle='#d21826';x.fillRect(0,192,128,16);x.fillStyle='#0d2d6c';x.fillRect(0,208,128,6);
+  x.fillStyle='#f2c200';x.fillRect(118,0,10,256);
+  return CT(c);
+}
+function carInnerTex(){
+  const[c,x]=cv(256,256);x.fillStyle='#e9edf2';x.fillRect(0,0,256,256);
+  x.fillStyle='#fffef0';x.fillRect(0,0,256,24);
+  x.fillStyle='#1f55a5';x.fillRect(0,176,256,42);x.fillStyle='#e67e22';x.fillRect(180,176,76,42);
+  x.fillStyle='#bfc7d0';[42,128,214].forEach(px=>x.fillRect(px,0,6,256));
+  return CT(c);
+}
+function tunnelTex(){
+  const[c,x]=cv(512,128);x.fillStyle='#0d1118';x.fillRect(0,0,512,128);
+  x.fillStyle='#1a212d';for(let y=0;y<128;y+=16)x.fillRect(0,y,512,2);
+  for(let i=0;i<512;i+=64){x.fillStyle='#232b3a';x.fillRect(i,0,5,128)}
+  [64,320].forEach(px=>{const g=x.createRadialGradient(px,36,0,px,36,54);g.addColorStop(0,'rgba(255,244,200,.95)');g.addColorStop(1,'rgba(255,244,200,0)');x.fillStyle=g;x.fillRect(px-56,0,112,92)});
+  x.fillStyle='#364050';x.fillRect(0,92,512,8);
+  return CT(c);
+}
+function trainCeilTex(){
+  const[c,x]=cv(512,128);x.fillStyle='#edf0f4';x.fillRect(0,0,512,128);
+  x.fillStyle='#fffef2';x.fillRect(0,38,512,52);
+  x.strokeStyle='#c5ccd4';x.lineWidth=3;for(let i=0;i<512;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke()}
+  return CT(c);
+}
+function trainWallTex(){
+  const[c,x]=cv(1024,256),g=x.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,'#e8edf2');g.addColorStop(.75,'#d4dbe3');g.addColorStop(1,'#9fa8b3');
+  x.fillStyle=g;x.fillRect(0,0,1024,256);
+  x.fillStyle='#d21826';x.fillRect(0,196,1024,10);x.fillStyle='#0d2d6c';x.fillRect(0,206,1024,5);
+  // Dynamic LED route map strip above windows
+  [[20,300],[420,610],[730,990]].forEach(a=>{
+    x.fillStyle='#101822';x.fillRect(a[0]+20,12,a[1]-a[0]-40,18);
+    for(let px=a[0]+34;px<a[1]-30;px+=26){x.fillStyle='#ffaa00';x.beginPath();x.arc(px,21,3.5,0,6.3);x.fill()}
+    x.clearRect(a[0],42,a[1]-a[0],114);
+    x.strokeStyle='#5a6573';x.lineWidth=6;x.strokeRect(a[0],42,a[1]-a[0],114);
+  });
+  return CT(c);
+}
+const carLeafMat=new THREE.MeshLambertMaterial({map:carLeafTex(),side:2});`,
+    "Retextured MTR trains (HD brushed steel body, livery, rounded tinted windows, interior route LEDs & tunnels)"
+  ));
+
+  // 12. Hook Real Boardable 3D Ferry Controls into resetPly, stepPlayer, sitToggle, carAct, hintUpd, draw & mapBase
+  run(src => replaceExact(
+    src,
+    "function resetPly(){ply.isit=null;ply.ride=null;",
+    "function resetPly(){ply.isit=null;ply.ride=null;ply.onFerry=null;ply.fsit=null;",
+    "Added ferry state reset to resetPly()"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "function stepPlayer(dt){if(ply.exitT>0)ply.exitT-=dt;if(!bus.ai||ply.mode=='car')return;if(ply.mode=='in'||ply.mode=='roof'){stepIn(dt);return}",
+    `function nearFerryDock(){
+  for(const s of SHUT){
+    if(s.docked==1&&Math.hypot(ply.x-s.pierA.x,ply.z-s.pierA.z)<11)return{s,side:1,pier:s.pierA};
+    if(s.docked==2&&Math.hypot(ply.x-s.pierB.x,ply.z-s.pierB.z)<11)return{s,side:2,pier:s.pierB};
   }
-  let out = source;
-  // Remove previous injection cleanly so re-patching is 100% idempotent
-  out = out.replace(/\n?<!-- === PARLEY_UNIFIED_ADMIN_START === -->[\s\S]*?<!-- === PARLEY_UNIFIED_ADMIN_END === -->\n?/g, '\n');
-
-  if (relocateHtml) {
-    const injection = buildUnifiedAdminInjection(cfg, includePrivateSecret);
-    if (/<\/body>/i.test(out)) {
-      out = out.replace(/<\/body>/i, injection + '\n</body>');
-    } else {
-      out = out + '\n' + injection;
-    }
-    log('✅ Injected Unified Admin Hub (Bot .js Reader + Discord OAuth2 + All APIs + Secrets) into ' + state.htmlFilename + '.');
+  return null;
+}
+function nearAnyPier(){
+  for(const s of SHUT){
+    if(Math.hypot(ply.x-s.pierA.x,ply.z-s.pierA.z)<12)return{s,side:1,pier:s.pierA,eta:s.etaA};
+    if(Math.hypot(ply.x-s.pierB.x,ply.z-s.pierB.z)<12)return{s,side:2,pier:s.pierB,eta:s.etaB};
   }
-  return out;
+  return null;
+}
+function boardRealFerry(s){
+  if(!pay(10)){toast('唔夠錢 Not enough money ($10)');return}
+  ply.onFerry=s;ply.fsit=null;ply.inBus=false;ply.fx=0;ply.fy=1.85;ply.fz=0;lookY=0;lookP=0;
+  tone(1400,.14);toast('⛴ 已上船 Boarded '+s.name+' (−HK$10) · 可行上上層甲板或按 C 坐低');
+}
+function leaveRealFerry(){
+  const s=ply.onFerry;if(!s||!s.docked){toast('渡輪航行中，泊岸先落得船 Wait until docked!');return}
+  const p=s.docked==1?s.pierA:s.pierB;
+  ply.onFerry=null;ply.fsit=null;ply.x=p.x;ply.z=p.z;ply.y=p.y;ply.exitT=2.2;
+  lookY=Math.atan2(-p.dx,-p.dz);lookP=0;tone(700,.12);toast('⛴ 已落船 Disembarked at '+p.name);
+}
+function stepPlayer(dt){if(ply.exitT>0)ply.exitT-=dt;if(!bus.ai||ply.mode=='car')return;
+ if(ply.onFerry){
+   const s=ply.onFerry,run=K.run&&!ply.lock&&ply.stam>0&&!ply.fsit;
+   if(run){ply.stam-=dt;if(ply.stam<=0){ply.stam=0;ply.lock=true}}else{ply.stam=Math.min(5,ply.stam+dt*.7);if(ply.lock&&ply.stam>1.5)ply.lock=false}
+   if(ply.fsit)return;
+   const mf=(K.gas?1:0)-(K.brk?1:0)-joy.y,mr=(K.right?1:0)-(K.left?1:0)+joy.x,m=Math.hypot(mf,mr);
+   if(m>=.08){
+     const sp=(run?4.6:1.9)*dt/Math.max(1,m),sn=Math.sin(lookY),cs=Math.cos(lookY);
+     const nx=Math.max(-4.35,Math.min(4.35,ply.fx+(mf*sn-mr*cs)*sp));
+     const nz=Math.max(-13.2,Math.min(13.2,ply.fz+(mf*cs+mr*sn)*sp));
+     const up=ply.fy>3.4;
+     if(!(up&&nz>8.2&&Math.abs(nx)<3.1)){
+       ply.fx=nx;ply.fz=nz;
+       if(ply.fx>2.3&&ply.fz>-4.6&&ply.fz<1.6){ply.fy=1.85+Math.max(0,Math.min(1,(ply.fz+4.5)/6))*3.0}
+       else ply.fy=up?4.85:1.85;
+     }
+     if(s.docked&&ply.fy<2.5&&Math.abs(ply.fx)>4.05&&Math.abs(ply.fz)<3.5&&ply.exitT<=0)leaveRealFerry();
+   }
+   return;
+ }
+ if(ply.mode=='in'||ply.mode=='roof'){stepIn(dt);return}`,
+    "Added real 3D moving ferry deck walking, upper-deck stairs & seamless gangway boarding/disembarking"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "function sitToggle(){if(!bus.ai||ply.mode=='car')return;",
+    `function sitToggle(){if(!bus.ai||ply.mode=='car')return;
+ if(ply.onFerry){
+   if(ply.fsit){ply.fsit=null;return}
+   let best=null,bd=2.4;
+   for(const sp of ply.onFerry.seats){if(Math.abs(sp.y-ply.fy)<1.2){const d=Math.hypot(sp.x-ply.fx,sp.z-ply.fz);if(d<bd){bd=d;best=sp}}}
+   if(best){ply.fsit=best;ply.fx=best.x;ply.fy=best.y-.45;ply.fz=best.z;lookY=best.rot;tone(320,.08,'triangle',.08)}else toast('行近船上長櫈按 C 坐低 Walk near a ferry bench to sit');
+   return;
+ }`,
+    "Enabled sitting on real 3D ferry benches (lower & upper sun decks)"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "function carAct(){if(!bus.ai)return;if(ply.mode=='in'){intAct();return}if(ply.mode=='roof'){roofAct();return}if(ply.mode=='walk'&&!ply.inBus){const nd=nearDoor();if(nd){enterBuilding(nd);return}}",
+    `function carAct(){if(!bus.ai)return;
+ if(ply.onFerry){leaveRealFerry();return}
+ if(ply.mode=='in'){intAct();return}if(ply.mode=='roof'){roofAct();return}
+ if(ply.mode=='walk'&&!ply.inBus){
+   const nf=nearFerryDock();if(nf){boardRealFerry(nf.s);return}
+   const np=nearAnyPier();if(np){toast('⛴ 渡輪航行中，約 '+np.eta+' 秒後泊岸 · Ferry arriving in '+np.eta+'s');return}
+   const nd=nearDoor();if(nd){enterBuilding(nd);return}
+ }`,
+    "Connected F key / button to real 3D ferry boarding & disembarking at piers"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "if(bus.ai&&(ply.mode=='in'||ply.mode=='roof'))h=intHint();else if(bus.ai){",
+    `if(bus.ai&&ply.onFerry){const s=ply.onFerry;h=ply.fsit?'C 起身 Stand up · 欣賞海景 Enjoy the view':s.docked?'⛴ 已泊岸 ('+(s.docked==1?s.pierA.name:s.pierB.name)+') · 按 F 或行去船邊落船':'⛴ 渡輪航行中 · 可行去上層甲板 / C 坐低';}
+ else if(bus.ai&&(ply.mode=='in'||ply.mode=='roof'))h=intHint();else if(bus.ai){`,
+    "Added live ferry boarding/sailing HUD hints"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "h=nd?'行入門口進入 Walk in · '+DK[nd.kind]:nb?",
+    "const nf=nearFerryDock(),np=nearAnyPier();h=nf?'⛴ 渡輪已泊岸！按 F 上船 Board '+nf.s.name+' ($10)':np?'⛴ '+np.pier.name+' · 下一班渡輪 '+np.eta+' 秒到站':nd?'行入門口進入 Walk in · '+DK[nd.kind]:nb?",
+    "Added live pier arrival countdown & board prompt"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "else if(ply.inBus){const p=ply.sit?[ply.sit.x,ply.sit.y+.68,ply.sit.z]:[ply.x,ply.y+1.6,ply.z];cam.position.copy(wpos(p[0],p[1],p[2]));cam.quaternion.copy(busG.quaternion).multiply(EU(lookP,Math.PI+lookY))}",
+    `else if(ply.onFerry){const fp=ply.onFerry.g.localToWorld(new THREE.Vector3(ply.fx,ply.fy+(ply.fsit?1.05:1.65),ply.fz));cam.position.copy(fp);cam.quaternion.copy(ply.onFerry.g.quaternion).multiply(EU(lookP,Math.PI+lookY))}
+ else if(ply.inBus){const p=ply.sit?[ply.sit.x,ply.sit.y+.68,ply.sit.z]:[ply.x,ply.y+1.6,ply.z];cam.position.copy(wpos(p[0],p[1],p[2]));cam.quaternion.copy(busG.quaternion).multiply(EU(lookP,Math.PI+lookY))}`,
+    "Added smooth first-person camera tracking on moving 3D ferries"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "for(let n=0;n<G*G;n++){const i=n/G|0,j=n%G;CG[n].visible=Math.hypot(cell(i)-cam.position.x,cell(j)-cam.position.z)<520}\n shelters.forEach(g=>g.visible=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z)<260);",
+    "for(let n=0;n<G*G;n++){const i=n/G|0,j=n%G;CG[n].visible=Math.hypot(cell(i)-cam.position.x,cell(j)-cam.position.z)<780}\n shelters.forEach(g=>g.visible=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z)<420);",
+    "Increased city & shelter view distance for panoramic bridge & ferry views"
+  ));
+
+  run(src => replaceExact(
+    src,
+    "STNS.forEach(q=>{x.fillStyle='#c8102e';x.beginPath();x.arc((q.x+HW)*sc,(q.z+HW)*sc,sz/42,0,6.3);x.fill();x.fillStyle='#fff';x.font='bold '+Math.round(sz/26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',(q.x+HW)*sc,(q.z+HW)*sc+1)});return c}",
+    "PIERS.forEach(p=>{x.fillStyle='#00e5ff';x.fillRect((p.x+HW)*sc-2.5,(p.z+HW)*sc-2.5,5,5)});STNS.forEach(q=>{x.fillStyle='#c8102e';x.beginPath();x.arc((q.x+HW)*sc,(q.z+HW)*sc,sz/42,0,6.3);x.fill();x.fillStyle='#fff';x.font='bold '+Math.round(sz/26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',(q.x+HW)*sc,(q.z+HW)*sc+1)});return c}",
+    "Added cyan ferry pier markers to minimap"
+  ));
+
+  logMsg(`--- Patch Summary: ${okCount}/${total} patches applied ---`, okCount === total ? 'ok' : 'err');
+  patchedHTML = s;
+  $('dl').style.display = 'inline-block';
+  $('play').style.display = 'inline-block';
 }
 
-function triggerDownload(filename, content, mime) {
+function handleFile(f){
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => applyPatches(r.result);
+  r.readAsText(f);
+}
+
+$('file').onchange = e => handleFile(e.target.files[0]);
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); };
+
+$('dl').onclick = () => {
+  if(!patchedHTML) return;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-  a.download = filename;
+  a.href = URL.createObjectURL(new Blob([patchedHTML], {type:'text/html;charset=utf-8'}));
+  a.download = 'KMB_Sunshine_Islands_Patched.html';
   a.click();
-}
-
-document.getElementById('btnPatch').onclick = () => {
-  clearLog();
-  // Auto-fill random secrets if still blank/default before patching
-  fillRandomSecrets(false);
-  const cfg = collectConfig();
-  const injectApi = document.getElementById('optInjectBotApi').checked;
-  const relocateHtml = document.getElementById('optRelocateHtml').checked;
-  const includePrivate = document.getElementById('optPrivateEmbed').checked;
-
-  const dlBar = document.getElementById('downloadBar');
-  const dlBot = document.getElementById('dlBotBtn');
-  const dlHtml = document.getElementById('dlHtmlBtn');
-  dlBar.classList.remove('hidden');
-
-  if (state.botSource) {
-    state.patchedBot = patchBotJs(state.botSource, cfg, injectApi);
-    dlBot.classList.remove('hidden');
-    dlBot.textContent = '⬇️ Download Patched ' + state.botFilename;
-  } else {
-    state.patchedBot = '';
-    dlBot.classList.add('hidden');
-    log('ℹ️ No bot .js file was dropped — skipped .js download (drop index.js anytime to patch it too).');
-  }
-
-  state.patchedHtml = patchDashboardHtml(state.htmlSource, cfg, relocateHtml, includePrivate);
-  dlHtml.textContent = '⬇️ Download ' + (state.htmlSource ? 'Patched ' + state.htmlFilename : 'admin-dashboard.html');
-  log('\n🎉 Done! Next steps:\n1. Upload your patched .js to your bot host (Wispbyte).\n2. Upload your patched .html to your dashboard website.\n3. Open ⚙️ Admin Hub on the dashboard and drop your .js file (or click Pull From Bot) to manage Discord Login, AI/Custom APIs, and Secrets in one place.');
 };
 
-document.getElementById('dlBotBtn').onclick = () => {
-  if (state.patchedBot) triggerDownload(state.botFilename, state.patchedBot, 'application/javascript');
+$('play').onclick = () => {
+  if(!patchedHTML) return;
+  const url = URL.createObjectURL(new Blob([patchedHTML], {type:'text/html;charset=utf-8'}));
+  window.open(url, '_blank');
 };
-document.getElementById('dlHtmlBtn').onclick = () => {
-  if (state.patchedHtml) triggerDownload(state.htmlSource ? state.htmlFilename : 'admin-dashboard.html', state.patchedHtml, 'text/html');
-};
-document.getElementById('btnCopyJson').onclick = async () => {
-  await navigator.clipboard.writeText(JSON.stringify(collectConfig(), null, 2));
-  log('📋 Copied PARLEY_CONFIG JSON to clipboard.');
-};
-
-// Initialize with one empty custom API row for convenience
-addCustomApiRow('', '');
 </script>
 </body>
 </html>
