@@ -1,772 +1,1877 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KMB Bus Sim — Sunshine Islands Overhaul Patcher</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parley Bot — Wispbyte Performance & Music Patcher</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#0c1e35,#123456 50%,#0a2239);color:#f0f6fc;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
-  .card{width:100%;max-width:740px;background:rgba(13,25,42,.92);border:1px solid rgba(120,200,255,.28);border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
-  h1{margin:0 0 6px;font-size:24px;color:#66d9ff}
-  .sub{margin:0 0 18px;color:#9cc2df;font-size:14px;line-height:1.5}
-  .drop{border:2px dashed #4db8ff;border-radius:14px;padding:28px;text-align:center;background:rgba(40,120,200,.1);cursor:pointer;transition:.2s}
-  .drop:hover,.drop.over{background:rgba(40,150,230,.22);border-color:#9be0ff}
-  .drop input{display:none}
-  .drop b{display:block;font-size:17px;margin-bottom:4px}
-  .log{margin-top:18px;background:#071320;border:1px solid #1d3c5c;border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:13px;max-height:290px;overflow:auto;display:none}
-  .row{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-  .ok{color:#4ee486}.err{color:#ff6b6b}.info{color:#7cc8ff}
-  .btns{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
-  button{flex:1;min-width:180px;padding:13px 18px;border:0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
-  #dl{background:#18a957;color:#fff;display:none}
-  #dl:hover{background:#1ec266}
-  #play{background:#1d7ce0;color:#fff;display:none}
-  #play:hover{background:#2d90f5}
-  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-  .tag{font-size:12px;background:rgba(102,217,255,.14);border:1px solid rgba(102,217,255,.3);color:#bfefff;padding:4px 9px;border-radius:20px}
+  :root {
+    --bg: #0b1020;
+    --panel: #131b31;
+    --panel2: #192442;
+    --border: #29385f;
+    --text: #e6edf7;
+    --muted: #98a7c7;
+    --accent: #3cc9bd;
+    --ok: #2ecc71;
+    --warn: #f39c12;
+    --err: #e74c3c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 1.65rem; color: #fff; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .drop {
+    border: 2px dashed var(--border); border-radius: 12px;
+    padding: 28px 16px; text-align: center; cursor: pointer;
+    background: var(--panel2); transition: 0.15s border-color, 0.15s background;
+  }
+  .drop.over { border-color: var(--accent); background: #1c2c4f; }
+  .drop strong { color: var(--accent); }
+  input[type=file] { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  button {
+    border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600;
+    cursor: pointer; font-size: 0.92rem; transition: 0.15s opacity, 0.15s transform;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #081518; }
+  .btn-ok { background: var(--ok); color: #062111; }
+  .btn-sec { background: #263459; color: var(--text); }
+  .patch-list { display: grid; gap: 8px; margin-top: 10px; }
+  .patch-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px; background: var(--panel2);
+    border: 1px solid var(--border); font-size: 0.9rem;
+  }
+  .patch-item label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; flex: 1; }
+  .patch-desc { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    white-space: nowrap; text-transform: uppercase;
+  }
+  .b-wait { background: #263459; color: var(--muted); }
+  .b-ok { background: rgba(46,204,113,0.18); color: var(--ok); }
+  .b-skip { background: rgba(243,156,18,0.18); color: var(--warn); }
+  .b-err { background: rgba(231,76,60,0.2); color: var(--err); }
+  .status-bar {
+    padding: 12px 14px; border-radius: 10px; margin-top: 12px;
+    background: var(--panel2); border-left: 4px solid var(--accent);
+    font-size: 0.9rem;
+  }
+  .status-bar.ok { border-left-color: var(--ok); }
+  .status-bar.err { border-left-color: var(--err); }
+  pre {
+    background: #070b16; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; overflow: auto; max-height: 280px; font-size: 0.82rem;
+    color: #cfe3ff; margin: 10px 0 0;
+  }
+  code { background: #202c4d; padding: 2px 6px; border-radius: 5px; font-size: 0.86em; }
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>🏝️ KMB Bus Sim — Sunshine Islands Patcher</h1>
-  <p class="sub">Upload your original <code>index.html</code> to patch road geometry, sea/bridge clearance, non-overlapping islands, safe shipping lanes, real boardable 3D ferries with passengers, and retextured MTR stations &amp; trains.</p>
-  <div class="tags">
-    <span class="tag">21×21 Bigger Map</span>
-    <span class="tag">Zero Water-on-Road</span>
-    <span class="tag">No Random City Hills</span>
-    <span class="tag">No Sea Crosswalks</span>
-    <span class="tag">Big City Islands</span>
-    <span class="tag">Real Boardable 3D Ferries + Passengers</span>
-    <span class="tag">Safe Ship Lanes</span>
-    <span class="tag">HD Retextured MTR Stations &amp; Trains</span>
+<div class="wrap">
+  <h1>🛠️ Parley Bot — Wispbyte Music &amp; Speed Patcher</h1>
+  <p class="sub">Upload your full <code>index 17.js</code> (or <code>index.js</code>). Runs 100% locally in your browser — never uploads your file, never modifies <code>PARLEY_CONFIG</code> tokens/placeholders, and validates JavaScript syntax before download.</p>
+
+  <div class="card">
+    <div id="dropZone" class="drop">
+      <div><strong>Click to select</strong> or drag &amp; drop your <code>index 17.js</code> here</div>
+      <div style="font-size:0.84rem;color:var(--muted);margin-top:6px" id="fileInfo">No file loaded yet</div>
+      <input type="file" id="fileInput" accept=".js,.txt" />
+    </div>
+    <div class="row">
+      <button id="btnPatch" class="btn-primary" disabled>⚡ Apply Selected Patches</button>
+      <button id="btnDownload" class="btn-ok" disabled>⬇️ Download Patched index.js</button>
+      <button id="btnCopy" class="btn-sec" disabled>📋 Copy Patched Code</button>
+    </div>
+    <div id="summary" class="status-bar" style="display:none"></div>
   </div>
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept=".html,.htm">
-    <b>📂 Drop your <code>index.html</code> here or click to browse</b>
-    <span style="font-size:13px;color:#9cc2df">Runs 100% locally in your browser — outputs a single patched HTML file</span>
-  </label>
-  <div class="log" id="log"></div>
-  <div class="btns">
-    <button id="dl">⬇️ Download Patched index.html</button>
-    <button id="play">▶️ Launch &amp; Play Patched Game</button>
+
+  <div class="card">
+    <strong>Patches Included</strong>
+    <div id="patchList" class="patch-list"></div>
+  </div>
+
+  <div class="card">
+    <strong>Patch Log &amp; Diagnostics</strong>
+    <pre id="logOut">Waiting for file upload...</pre>
   </div>
 </div>
 
+<!-- ==================== RAW PATCH TEMPLATES (ZERO ESCAPING ISSUES) ==================== -->
+
+<script type="text/plain" id="tpl-voice-imports">
+// Optional @discordjs/voice + DAVE E2EE + FFmpeg + play-dl support for live VC music streaming
+let FfmpegStaticPath = null;
+try {
+    FfmpegStaticPath = require('ffmpeg-static');
+    if (FfmpegStaticPath && !process.env.FFMPEG_PATH) {
+        process.env.FFMPEG_PATH = FfmpegStaticPath;
+    }
+} catch {
+    FfmpegStaticPath = null;
+}
+
+let VoiceLib = null;
+try {
+    VoiceLib = require('@discordjs/voice');
+} catch {
+    VoiceLib = null;
+}
+
+let PlayDlLib = null;
+try {
+    PlayDlLib = require('play-dl');
+} catch {
+    PlayDlLib = null;
+}
+
+let YtdlCoreLib = null;
+try {
+    YtdlCoreLib = require('@distube/ytdl-core');
+} catch {
+    YtdlCoreLib = null;
+}
+
+const VOICE_ENV_DIAG = (() => {
+    const hasPkg = (name) => {
+        try { require.resolve(name); return true; } catch { return false; }
+    };
+    let hasSystemFfmpeg = Boolean(FfmpegStaticPath || process.env.FFMPEG_PATH);
+    if (!hasSystemFfmpeg) {
+        try {
+            const { spawnSync } = require('child_process');
+            const probe = spawnSync('ffmpeg', ['-version'], { timeout: 2000, stdio: 'ignore' });
+            hasSystemFfmpeg = probe.status === 0;
+        } catch {
+            hasSystemFfmpeg = false;
+        }
+    }
+    return {
+        hasVoice: Boolean(VoiceLib),
+        hasDavey: hasPkg('@snazzah/davey'),
+        hasOpus: hasPkg('@discordjs/opus') || hasPkg('opusscript'),
+        hasFfmpeg: hasSystemFfmpeg,
+        hasPrism: hasPkg('prism-media')
+    };
+})();
+</script>
+
+<script type="text/plain" id="tpl-savedb">
+let _dbSaveTimer = null;
+let _dbSaveInFlight = false;
+let _dbSaveQueued = false;
+let _dbPendingData = null;
+let _dbDirty = false;
+
+async function flushDBAsync() {
+    if (_dbSaveInFlight) {
+        _dbSaveQueued = true;
+        return;
+    }
+    if (!_dbDirty || !_dbPendingData) return;
+
+    _dbSaveInFlight = true;
+    _dbDirty = false;
+    const payload = JSON.stringify(_dbPendingData);
+    const tmpPath = `${DB_PATH}.tmp`;
+
+    try {
+        await fs.promises.writeFile(tmpPath, payload, 'utf8');
+        await fs.promises.rename(tmpPath, DB_PATH);
+    } catch (err) {
+        console.error('Async DB save error:', err?.message || err);
+        try {
+            fs.writeFileSync(DB_PATH, payload, 'utf8');
+        } catch {}
+    } finally {
+        _dbSaveInFlight = false;
+        if (_dbSaveQueued || _dbDirty) {
+            _dbSaveQueued = false;
+            setImmediate(flushDBAsync);
+        }
+    }
+}
+
+function saveDB(data) {
+    _dbPendingData = data;
+    _dbDirty = true;
+    if (_dbSaveTimer) return;
+    _dbSaveTimer = setTimeout(() => {
+        _dbSaveTimer = null;
+        flushDBAsync();
+    }, 450);
+    _dbSaveTimer.unref?.();
+}
+
+function saveDBSync(data) {
+    if (_dbSaveTimer) {
+        clearTimeout(_dbSaveTimer);
+        _dbSaveTimer = null;
+    }
+    const target = data || _dbPendingData || (typeof db !== 'undefined' ? db : null);
+    if (!target) return;
+    _dbDirty = false;
+    try {
+        const tmpPath = `${DB_PATH}.tmp`;
+        fs.writeFileSync(tmpPath, JSON.stringify(target), 'utf8');
+        fs.renameSync(tmpPath, DB_PATH);
+    } catch (err) {
+        console.error('Sync DB save error:', err?.message || err);
+    }
+}
+
+process.on('beforeExit', () => {
+    if (_dbDirty) saveDBSync(_dbPendingData);
+});
+</script>
+
+<script type="text/plain" id="tpl-png-engine">
+function buildRawPngBuffer(width, height, rgbaBuffer) {
+    const stride = width * 4;
+    const raw = Buffer.allocUnsafe(height * (stride + 1));
+    for (let y = 0; y < height; y++) {
+        raw[y * (stride + 1)] = 0;
+        rgbaBuffer.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    }
+    return raw;
+}
+
+function finalizePngFromDeflated(width, height, compressed) {
+    const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(width, 0);
+    ihdr.writeUInt32BE(height, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 6;
+    ihdr[10] = 0;
+    ihdr[11] = 0;
+    ihdr[12] = 0;
+    return Buffer.concat([
+        signature,
+        makePngChunk('IHDR', ihdr),
+        makePngChunk('IDAT', compressed),
+        makePngChunk('IEND', Buffer.alloc(0))
+    ]);
+}
+
+function encodeRGBAtoPNG(width, height, rgbaBuffer) {
+    const raw = buildRawPngBuffer(width, height, rgbaBuffer);
+    const compressed = zlib.deflateSync(raw, { level: 1 });
+    return finalizePngFromDeflated(width, height, compressed);
+}
+
+function encodeRGBAtoPNGAsync(width, height, rgbaBuffer) {
+    const raw = buildRawPngBuffer(width, height, rgbaBuffer);
+    return new Promise((resolve, reject) => {
+        zlib.deflate(raw, { level: 1 }, (err, compressed) => {
+            if (err) return reject(err);
+            resolve(finalizePngFromDeflated(width, height, compressed));
+        });
+    });
+}
+
+function hexToRgb(hexStr, fallback = [88, 101, 242]) {
+    if (!hexStr) return fallback;
+    const clean = hexStr.replace('#', '').trim();
+    if (!/^[0-9A-Fa-f]{6}$/.test(clean)) return fallback;
+    return [
+        parseInt(clean.slice(0, 2), 16),
+        parseInt(clean.slice(2, 4), 16),
+        parseInt(clean.slice(4, 6), 16)
+    ];
+}
+
+function sanitizeCardText(str, maxLen = 28) {
+    if (!str) return '';
+    return str
+        .toUpperCase()
+        .replace(/[^A-Z0-9 !?#,.:+\-/><()%@&_|]/g, '')
+        .trim()
+        .slice(0, maxLen);
+}
+
+class PurePixelCanvas {
+    constructor(width, height) {
+        this.width = width;
+        this.height = height;
+        this.buf = Buffer.alloc(width * height * 4);
+    }
+
+    blendPixel(x, y, r, g, b, a = 1) {
+        if (x < 0 || y < 0 || x >= this.width || y >= this.height || a <= 0) return;
+        const idx = (y * this.width + x) * 4;
+        if (a >= 1) {
+            this.buf[idx] = r;
+            this.buf[idx + 1] = g;
+            this.buf[idx + 2] = b;
+            this.buf[idx + 3] = 255;
+            return;
+        }
+        const inv = 1 - a;
+        this.buf[idx] = (r * a + this.buf[idx] * inv + 0.5) | 0;
+        this.buf[idx + 1] = (g * a + this.buf[idx + 1] * inv + 0.5) | 0;
+        this.buf[idx + 2] = (b * a + this.buf[idx + 2] * inv + 0.5) | 0;
+        this.buf[idx + 3] = 255;
+    }
+
+    fillGradientBg(rgbA, rgbB, accentRgb) {
+        const W = this.width;
+        const H = this.height;
+        const buf = this.buf;
+        const dr = rgbB[0] - rgbA[0];
+        const dg = rgbB[1] - rgbA[1];
+        const db = rgbB[2] - rgbA[2];
+        const gx = W * 0.85;
+        const gy = H * 0.15;
+        const invW = 0.65 / W;
+        const invH = 0.35 / H;
+        const invGx = 1 / 360;
+        const invGy = 1 / 260;
+
+        for (let y = 0; y < H; y++) {
+            const ty = y * invH;
+            const dy = (y - gy) * invGy;
+            const dy2 = dy * dy;
+            let idx = y * W * 4;
+            for (let x = 0; x < W; x++) {
+                const t = x * invW + ty;
+                let r = rgbA[0] + dr * t;
+                let g = rgbA[1] + dg * t;
+                let b = rgbA[2] + db * t;
+
+                const dx = (x - gx) * invGx;
+                const dist2 = dx * dx + dy2;
+                if (dist2 < 1) {
+                    const glow = (1 - dist2) * 0.28;
+                    const invGlow = 1 - glow;
+                    r = r * invGlow + accentRgb[0] * glow;
+                    g = g * invGlow + accentRgb[1] * glow;
+                    b = b * invGlow + accentRgb[2] * glow;
+                }
+
+                if (((x + y) & 15) === 0) {
+                    r = r + 4 > 255 ? 255 : r + 4;
+                    g = g + 4 > 255 ? 255 : g + 4;
+                    b = b + 6 > 255 ? 255 : b + 6;
+                }
+
+                buf[idx] = (r + 0.5) | 0;
+                buf[idx + 1] = (g + 0.5) | 0;
+                buf[idx + 2] = (b + 0.5) | 0;
+                buf[idx + 3] = 255;
+                idx += 4;
+            }
+        }
+    }
+
+    fillCircle(cx, cy, radius, r, g, b, a = 1) {
+        const r2 = radius * radius;
+        const innerR2 = (radius - 1) * (radius - 1);
+        const minX = Math.max(0, Math.floor(cx - radius));
+        const maxX = Math.min(this.width - 1, Math.ceil(cx + radius));
+        const minY = Math.max(0, Math.floor(cy - radius));
+        const maxY = Math.min(this.height - 1, Math.ceil(cy + radius));
+        for (let y = minY; y <= maxY; y++) {
+            const dy = y - cy;
+            const dy2 = dy * dy;
+            for (let x = minX; x <= maxX; x++) {
+                const dx = x - cx;
+                const d2 = dx * dx + dy2;
+                if (d2 <= r2) {
+                    if (d2 <= innerR2) {
+                        this.blendPixel(x, y, r, g, b, a);
+                    } else {
+                        const edge = radius - Math.sqrt(d2);
+                        this.blendPixel(x, y, r, g, b, a * Math.max(0, edge));
+                    }
+                }
+            }
+        }
+    }
+
+    fillRoundedRect(x, y, w, h, radius, r, g, b, a = 1) {
+        const rad = Math.min(radius, w / 2, h / 2);
+        const rad2 = rad * rad;
+        const x0 = Math.max(0, Math.floor(x));
+        const x1 = Math.min(this.width, Math.ceil(x + w));
+        const y0 = Math.max(0, Math.floor(y));
+        const y1 = Math.min(this.height, Math.ceil(y + h));
+        const leftIn = x + rad;
+        const rightIn = x + w - rad;
+        const topIn = y + rad;
+        const botIn = y + h - rad;
+
+        for (let py = y0; py < y1; py++) {
+            const inTop = py < topIn;
+            const inBot = py >= botIn;
+            const dyCorner = inTop ? (py - topIn) : (inBot ? (py - botIn) : 0);
+            const dy2 = dyCorner * dyCorner;
+
+            for (let px = x0; px < x1; px++) {
+                if (inTop || inBot) {
+                    if (px < leftIn) {
+                        const dx = px - leftIn;
+                        if (dx * dx + dy2 > rad2) continue;
+                    } else if (px >= rightIn) {
+                        const dx = px - rightIn;
+                        if (dx * dx + dy2 > rad2) continue;
+                    }
+                }
+                this.blendPixel(px, py, r, g, b, a);
+            }
+        }
+    }
+
+    strokeRoundedRect(x, y, w, h, radius, thickness, r, g, b, a = 1) {
+        const rad = Math.min(radius, w / 2, h / 2);
+        const rad2 = rad * rad;
+        const x0 = Math.max(0, Math.floor(x));
+        const x1 = Math.min(this.width, Math.ceil(x + w));
+        const y0 = Math.max(0, Math.floor(y));
+        const y1 = Math.min(this.height, Math.ceil(y + h));
+        const leftIn = x + rad;
+        const rightIn = x + w - rad;
+        const topIn = y + rad;
+        const botIn = y + h - rad;
+        const innerLeft = x + thickness;
+        const innerRight = x + w - 1 - thickness;
+        const innerTop = y + thickness;
+        const innerBot = y + h - 1 - thickness;
+
+        for (let py = y0; py < y1; py++) {
+            const inTop = py < topIn;
+            const inBot = py >= botIn;
+            for (let px = x0; px < x1; px++) {
+                if (!inTop && !inBot && px >= innerLeft && px <= innerRight && py >= innerTop && py <= innerBot) {
+                    continue;
+                }
+                let distToEdge = Math.min(px - x, x + w - 1 - px, py - y, y + h - 1 - py);
+                if (inTop || inBot) {
+                    if (px < leftIn) {
+                        const dx = px - leftIn;
+                        const dy = py - (inTop ? topIn : botIn);
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 > rad2) continue;
+                        distToEdge = rad - Math.sqrt(d2);
+                    } else if (px >= rightIn) {
+                        const dx = px - rightIn;
+                        const dy = py - (inTop ? topIn : botIn);
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 > rad2) continue;
+                        distToEdge = rad - Math.sqrt(d2);
+                    }
+                }
+                if (distToEdge >= 0 && distToEdge < thickness) {
+                    this.blendPixel(px, py, r, g, b, a);
+                }
+            }
+        }
+    }
+
+    measureText(text, scale = 3) {
+        if (!text) return 0;
+        return text.length * (6 * scale) - scale;
+    }
+
+    drawText(text, x, y, scale, r, g, b, a = 1) {
+        const clean = sanitizeCardText(text, 60);
+        let cursorX = Math.round(x);
+        const startY = Math.round(y);
+        for (let i = 0; i < clean.length; i++) {
+            const ch = clean[i];
+            const glyph = BITMAP_FONT_5X7[ch] || BITMAP_FONT_5X7[' '];
+            for (let row = 0; row < 7; row++) {
+                const line = glyph[row];
+                for (let col = 0; col < 5; col++) {
+                    if (line[col] === '1') {
+                        for (let sy = 0; sy < scale; sy++) {
+                            for (let sx = 0; sx < scale; sx++) {
+                                this.blendPixel(cursorX + col * scale + sx, startY + row * scale + sy, r, g, b, a);
+                            }
+                        }
+                    }
+                }
+            }
+            cursorX += 6 * scale;
+        }
+    }
+
+    toPNG() {
+        return encodeRGBAtoPNG(this.width, this.height, this.buf);
+    }
+
+    toPNGAsync() {
+        return encodeRGBAtoPNGAsync(this.width, this.height, this.buf);
+    }
+}
+
+async function buildMemberCardPNG(options) {
+    const {
+        username = 'Member',
+        avatarUrl = null,
+        accentHex = '#5865F2',
+        badgeText = 'WELCOME',
+        titleText = 'USERNAME',
+        subtitleText = 'SERVER MEMBER',
+        metaText = '',
+        progressRatio = null,
+        progressLabel = '',
+        circleBadgeText = 'LVL 1'
+    } = options;
+
+    const W = 820;
+    const H = 260;
+    const accent = hexToRgb(accentHex, [88, 101, 242]);
+
+    if (CanvasLib && typeof CanvasLib.createCanvas === 'function') {
+        try {
+            const canvas = CanvasLib.createCanvas(W, H);
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, '#0e111d');
+            grad.addColorStop(1, '#1a1f36');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            const orb = ctx.createRadialGradient(W * 0.85, H * 0.2, 10, W * 0.85, H * 0.2, 260);
+            orb.addColorStop(0, `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, 0.35)`);
+            orb.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = orb;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = 'rgba(13, 16, 28, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(22, 20, W - 44, H - 40, 20);
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = `rgb(${accent[0]}, ${accent[1]}, ${accent[2]})`;
+            ctx.stroke();
+
+            ctx.fillStyle = `rgb(${accent[0]}, ${accent[1]}, ${accent[2]})`;
+            ctx.beginPath();
+            ctx.roundRect(22, 46, 7, H - 92, 4);
+            ctx.fill();
+
+            const cx = 130;
+            const cy = 130;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 72, 0, Math.PI * 2);
+            ctx.fillStyle = `rgb(${accent[0]}, ${accent[1]}, ${accent[2]})`;
+            ctx.fill();
+
+            if (avatarUrl && typeof CanvasLib.loadImage === 'function') {
+                try {
+                    const pngUrl = avatarUrl.replace(/\.(webp|gif)(\?.*)?$/i, '.png$2');
+                    const avRes = await fetch(pngUrl, { signal: AbortSignal.timeout(4000) });
+                    if (avRes.ok) {
+                        const avBuf = Buffer.from(await avRes.arrayBuffer());
+                        const img = await CanvasLib.loadImage(avBuf);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+                        ctx.closePath();
+                        ctx.clip();
+                        ctx.drawImage(img, cx - 66, cy - 66, 132, 132);
+                        ctx.restore();
+                    }
+                } catch {}
+            }
+
+            ctx.fillStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, 0.25)`;
+            ctx.beginPath();
+            ctx.roundRect(226, 38, Math.max(150, badgeText.length * 13 + 30), 30, 15);
+            ctx.fill();
+            ctx.fillStyle = `rgb(${Math.min(255, accent[0] + 60)}, ${Math.min(255, accent[1] + 60)}, ${Math.min(255, accent[2] + 60)})`;
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText(badgeText.toUpperCase(), 242, 58);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 34px sans-serif';
+            ctx.fillText(titleText.slice(0, 22), 226, 108);
+
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = 'bold 19px sans-serif';
+            ctx.fillText(subtitleText.slice(0, 44), 226, 142);
+
+            if (metaText) {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '16px sans-serif';
+                ctx.fillText(metaText.slice(0, 52), 226, 168);
+            }
+
+            if (typeof progressRatio === 'number') {
+                const barX = 226;
+                const barY = 186;
+                const barW = 540;
+                const barH = 26;
+                ctx.fillStyle = '#1E253D';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 13);
+                ctx.fill();
+
+                const fillW = Math.max(26, Math.round(barW * Math.min(Math.max(progressRatio, 0), 1)));
+                ctx.fillStyle = `rgb(${accent[0]}, ${accent[1]}, ${accent[2]})`;
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, fillW, barH, 13);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText(progressLabel, barX + 16, barY + 18);
+            } else {
+                ctx.fillStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, 0.18)`;
+                ctx.beginPath();
+                ctx.roundRect(226, 184, 540, 28, 10);
+                ctx.fill();
+                ctx.fillStyle = '#E2E8F0';
+                ctx.font = 'bold 15px sans-serif';
+                ctx.fillText(progressLabel || 'GLAD TO HAVE YOU WITH US!', 242, 203);
+            }
+
+            return canvas.toBuffer('image/png');
+        } catch {
+            // Fall through to PurePixelCanvas
+        }
+    }
+
+    const pc = new PurePixelCanvas(W, H);
+    pc.fillGradientBg([14, 17, 29], [25, 31, 52], accent);
+
+    pc.fillCircle(740, 52, 85, accent[0], accent[1], accent[2], 0.12);
+    pc.fillCircle(680, 225, 60, accent[0], accent[1], accent[2], 0.08);
+
+    pc.fillRoundedRect(22, 20, W - 44, H - 40, 20, 12, 15, 26, 0.88);
+    pc.strokeRoundedRect(22, 20, W - 44, H - 40, 20, 2, accent[0], accent[1], accent[2], 0.95);
+
+    pc.fillRoundedRect(22, 46, 7, H - 92, 4, accent[0], accent[1], accent[2], 1);
+
+    const cx = 130;
+    const cy = 130;
+    pc.fillCircle(cx, cy, 74, accent[0], accent[1], accent[2], 0.25);
+    pc.fillCircle(cx, cy, 68, accent[0], accent[1], accent[2], 1);
+    pc.fillCircle(cx, cy, 62, 22, 27, 45, 1);
+    pc.fillCircle(cx, cy, 56, accent[0], accent[1], accent[2], 0.22);
+
+    const words = sanitizeCardText(username, 20).split(/\s+/).filter(Boolean);
+    const initials = words.length >= 2
+        ? `${words[0][0]}${words[1][0]}`
+        : (words[0] || 'MB').slice(0, 2);
+    const initScale = 6;
+    const initW = pc.measureText(initials, initScale);
+    pc.drawText(initials, cx - Math.floor(initW / 2), cy - 24, initScale, 255, 255, 255, 1);
+
+    const pillTxt = sanitizeCardText(circleBadgeText, 12);
+    const pillW = Math.max(88, pc.measureText(pillTxt, 2) + 20);
+    pc.fillRoundedRect(cx - Math.floor(pillW / 2), 184, pillW, 24, 12, accent[0], accent[1], accent[2], 1);
+    pc.drawText(pillTxt, cx - Math.floor(pc.measureText(pillTxt, 2) / 2), 189, 2, 12, 15, 26, 1);
+
+    const topBadge = sanitizeCardText(badgeText, 26);
+    const topBadgeW = Math.max(140, pc.measureText(topBadge, 2) + 26);
+    pc.fillRoundedRect(226, 36, topBadgeW, 28, 14, accent[0], accent[1], accent[2], 0.26);
+    pc.strokeRoundedRect(226, 36, topBadgeW, 28, 14, 1, accent[0], accent[1], accent[2], 0.8);
+    pc.drawText(
+        topBadge,
+        239,
+        43,
+        2,
+        Math.min(255, accent[0] + 75),
+        Math.min(255, accent[1] + 75),
+        Math.min(255, accent[2] + 75),
+        1
+    );
+
+    const cleanTitle = sanitizeCardText(titleText, 22) || 'MEMBER';
+    const titleScale = cleanTitle.length > 15 ? 4 : 5;
+    pc.drawText(cleanTitle, 226, 78, titleScale, 255, 255, 255, 1);
+
+    const cleanSub = sanitizeCardText(subtitleText, 42);
+    pc.drawText(cleanSub, 226, 124, 2, 210, 220, 235, 1);
+
+    if (metaText) {
+        const cleanMeta = sanitizeCardText(metaText, 44);
+        pc.drawText(cleanMeta, 226, 148, 2, 150, 165, 190, 1);
+    }
+
+    const barX = 226;
+    const barY = 180;
+    const barW = 542;
+    const barH = 28;
+
+    if (typeof progressRatio === 'number') {
+        const clamped = Math.min(Math.max(progressRatio, 0), 1);
+        pc.fillRoundedRect(barX, barY, barW, barH, 14, 30, 37, 61, 1);
+        const fillW = Math.max(28, Math.round(barW * clamped));
+        pc.fillRoundedRect(barX, barY, fillW, barH, 14, accent[0], accent[1], accent[2], 1);
+        pc.strokeRoundedRect(barX, barY, barW, barH, 14, 1, accent[0], accent[1], accent[2], 0.7);
+
+        const pTxt = sanitizeCardText(progressLabel, 36);
+        pc.drawText(pTxt, barX + 16, barY + 7, 2, 255, 255, 255, 1);
+    } else {
+        pc.fillRoundedRect(barX, barY, barW, barH, 12, accent[0], accent[1], accent[2], 0.18);
+        pc.strokeRoundedRect(barX, barY, barW, barH, 12, 1, accent[0], accent[1], accent[2], 0.6);
+        const wTxt = sanitizeCardText(progressLabel || `WELCOME TO THE COMMUNITY!`, 40);
+        pc.drawText(wTxt, barX + 16, barY + 7, 2, 235, 242, 255, 1);
+    }
+
+    return pc.toPNGAsync();
+}
+
+</script>
+
+<script type="text/plain" id="tpl-music-engine">
+// ==========================================
+// 2C. VOICE CHANNEL MUSIC PLAYER ENGINE (WISPBYTE + 2026 DAVE-READY)
+// ==========================================
+const MUSIC_STYLES = Object.freeze({
+    lofi: {
+        id: 'lofi',
+        label: 'Lo-Fi Chill & Study Beats',
+        emoji: '🎧',
+        station: 'I Love Lo-Fi Chillhop Radio',
+        url: 'https://streams.ilovemusic.de/iloveradio17.mp3',
+        fallbackUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/groovesalad-128-mp3',
+        color: 0x9b59b6
+    },
+    pop: {
+        id: 'pop',
+        label: 'Pop Hits & Top Charts',
+        emoji: '🎤',
+        station: 'I Love Top 100 Pop Radio',
+        url: 'https://streams.ilovemusic.de/iloveradio1.mp3',
+        fallbackUrl: 'https://ice1.somafm.com/poptron-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/poptron-128-mp3',
+        color: 0xff69b4
+    },
+    hiphop: {
+        id: 'hiphop',
+        label: 'Hip-Hop, Trap & Rap Beats',
+        emoji: '🔥',
+        station: 'I Love Hip-Hop & Rap Radio',
+        url: 'https://streams.ilovemusic.de/iloveradio3.mp3',
+        fallbackUrl: 'https://ice1.somafm.com/beatblender-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/beatblender-128-mp3',
+        color: 0xe67e22
+    },
+    edm: {
+        id: 'edm',
+        label: 'EDM, House & Synthwave',
+        emoji: '⚡',
+        station: 'I Love Dance & EDM Radio',
+        url: 'https://streams.ilovemusic.de/iloveradio2.mp3',
+        fallbackUrl: 'https://ice1.somafm.com/defcon-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/defcon-128-mp3',
+        color: 0x00d2ff
+    },
+    jazz: {
+        id: 'jazz',
+        label: 'Smooth Jazz & Coffeehouse',
+        emoji: '🎷',
+        station: 'SomaFM Sonic Universe Jazz',
+        url: 'https://ice1.somafm.com/sonicuniverse-128-mp3',
+        fallbackUrl: 'https://ice1.somafm.com/seventies-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/sonicuniverse-128-mp3',
+        color: 0xf1c40f
+    },
+    classical: {
+        id: 'classical',
+        label: 'Classical, Piano & Deep Focus',
+        emoji: '🎻',
+        station: 'SomaFM Deep Focus & Atmospheric',
+        url: 'https://ice1.somafm.com/dronezone-128-mp3',
+        fallbackUrl: 'https://ice1.somafm.com/spacestation-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/dronezone-128-mp3',
+        color: 0x3498db
+    },
+    rock: {
+        id: 'rock',
+        label: 'Rock & Indie Anthems',
+        emoji: '🎸',
+        station: 'I Love Rock & Indie Radio',
+        url: 'https://streams.ilovemusic.de/iloveradio4.mp3',
+        fallbackUrl: 'https://ice1.somafm.com/indiepop-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/indiepop-128-mp3',
+        color: 0xe74c3c
+    },
+    anime: {
+        id: 'anime',
+        label: 'Anime, J-Pop & Nightcore',
+        emoji: '🌸',
+        station: 'LISTEN.moe J-Pop & Anime Radio',
+        url: 'https://listen.moe/stream',
+        fallbackUrl: 'https://ice1.somafm.com/poptron-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/poptron-128-mp3',
+        color: 0xff85a2
+    },
+    gaming: {
+        id: 'gaming',
+        label: 'Gaming, Phonk & Bass',
+        emoji: '🎮',
+        station: 'I Love Mashup & Gaming Beats',
+        url: 'https://streams.ilovemusic.de/iloveradio16.mp3',
+        fallbackUrl: 'https://ice1.somafm.com/vaporwaves-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/vaporwaves-128-mp3',
+        color: 0x2ecc71
+    },
+    ambient: {
+        id: 'ambient',
+        label: 'Ambient, Chillout & Sleep',
+        emoji: '🌌',
+        station: 'SomaFM Deep Space Ambient',
+        url: 'https://ice1.somafm.com/deepspaceone-128-mp3',
+        fallbackUrl: 'https://ice1.somafm.com/lush-128-mp3',
+        backupUrl: 'https://ice2.somafm.com/deepspaceone-128-mp3',
+        color: 0x1abc9c
+    }
+});
+
+// Active voice sessions per guildId
+const guildMusicSessions = new Map();
+
+function cleanupSessionStream(session) {
+    if (!session) return;
+    try { session.streamAbort?.abort(); } catch {}
+    try { session.streamNode?.destroy(); } catch {}
+    session.streamAbort = null;
+    session.streamNode = null;
+}
+
+function stopGuildMusic(guildId, expectedSession = null) {
+    const session = guildMusicSessions.get(guildId);
+    if (!session) return false;
+    if (expectedSession && session !== expectedSession) return false;
+
+    session.stopped = true;
+    if (session.emptyTimer) {
+        clearTimeout(session.emptyTimer);
+        session.emptyTimer = null;
+    }
+    cleanupSessionStream(session);
+    try { session.player?.removeAllListeners(); } catch {}
+    try { session.player?.stop(true); } catch {}
+    try { session.connection?.removeAllListeners(); } catch {}
+    try { session.connection?.destroy(); } catch {}
+    guildMusicSessions.delete(guildId);
+    return true;
+}
+
+function withMusicTimeout(promise, ms, label = 'Music source') {
+    let timer;
+    return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s`)), ms);
+            timer.unref?.();
+        })
+    ]).finally(() => clearTimeout(timer));
+}
+
+async function createStreamAudioResource(streamUrl, volumePct = 80) {
+    if (!VoiceLib) return null;
+    // Connect-only timeout: cleared as soon as response headers arrive so live radio streams NEVER cut off at 30s!
+    const abortController = new AbortController();
+    const connectTimer = setTimeout(() => {
+        abortController.abort(new Error('Stream connection timed out'));
+    }, 15000);
+    connectTimer.unref?.();
+
+    let res;
+    try {
+        res = await fetch(streamUrl, {
+            headers: {
+                'User-Agent': 'ParleyBot-MusicPlayer/2.1',
+                'Icy-MetaData': '0'
+            },
+            redirect: 'follow',
+            signal: abortController.signal
+        });
+    } finally {
+        clearTimeout(connectTimer);
+    }
+
+    if (!res.ok || !res.body) {
+        try { abortController.abort(); } catch {}
+        throw new Error(`Stream unavailable (HTTP ${res.status})`);
+    }
+
+    const { Readable, PassThrough } = require('stream');
+    const sourceStream = Readable.fromWeb(res.body);
+    const pass = new PassThrough({ highWaterMark: 1 << 18 });
+
+    sourceStream.on('error', () => {
+        try { pass.destroy(); } catch {}
+    });
+    pass.on('close', () => {
+        try { abortController.abort(); } catch {}
+        try { sourceStream.destroy(); } catch {}
+    });
+    pass.on('error', () => {
+        try { abortController.abort(); } catch {}
+    });
+
+    sourceStream.pipe(pass);
+
+    const resource = VoiceLib.createAudioResource(pass, {
+        inlineVolume: true
+    });
+    if (resource.volume) {
+        resource.volume.setVolume(Math.min(Math.max(volumePct, 1), 150) / 100);
+    }
+    return { resource, abortController, streamNode: pass };
+}
+
+async function openFirstWorkingStream(candidates, volumePct) {
+    let lastErr = null;
+    for (const candidate of candidates) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                return await createStreamAudioResource(candidate, volumePct);
+            } catch (err) {
+                lastErr = err;
+                if (attempt < 2) await new Promise(r => setTimeout(r, 700));
+            }
+        }
+    }
+    throw new Error(`Could not open music stream: ${lastErr?.message || 'all stream mirrors unavailable'}`);
+}
+
+async function startGuildMusicPlayback({ guild, voiceChannel, styleKey = 'lofi', customQuery = null, volume = 80, requestedBy }) {
+    const styleObj = MUSIC_STYLES[styleKey] || MUSIC_STYLES.lofi;
+    const cleanVol = Math.min(Math.max(Number(volume) || 80, 10), 150);
+    const isStage = voiceChannel.type === ChannelType.GuildStageVoice;
+
+    // Fast pre-flight diagnostics so missing Wispbyte packages give an instant clear guide
+    if (!VOICE_ENV_DIAG.hasVoice || !VOICE_ENV_DIAG.hasOpus || !VOICE_ENV_DIAG.hasFfmpeg || (!isStage && !VOICE_ENV_DIAG.hasDavey)) {
+        return {
+            voiceReady: false,
+            diagnostics: VOICE_ENV_DIAG,
+            styleObj,
+            trackTitle: styleObj.station,
+            voiceChannel,
+            volume: cleanVol,
+            requestedBy
+        };
+    }
+
+    let trackTitle = styleObj.station;
+    let streamCandidates = [styleObj.url, styleObj.fallbackUrl, styleObj.backupUrl].filter(Boolean);
+    let usedExternalStream = null;
+    let isSingleTrack = false;
+
+    if (customQuery && customQuery.trim()) {
+        const q = customQuery.trim();
+        if (/^https?:\/\//i.test(q)) {
+            const isYtOrSc = /(youtube\.com|youtu\.be|soundcloud\.com)/i.test(q);
+            if (isYtOrSc && YtdlCoreLib && /(youtube\.com|youtu\.be)/i.test(q)) {
+                try {
+                    const info = await withMusicTimeout(YtdlCoreLib.getInfo(q), 18000, 'YouTube info');
+                    const ytStream = YtdlCoreLib.downloadFromInfo(info, {
+                        filter: 'audioonly',
+                        quality: 'highestaudio',
+                        highWaterMark: 1 << 23
+                    });
+                    trackTitle = info.videoDetails?.title || q;
+                    usedExternalStream = { stream: ytStream, type: undefined };
+                    isSingleTrack = true;
+                } catch {}
+            }
+            if (!usedExternalStream && isYtOrSc && PlayDlLib) {
+                try {
+                    const streamInfo = await withMusicTimeout(PlayDlLib.stream(q), 20000, 'Music provider');
+                    trackTitle = q;
+                    usedExternalStream = streamInfo;
+                    isSingleTrack = true;
+                } catch {}
+            }
+            if (!usedExternalStream) {
+                if (isYtOrSc) {
+                    throw new Error('YouTube/SoundCloud blocked this host IP or requires updated extractor. Try a radio style or direct .mp3/.aac stream URL!');
+                }
+                trackTitle = q;
+                streamCandidates = [q, ...streamCandidates];
+            }
+        } else if (PlayDlLib) {
+            try {
+                const results = await withMusicTimeout(PlayDlLib.search(q, { limit: 1 }), 15000, 'Music search');
+                if (results?.[0]) {
+                    const streamInfo = await withMusicTimeout(PlayDlLib.stream(results[0].url), 20000, 'Music stream');
+                    trackTitle = `${results[0].title} (${results[0].durationRaw || 'Live'})`;
+                    usedExternalStream = streamInfo;
+                    isSingleTrack = true;
+                }
+            } catch {
+                trackTitle = `${styleObj.station} • Vibe: ${q}`;
+            }
+        } else {
+            trackTitle = `${styleObj.station} • Vibe: ${q}`;
+        }
+    }
+
+    // Prepare audio resource BEFORE disconnecting/switching so errors never kill an existing working session
+    let resourceObj = null;
+    let resource;
+    if (usedExternalStream) {
+        resource = VoiceLib.createAudioResource(usedExternalStream.stream, {
+            inputType: usedExternalStream.type,
+            inlineVolume: true
+        });
+        if (resource.volume) resource.volume.setVolume(cleanVol / 100);
+        resourceObj = { resource, abortController: null, streamNode: usedExternalStream.stream };
+    } else {
+        resourceObj = await openFirstWorkingStream([...new Set(streamCandidates)], cleanVol);
+        resource = resourceObj.resource;
+    }
+
+    // Reuse existing Ready VoiceConnection in the SAME channel (instant switching, zero rejoin delay!)
+    const existing = guildMusicSessions.get(guild.id);
+    if (
+        existing &&
+        !existing.stopped &&
+        existing.channelId === voiceChannel.id &&
+        existing.connection?.state?.status === VoiceLib.VoiceConnectionStatus.Ready
+    ) {
+        cleanupSessionStream(existing);
+        existing.styleKey = styleObj.id;
+        existing.trackTitle = trackTitle;
+        existing.streamCandidates = [...new Set(streamCandidates)];
+        existing.isSingleTrack = isSingleTrack;
+        existing.volume = cleanVol;
+        existing.paused = false;
+        existing.reconnectAttempts = 0;
+        existing.requestedById = requestedBy.id;
+        existing.requestedByTag = requestedBy.tag;
+        existing.resource = resource;
+        existing.streamAbort = resourceObj.abortController;
+        existing.streamNode = resourceObj.streamNode;
+        existing.player.play(resource);
+
+        return {
+            voiceReady: true,
+            session: existing,
+            styleObj,
+            trackTitle,
+            voiceChannel,
+            volume: cleanVol,
+            requestedBy
+        };
+    }
+
+    // Otherwise cleanly close any previous session in another channel
+    stopGuildMusic(guild.id);
+
+    const connection = VoiceLib.joinVoiceChannel({
+        channelId: voiceChannel.id,
+        guildId: guild.id,
+        adapterCreator: guild.voiceAdapterCreator,
+        selfDeaf: true,
+        daveEncryption: !isStage
+    });
+
+    try {
+        await VoiceLib.entersState(connection, VoiceLib.VoiceConnectionStatus.Ready, 15000);
+    } catch (connErr) {
+        try { connection.destroy(); } catch {}
+        cleanupSessionStream({ streamAbort: resourceObj.abortController, streamNode: resourceObj.streamNode });
+        throw new Error(`Voice connection timed out (${connErr?.message || 'check @snazzah/davey & VC permissions'})`);
+    }
+
+    // Stage channels require unsuppressing the bot before audio is audible
+    if (isStage) {
+        await guild.members.me?.voice?.setSuppressed(false).catch(() => {});
+    }
+
+    const player = VoiceLib.createAudioPlayer({
+        behaviors: {
+            noSubscriber: VoiceLib.NoSubscriberBehavior.Pause
+        }
+    });
+
+    const session = {
+        guildId: guild.id,
+        channelId: voiceChannel.id,
+        channelName: voiceChannel.name,
+        styleKey: styleObj.id,
+        trackTitle,
+        streamCandidates: [...new Set(streamCandidates)],
+        isSingleTrack,
+        volume: cleanVol,
+        paused: false,
+        stopped: false,
+        recovering: false,
+        reconnectAttempts: 0,
+        emptyTimer: null,
+        requestedById: requestedBy.id,
+        requestedByTag: requestedBy.tag,
+        startedAt: Date.now(),
+        connection,
+        player,
+        resource,
+        streamAbort: resourceObj.abortController,
+        streamNode: resourceObj.streamNode
+    };
+
+    const recoverLiveStream = async (reason) => {
+        if (session.stopped || session.paused || session.isSingleTrack || session.recovering) return;
+        if (guildMusicSessions.get(guild.id) !== session) return;
+        if (session.reconnectAttempts >= 5) {
+            console.warn(`Music max reconnects reached in ${guild.name}; stopping.`);
+            stopGuildMusic(guild.id, session);
+            return;
+        }
+        session.recovering = true;
+        session.reconnectAttempts += 1;
+        console.warn(`Music stream recovering in ${guild.name} (attempt ${session.reconnectAttempts}/5, reason: ${reason})`);
+        cleanupSessionStream(session);
+        try {
+            await new Promise(r => setTimeout(r, Math.min(session.reconnectAttempts * 1200, 5000)));
+            if (session.stopped || guildMusicSessions.get(guild.id) !== session) return;
+            const rotated = session.streamCandidates.length > 1
+                ? [...session.streamCandidates.slice(1), session.streamCandidates[0]]
+                : session.streamCandidates;
+            session.streamCandidates = rotated;
+            const fresh = await openFirstWorkingStream(rotated, session.volume);
+            if (session.stopped || guildMusicSessions.get(guild.id) !== session) {
+                try { fresh.abortController?.abort(); } catch {}
+                return;
+            }
+            session.resource = fresh.resource;
+            session.streamAbort = fresh.abortController;
+            session.streamNode = fresh.streamNode;
+            player.play(fresh.resource);
+        } catch (recErr) {
+            console.error(`Music recovery failed in ${guild.name}:`, recErr?.message || recErr);
+            stopGuildMusic(guild.id, session);
+        } finally {
+            session.recovering = false;
+        }
+    };
+
+    player.on('error', (err) => {
+        console.error(`Music player error in ${guild.name}:`, err?.message || err);
+        recoverLiveStream(err?.message || 'player error');
+    });
+
+    player.on(VoiceLib.AudioPlayerStatus.Playing, () => {
+        session.reconnectAttempts = 0;
+    });
+
+    player.on(VoiceLib.AudioPlayerStatus.Idle, () => {
+        if (!session.stopped && !session.paused && !session.isSingleTrack) {
+            recoverLiveStream('stream ended / EOF');
+        }
+    });
+
+    connection.on(VoiceLib.VoiceConnectionStatus.Disconnected, async () => {
+        if (session.stopped || guildMusicSessions.get(guild.id) !== session) return;
+        try {
+            await Promise.race([
+                VoiceLib.entersState(connection, VoiceLib.VoiceConnectionStatus.Signalling, 5000),
+                VoiceLib.entersState(connection, VoiceLib.VoiceConnectionStatus.Connecting, 5000)
+            ]);
+        } catch {
+            stopGuildMusic(guild.id, session);
+        }
+    });
+
+    connection.on(VoiceLib.VoiceConnectionStatus.Destroyed, () => {
+        if (guildMusicSessions.get(guild.id) === session) {
+            stopGuildMusic(guild.id, session);
+        }
+    });
+
+    connection.subscribe(player);
+    player.play(resource);
+
+    guildMusicSessions.set(guild.id, session);
+    return {
+        voiceReady: true,
+        session,
+        styleObj,
+        trackTitle,
+        voiceChannel,
+        volume: cleanVol,
+        requestedBy
+    };
+}
+
+function buildMusicPlayerPayload(guild, session) {
+    const styleObj = MUSIC_STYLES[session.styleKey] || MUSIC_STYLES.lofi;
+    const embed = new EmbedBuilder()
+        .setColor(styleObj.color)
+        .setTitle(`${styleObj.emoji} Voice Channel Music Player`)
+        .setDescription(
+            session.paused
+                ? `⏸️ **Paused** in <#${session.channelId}>`
+                : `🎶 **Now Playing** in <#${session.channelId}>`
+        )
+        .addFields(
+            { name: 'Music Style', value: `${styleObj.emoji} **${styleObj.label}**`, inline: true },
+            { name: 'Volume', value: `🔊 **${session.volume}%**`, inline: true },
+            { name: 'Requested By', value: `<@${session.requestedById}>`, inline: true },
+            { name: 'Station / Track', value: `**${session.trackTitle}**`, inline: false }
+        )
+        .setFooter({ text: `${guild.name} • Instant style switching enabled • /music` })
+        .setTimestamp();
+
+    const styleMenu = new StringSelectMenuBuilder()
+        .setCustomId(`music_style_menu_${guild.id}`)
+        .setPlaceholder(`Style: ${styleObj.label} (Switch style...)`)
+        .addOptions(
+            Object.values(MUSIC_STYLES).map(st =>
+                new StringSelectMenuOptionBuilder()
+                    .setLabel(st.label)
+                    .setValue(st.id)
+                    .setEmoji(st.emoji)
+                    .setDefault(st.id === styleObj.id)
+            )
+        );
+
+    const row1 = new ActionRowBuilder().addComponents(styleMenu);
+    const row2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId(`music_toggle_${guild.id}`)
+            .setLabel(session.paused ? '▶️ Resume' : '⏸️ Pause')
+            .setStyle(session.paused ? ButtonStyle.Success : ButtonStyle.Primary),
+        new ButtonBuilder()
+            .setCustomId(`music_voldown_${guild.id}`)
+            .setLabel('🔉 -15%')
+            .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`music_volup_${guild.id}`)
+            .setLabel('🔊 +15%')
+            .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`music_stop_${guild.id}`)
+            .setLabel('⏹️ Stop & Leave')
+            .setStyle(ButtonStyle.Danger)
+    );
+
+    return { embeds: [embed], components: [row1, row2] };
+}
+
+</script>
+
+<script type="text/plain" id="tpl-cache-helpers">
+const recentBoostDedupe = new Map();
+const channelRenameHistory = new Map();
+const statsUpdateLocks = new Set();
+const giveawayUpdateTimers = new Map();
+
+async function fetchMemberCached(guild, userId) {
+    if (!guild || !userId) return null;
+    return guild.members.cache.get(userId) || guild.members.fetch(userId).catch(() => null);
+}
+
+function canRenameChannelNow(channelId) {
+    const now = Date.now();
+    const windowMs = 10 * 60 * 1000 + 15000;
+    const hist = (channelRenameHistory.get(channelId) || []).filter(ts => now - ts < windowMs);
+    channelRenameHistory.set(channelId, hist);
+    return hist.length < 2;
+}
+
+function recordChannelRename(channelId) {
+    const now = Date.now();
+    const windowMs = 10 * 60 * 1000 + 15000;
+    const hist = (channelRenameHistory.get(channelId) || []).filter(ts => now - ts < windowMs);
+    hist.push(now);
+    channelRenameHistory.set(channelId, hist);
+}
+
+function scheduleGiveawayUpdate(guild, gwId) {
+    if (!guild || !gwId) return;
+    if (giveawayUpdateTimers.has(gwId)) return;
+    const t = setTimeout(() => {
+        giveawayUpdateTimers.delete(gwId);
+        updateGiveawayMessage(guild, gwId).catch(() => {});
+    }, 1200);
+    t.unref?.();
+    giveawayUpdateTimers.set(gwId, t);
+}
+
+// Wispbyte 512MB RAM guard: prune stale in-memory caches every 10 minutes
+setInterval(() => {
+    const now = Date.now();
+    for (const [k, ts] of xpCooldowns) { if (now - ts > 120000) xpCooldowns.delete(k); }
+    for (const [k, ts] of stickyCooldowns) { if (now - ts > 120000) stickyCooldowns.delete(k); }
+    for (const [k, ts] of recentBoostDedupe) { if (now - ts > 60000) recentBoostDedupe.delete(k); }
+    for (const [k, ts] of parleyUserCooldowns) { if (now - ts > 120000) parleyUserCooldowns.delete(k); }
+    for (const [k, v] of snipes) { if (now - (v?.time || 0) > 3600000) snipes.delete(k); }
+    for (const [k, v] of editSnipes) { if (now - (v?.time || 0) > 3600000) editSnipes.delete(k); }
+    for (const [k, arr] of spamTracker) {
+        if (!Array.isArray(arr) || !arr.length || now - arr[arr.length - 1] > 30000) spamTracker.delete(k);
+    }
+    if (parleyConversations.size > 200) {
+        for (const k of [...parleyConversations.keys()].slice(0, parleyConversations.size - 150)) {
+            parleyConversations.delete(k);
+        }
+    }
+    if (parleyLastPrompts.size > 200) {
+        for (const k of [...parleyLastPrompts.keys()].slice(0, parleyLastPrompts.size - 150)) {
+            parleyLastPrompts.delete(k);
+        }
+    }
+}, 10 * 60 * 1000).unref?.();
+</script>
+
+<script type="text/plain" id="tpl-serverstats-safe">
+async function safeRenameChannel(ch, targetName) {
+    if (!ch || !targetName || ch.name === targetName) return false;
+    if (!canRenameChannelNow(ch.id)) return false;
+    recordChannelRename(ch.id);
+    await Promise.race([
+        ch.setName(targetName).catch(() => {}),
+        new Promise(r => setTimeout(r, 5000))
+    ]);
+    return true;
+}
+
+async function updateServerStats(guild) {
+    if (!guild || statsUpdateLocks.has(guild.id)) return;
+    statsUpdateLocks.add(guild.id);
+    try {
+        const gData = ensureGuild(guild.id);
+
+        // 1. Classic /serverstats channels
+        const sc = gData.statsChannels;
+        if (sc && (sc.totalId || sc.humansId || sc.botsId)) {
+            const bots = guild.members.cache.filter(m => m.user.bot).size;
+            const total = guild.memberCount;
+            const humans = Math.max(total - bots, 0);
+
+            if (sc.totalId) await safeRenameChannel(guild.channels.cache.get(sc.totalId), `👥 Total Members: ${total}`);
+            if (sc.humansId) await safeRenameChannel(guild.channels.cache.get(sc.humansId), `🧑 Humans: ${humans}`);
+            if (sc.botsId) await safeRenameChannel(guild.channels.cache.get(sc.botsId), `🤖 Bots: ${bots}`);
+        }
+
+        // 2. Custom Locked-VC /serverstatus channels
+        const ss = gData.serverStatus;
+        if (ss?.enabled && ss.channels && Object.keys(ss.channels).length > 0) {
+            const namesMap = computeServerStatusMetrics(guild, ss.timezone);
+            let cleaned = false;
+
+            for (const [metricKey, chId] of Object.entries(ss.channels)) {
+                if (!chId) continue;
+                const ch = guild.channels.cache.get(chId) || await guild.channels.fetch(chId).catch(() => null);
+                if (!ch) {
+                    delete ss.channels[metricKey];
+                    cleaned = true;
+                    continue;
+                }
+                await safeRenameChannel(ch, namesMap[metricKey]);
+            }
+            if (cleaned) saveDB(db);
+        }
+    } finally {
+        statsUpdateLocks.delete(guild.id);
+    }
+}
+
+</script>
+
+<script type="text/plain" id="tpl-client-ready">
+        // Fast slash-command sync: only calls Discord global PUT when commands or App ID changed (or FORCE_SYNC_COMMANDS=1)
+        const cmdHash = crypto.createHash('sha256').update(`${c.user.id}:${JSON.stringify(slashCommands)}`).digest('hex');
+        const forceSync = process.env.FORCE_SYNC_COMMANDS === '1' || process.argv.includes('--sync');
+        if (forceSync || db.botState.commandsHash !== cmdHash) {
+            const rest = new REST({ version: '10' }).setToken(BOT_TOKEN);
+            try {
+                await rest.put(Routes.applicationCommands(c.user.id), { body: slashCommands });
+                db.botState.commandsHash = cmdHash;
+                saveDB(db);
+                console.log(`✅ Registered all ${slashCommands.length} Slash Commands globally!`);
+            } catch (err) {
+                console.error('Slash command registration error:', err.message);
+            }
+        } else {
+            console.log(`⚡ Slash commands unchanged (${slashCommands.length}) — skipped global re-sync for instant boot.`);
+        }
+
+        const ramMb = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
+
+        // Non-blocking background guild startup (prevents rate-limit stalls on boot)
+        (async () => {
+            for (const guild of c.guilds.cache.values()) {
+                const gData = ensureGuild(guild.id);
+                if (gData.serverStatus?.enabled) {
+                    await Promise.race([
+                        guild.members.fetch().catch(() => {}),
+                        new Promise(r => setTimeout(r, 8000))
+                    ]);
+                }
+                updateServerStats(guild).catch(() => {});
+
+                const lifecycleEmbed = new EmbedBuilder()
+                    .setColor(isRestart ? 0x3498db : 0x2ecc71)
+                    .setTitle(isRestart ? '🔄 Bot Restarted & Back Online' : '🟢 Bot Started & Online')
+                    .setThumbnail(c.user.displayAvatarURL())
+                    .setDescription(
+                        isRestart
+                            ? `**${c.user.tag}** completed a restart and resumed monitoring **${guild.name}**.`
+                            : `**${c.user.tag}** started up and is now monitoring **${guild.name}**.`
+                    )
+                    .addFields(
+                        { name: 'Boot #', value: `#${db.botState.bootCount}`, inline: true },
+                        { name: 'Gateway Ping', value: `${c.ws.ping}ms`, inline: true },
+                        { name: 'Memory (RSS)', value: `${ramMb} MB`, inline: true },
+                        { name: 'Members Tracked', value: `${guild.memberCount}`, inline: true }
+                    );
+
+                if (isRestart && db.botState.lastShutdownReason) {
+                    lifecycleEmbed.addFields({
+                        name: 'Previous Restart Reason',
+                        value: `${db.botState.lastShutdownReason}${downtimeMs ? ` (Downtime: ${formatDuration(downtimeMs)})` : ''}`,
+                        inline: true
+                    });
+                }
+
+                sendModlog(guild, 'bot_lifecycle', lifecycleEmbed).catch(() => {});
+            }
+        })().catch(err => console.error('Background startup init error:', err?.message || err));
+    });
+
+    // Auto-disconnect music player after 90s when voice channel becomes empty (saves Wispbyte CPU & RAM)
+    targetClient.on(Events.VoiceStateUpdate, (oldState, newState) => {
+        const guild = newState.guild || oldState.guild;
+        if (!guild) return;
+        const session = guildMusicSessions.get(guild.id);
+        if (!session) return;
+        const vc = guild.channels.cache.get(session.channelId);
+        if (!vc) {
+            stopGuildMusic(guild.id, session);
+            return;
+        }
+        const humanListeners = vc.members.filter(m => !m.user.bot).size;
+        if (humanListeners === 0) {
+            if (!session.emptyTimer) {
+                session.emptyTimer = setTimeout(() => {
+                    const live = guildMusicSessions.get(guild.id);
+                    if (live !== session) return;
+                    const curVc = guild.channels.cache.get(session.channelId);
+                    if (!curVc || curVc.members.filter(m => !m.user.bot).size === 0) {
+                        stopGuildMusic(guild.id, session);
+                    }
+                }, 90000);
+                session.emptyTimer.unref?.();
+            }
+        } else if (session.emptyTimer) {
+            clearTimeout(session.emptyTimer);
+            session.emptyTimer = null;
+        }
+    });
+</script>
+
+<script type="text/plain" id="tpl-music-diag-reply">
+                        if (!result.voiceReady) {
+                            const st = result.styleObj;
+                            const d = result.diagnostics || VOICE_ENV_DIAG;
+                            const missing = [];
+                            if (!d.hasVoice) missing.push('@discordjs/voice');
+                            if (!d.hasDavey) missing.push('@snazzah/davey (Required by Discord 2026 E2EE Voice!)');
+                            if (!d.hasOpus) missing.push('opusscript (or @discordjs/opus)');
+                            if (!d.hasFfmpeg) missing.push('ffmpeg-static');
+                            if (!d.hasPrism) missing.push('prism-media');
+                            return interaction.editReply({
+                                embeds: [new EmbedBuilder()
+                                    .setColor(0xf39c12)
+                                    .setTitle(`${st.emoji} Music Player — Wispbyte Package Setup Needed`)
+                                    .setDescription(
+                                        `Selected Voice Channel: <#${targetVc.id}>\n` +
+                                        `Selected Style: **${st.label}**\n\n` +
+                                        `**Missing on Host:**\n${missing.map(x => `• \`${x}\``).join('\n')}\n\n` +
+                                        `Install on Wispbyte (Startup → Packages or terminal) and restart:\n` +
+                                        '```bash\nnpm install @discordjs/voice @snazzah/davey prism-media ffmpeg-static opusscript libsodium-wrappers\n```'
+                                    )]
+                            });
+                        }
+</script>
+
+<!-- ==================== PATCHER LOGIC ==================== -->
 <script>
-const $ = id => document.getElementById(id);
-let patchedHTML = null;
+const getTpl = (id) => document.getElementById(id).textContent.replace(/^\r?\n/, '').replace(/\r?\n$/, '');
 
-function logMsg(msg, cls='info'){
-  const d = document.createElement('div');
-  d.className = 'row ' + cls;
-  d.textContent = msg;
-  $('log').appendChild(d);
-}
-
-function replaceExact(src, find, repl, label){
-  if(!src.includes(find)){
-    logMsg('❌ FAILED: ' + label + ' (anchor not found)', 'err');
-    return {src, ok:false};
-  }
-  logMsg('✅ ' + label, 'ok');
-  return {src: src.replace(find, () => repl), ok:true};
-}
-
-function replaceBetween(src, startAnchor, endAnchor, repl, label, includeEnd=true){
-  const i = src.indexOf(startAnchor);
-  if(i < 0){ logMsg('❌ FAILED: ' + label + ' (start anchor not found)', 'err'); return {src, ok:false}; }
-  const j = src.indexOf(endAnchor, i + startAnchor.length);
-  if(j < 0){ logMsg('❌ FAILED: ' + label + ' (end anchor not found)', 'err'); return {src, ok:false}; }
-  const endPos = includeEnd ? j + endAnchor.length : j;
-  logMsg('✅ ' + label, 'ok');
-  return {src: src.slice(0, i) + repl + src.slice(endPos), ok:true};
-}
-
-function applyPatches(html){
-  $('log').style.display = 'block';
-  $('log').innerHTML = '';
-  let s = html, okCount = 0, total = 0;
-  const run = fn => { total++; const r = fn(s); s = r.src; if(r.ok) okCount++; };
-
-  // 1. Bright Sunshine Islands Sky, Fog & Extended Camera Far Plane
-  run(src => replaceExact(
-    src,
-    "const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xcfe0ec,150,900);\nconst cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3000);",
-    "const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xd4eefc,280,1750);\nconst cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,5200);",
-    "Extended draw distance & bright Sunshine Islands fog"
-  ));
-
-  // 2. Bigger 21x21 Map Grid (2.1km x 2.1km)
-  run(src => replaceExact(
-    src,
-    "const G=17,B=100,RW=14,PAD=B-RW,HW=G*B/2,KB=.3,SG=['茶餐廳','大排檔','藥房','金鋪','麵家','酒樓','糖水','髮廊','電器','燒味','麻雀','海鮮'];",
-    "const G=21,B=100,RW=14,PAD=B-RW,HW=G*B/2,KB=.3,SG=['茶餐廳','大排檔','藥房','金鋪','麵家','酒樓','糖水','髮廊','電器','燒味','麻雀','海鮮'];",
-    "Expanded city grid to 21×21 (2.1km × 2.1km archipelago)"
-  ));
-
-  // 3. Vibrant Sunshine Sky + Fluffy Clouds
-  run(src => replaceExact(
-    src,
-    "{const[c,x]=cv(2,256),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f8fd0');g.addColorStop(.7,'#bcd9ee');g.addColorStop(1,'#e8f0f4');x.fillStyle=g;x.fillRect(0,0,2,256);scene.background=CT(c)}",
-    "{const[c,x]=cv(4,256),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1e78e8');g.addColorStop(.45,'#64b8f5');g.addColorStop(.82,'#bce4fc');g.addColorStop(1,'#eef9ff');x.fillStyle=g;x.fillRect(0,0,4,256);scene.background=CT(c);\n const clG=new THREE.SphereGeometry(1,10,8),clM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82,fog:false});\n for(let q=0;q<28;q++){const cg=new THREE.Group(),a=q/28*TAU+rnd(0,.2),r=rnd(600,2400);cg.position.set(r*Math.cos(a),rnd(340,560),r*Math.sin(a));for(let k=0;k<4;k++){const m=new THREE.Mesh(clG,clM);m.scale.set(rnd(55,110),rnd(18,32),rnd(45,90));m.position.set(rnd(-60,60),rnd(-8,10),rnd(-35,35));cg.add(m)}scene.add(cg)}}",
-    "Added Sunshine Islands bright sky gradient & 3D clouds"
-  ));
-
-  // 4. Crystal Turquoise Sunshine Ocean Texture
-  run(src => replaceExact(
-    src,
-    "function waterTex(){const[c,x]=cv(256,256);x.fillStyle='#1f6a9c';x.fillRect(0,0,256,256);for(let i=0;i<260;i++){x.strokeStyle='rgba(255,255,255,'+rnd(.04,.16)+')';x.lineWidth=rnd(1,2.5);const px=rnd(0,256),py=rnd(0,256);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+10,py-4,px+22,py);x.stroke()}return CT(c,285)}",
-    "function waterTex(){const[c,x]=cv(256,256),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#0e7ab5');g.addColorStop(.5,'#1490cc');g.addColorStop(1,'#0d6ea6');x.fillStyle=g;x.fillRect(0,0,256,256);for(let i=0;i<320;i++){x.strokeStyle='rgba(255,255,255,'+rnd(.06,.22)+')';x.lineWidth=rnd(1,2.5);const px=rnd(0,256),py=rnd(0,256);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+12,py-4,px+26,py);x.stroke()}return CT(c,420)}",
-    "Upgraded ocean texture to vibrant Sunshine turquoise sea"
-  ));
-
-  // 5. Reasonable Archipelago Land/Sea Layout + 3 High Bridges (Zero Water-on-Road, Zero Random Mid-City Hills)
-  run(src => replaceBetween(
-    src,
-    "// land / sea (rule: one coast side + inlet, roads only where land, bridges only to span water)",
-    "const Ey=(x,z)=>{",
-    `// land / sea: clean Sunshine Islands dual-metropolis harbour + 3 high suspension bridges (no water on road, no random hills)
-const CW=4,CR=8,SEA=[],land=(i,j)=>i>=0&&j>=0&&i<G&&j<G&&!SEA[i*G+j];
-for(let i=0;i<G;i++)for(let j=0;j<G;j++){
-  const inHarbour=(j>=CR&&j<CR+CW);
-  const cornerBay=(i==0&&(j==0||j==G-1))||(i==G-1&&(j==0||j==G-1));
-  SEA[i*G+j]=inHarbour||cornerBay;
-}
-const iland=(k,m)=>land(k-1,m-1)||land(k,m-1)||land(k-1,m)||land(k,m),EH=[],EV=[];
-for(let i=0;i<G;i++)for(let j=0;j<=G;j++){const n=land(i,j-1)+land(i,j);EH[i*(G+1)+j]=n?1:0}
-for(let k=0;k<=G;k++)for(let j=0;j<G;j++){const n=land(k-1,j)+land(k,j);EV[k*G+j]=n?1:0}
-const eh=(i,j)=>i>=0&&i<G&&j>=0&&j<=G?EH[i*(G+1)+j]:0,ev=(k,j)=>k>=0&&k<=G&&j>=0&&j<G?EV[k*G+j]:0;
-const HILL=new Set(),COR=[],sm=t=>t*t*(3-2*t),BN=['陽光跨海大橋','青馬大橋','昂船洲大橋','汲水門大橋','港珠澳大橋'].sort(()=>R()-.5);
-{[3,10,17].forEach((k,q)=>{
-  const L=CW*B;
-  COR.push({k,type:'bridge',name:BN[q],X0:ln(k),Z0:ln(CR),Z1:ln(CR+CW),L,prof:x=>24*sm(Math.min(1,Math.min(x,L-x)/135))});
-  for(let j=CR;j<CR+CW;j++)EV[k*G+j]=4;
-});}
-const Ey=(x,z)=>{`,
-    "Fixed road/sea layout: removed random mid-city hills & water-flooded tunnels; built 3 high-clearance bridges"
-  ));
-
-  // 6. Larger 9000x9000 Ocean Plane at y = -1.8 (Zero water clipping)
-  run(src => replaceExact(
-    src,
-    "const wt=waterTex(),wt2=waterTex();wt2.repeat.set(170,170);const sea=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshPhongMaterial({map:wt,specular:0x88aacc,shininess:70}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.6;scene.add(sea);\nconst sea2=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshBasicMaterial({map:wt2,transparent:true,opacity:.22,depthWrite:false}));sea2.rotation.x=-Math.PI/2;sea2.position.y=-1.55;scene.add(sea2);",
-    "const wt=waterTex(),wt2=waterTex();wt2.repeat.set(260,260);const sea=new THREE.Mesh(new THREE.PlaneGeometry(9500,9500),new THREE.MeshPhongMaterial({map:wt,specular:0x99d8ff,shininess:85}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.8;scene.add(sea);\nconst sea2=new THREE.Mesh(new THREE.PlaneGeometry(9500,9500),new THREE.MeshBasicMaterial({map:wt2,transparent:true,opacity:.22,depthWrite:false}));sea2.rotation.x=-Math.PI/2;sea2.position.y=-1.75;scene.add(sea2);",
-    "Expanded ocean plane to 9500×9500 and lowered sea level cleanly below roads"
-  ));
-
-  // 7. Fix Intersections so Crosswalks NEVER Float on Sea Top
-  run(src => replaceExact(
-    src,
-    "const iG=new THREE.PlaneGeometry(RW,RW).rotateX(-Math.PI/2),cG=new THREE.PlaneGeometry(24,24).rotateX(-Math.PI/2);\nfor(let k=0;k<=G;k++)for(let m=0;m<=G;m++){if(!(eh(k-1,m)||eh(k,m)||ev(k,m-1)==1||ev(k,m)==1))continue;const x=ln(k),z=ln(m),grp=CG[Math.min(k,G-1)*G+Math.min(m,G-1)];\n const a=new THREE.Mesh(iG,plainM);a.position.set(x,.035,z);grp.add(a);const c=new THREE.Mesh(cG,crossM);c.position.set(x,.06,z);grp.add(c);\n if(!(land(k-1,m-1)&&land(k,m-1)&&land(k-1,m)&&land(k,m)))slab(x,z,RW+20,RW+20);RR.push([x-RW/2,x+RW/2,z-RW/2,z+RW/2,1])}",
-    `const iG=new THREE.PlaneGeometry(RW,RW).rotateX(-Math.PI/2);
-const zebraTex=(()=>{const[c,x]=cv(128,32);x.clearRect(0,0,128,32);x.fillStyle='#f4f4f4';for(let i=6;i<122;i+=16)x.fillRect(i,2,9,28);return CT(c)})();
-const zebraM=new THREE.MeshBasicMaterial({map:zebraTex,transparent:true,depthWrite:false});
-const zHG=new THREE.PlaneGeometry(11.6,3.2).rotateX(-Math.PI/2),zVG=new THREE.PlaneGeometry(3.2,11.6).rotateX(-Math.PI/2);
-for(let k=0;k<=G;k++)for(let m=0;m<=G;m++){
-  const wE=eh(k-1,m),eE=eh(k,m),nE=ev(k,m-1)==1,sE=ev(k,m)==1;
-  if(!(wE||eE||nE||sE))continue;
-  const x=ln(k),z=ln(m),grp=CG[Math.min(k,G-1)*G+Math.min(m,G-1)];
-  const a=new THREE.Mesh(iG,plainM);a.position.set(x,.035,z);grp.add(a);
-  if(nE){const cw=new THREE.Mesh(zHG,zebraM);cw.position.set(x,.055,z-RW/2-2.1);grp.add(cw)}
-  if(sE){const cw=new THREE.Mesh(zHG,zebraM);cw.position.set(x,.055,z+RW/2+2.1);grp.add(cw)}
-  if(wE){const cw=new THREE.Mesh(zVG,zebraM);cw.position.set(x-RW/2-2.1,.055,z);grp.add(cw)}
-  if(eE){const cw=new THREE.Mesh(zVG,zebraM);cw.position.set(x+RW/2+2.1,.055,z);grp.add(cw)}
-  if(!(land(k-1,m-1)&&land(k,m-1)&&land(k-1,m)&&land(k,m)))slab(x,z,RW+1,RW+1);
-  RR.push([x-RW/2,x+RW/2,z-RW/2,z+RW/2,1]);
-}`,
-    "Fixed coastal intersections: crosswalks now only appear on actual land road arms (zero markings on sea)"
-  ));
-
-  // 8. Clear Central Shipping Channel Under Bridges (No Pillars in Shipping Lane)
-  run(src => replaceExact(
-    src,
-    "for(let s=20;s<L;s+=40){const y=c.prof(s);if(y>1.5)box(2.4,y+2.7,2.4,0x8a8a86,X,(y-5.3)/2,c.Z0+s)}",
-    "for(let s=25;s<L;s+=40){if(s>95&&s<L-95)continue;const y=c.prof(s);if(y>1.5)box(2.8,y+4.2,2.8,0xd4d8dc,X,(y-4.2)/2,c.Z0+s)}",
-    "Opened wide 210m clear shipping channel under every harbour bridge"
-  ));
-
-  // 9. Remove Random Ugly Half-Cylinder Street Tunnels
-  run(src => replaceBetween(
-    src,
-    "for(let q=0;q<2&&freeE.length;q++){const e=freeE[ri(freeE.length)],g=new THREE.Group(),len=B-RW-2;",
-    "g.position.set(e.x,0,e.z);if(!e.h)g.rotation.y=Math.PI/2;scene.add(g)}",
-    "// random mid-street cylinder tunnels removed for realistic city road layout",
-    "Removed random street half-cylinder tunnels"
-  ));
-
-  // 10. Big Outer City Islands (Zero Road Overlap), Safe-Lane Big Ships, Realistic Piers & Real Boardable 3D Ferries with Passengers
-  run(src => replaceBetween(
-    src,
-    "for(let q=0;q<26;q++){const a=q/26*TAU+rnd(0,.2),r=rnd(1500,2100)",
-    "function stepShips(dt){stepShuttles(dt);ships.forEach(s=>{s.g.position.x+=s.sp*dt;if(s.g.position.x>HW+90)s.g.position.x=-HW-90;if(s.g.position.x<-HW-90)s.g.position.x=HW+90;s.g.position.y=-.6+Math.sin(T*.8+s.ph)*.15;s.g.rotation.z=Math.sin(T*.6+s.ph)*.015})}",
-    `// Distant scenic mountains strictly outside archipelago
-for(let q=0;q<30;q++){const a=q/30*TAU+rnd(0,.15),r=rnd(2900,3700),h=rnd(220,460),c=new THREE.Mesh(new THREE.ConeGeometry(rnd(240,420),h,7),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(.36,.28,rnd(.46,.6)),fog:false}));c.position.set(r*Math.cos(a),h/2-40,r*Math.sin(a));scene.add(c)}
-
-// Safe-lane Big Ships (Container Ships & Luxury Cruise Liners) — mathematically guaranteed never to hit land or bridge pillars
-const ships=[];
-function mkBigShip(kind){
-  const g=new THREE.Group();
-  if(kind=='cruise'){
-    box(66,4.2,13,0xffffff,0,1.4,0,g);box(62,1.6,12.2,0x0b3b75,0,-1.1,0,g);
-    box(52,3.4,11.8,0xf6f8fa,0,5.1,0,g);box(42,3.2,10.6,0xffffff,2,8.3,0,g);box(26,2.8,9.2,0xf6f8fa,6,11.2,0,g);
-    box(50,.9,12.05,0x193855,0,5.2,0,g);box(40,.9,10.85,0x193855,2,8.4,0,g);box(24,.8,9.45,0x193855,6,11.3,0,g);
-    box(7,4.2,4.5,0xc8102e,-8,14.2,0,g);box(7.4,.7,4.8,0x1a1a1a,-8,16.2,0,g);
-    box(10,.25,5.5,0x27b5e8,-16,6.9,0,g);
-  }else{
-    box(62,5.6,12.5,0x1e2633,0,1.2,0,g);box(60,1.8,11.8,0xa62620,0,-1.6,0,g);box(60,.35,11.6,0x7c2d23,0,4.1,0,g);
-    const cols=[0xd63031,0x0984e3,0xfdcb6e,0x00b894,0xe17055,0x636e72];
-    for(let k=0;k<5;k++)for(let l=0;l<3;l++){const st=1+ri(3);for(let h=0;h<st;h++)box(9.2,2.5,3.1,cols[ri(cols.length)],-19+k*9.6,5.4+h*2.55,-3.3+l*3.3,g)}
-    box(7.5,11.5,10.5,0xf2f4f7,23,9.2,0,g);box(3,2.2,11.5,0x1c2b3a,25.5,13.2,0,g);box(2.8,4,2.8,0xe67e22,20,16.2,0,g);
-  }
-  const wake=new THREE.Mesh(new THREE.PlaneGeometry(24,8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false}));
-  wake.position.set(-42,-1.65,0);g.add(wake);
-  scene.add(g);return g;
-}
-{
-  const midZ=(ln(CR)+ln(CR+CW))/2;
-  // Harbour central deep-water shipping lanes (strictly inside middle 140m of the 400m harbour, clear of all piers & bridge towers)
-  [midZ-48,midZ,midZ+48].forEach((z,idx)=>{
-    const sp=(idx%2?1:-1)*rnd(5.5,8.5),g=mkBigShip(idx==1?'cruise':'cargo');
-    g.position.set(rnd(-HW-200,HW+200),-0.4,z);g.rotation.y=sp>0?0:Math.PI;
-    ships.push({g,sp,ph:rnd(0,6),minX:-HW-750,maxX:HW+750});
-  });
-  // Outer ocean shipping lanes far outside the city
-  [-HW-235,HW+235].forEach((z,idx)=>{
-    const sp=(idx?1:-1)*rnd(6.5,9.5),g=mkBigShip(idx?'cruise':'cargo');
-    g.position.set(rnd(-HW,HW),-0.4,z);g.rotation.y=sp>0?0:Math.PI;
-    ships.push({g,sp,ph:rnd(0,6),minX:-HW-950,maxX:HW+950});
-  });
-}
-
-// Big City Islands & Scenic Outer Islands (Mathematically guaranteed ZERO road overlap!) + Real Boardable 3D Ferries + Passengers
-const ISLS=[],PIERS=[],SHUT=[];
-function otherLand(x,z){
-  for(const p of PIERS){
-    const dx=x-p.x,dz=z-p.z,al=dx*p.dx+dz*p.dz,ac=-dx*p.dz+dz*p.dx;
-    if(Math.abs(al)<p.hl+0.8&&Math.abs(ac)<p.hw+0.8)return p.y;
-  }
-  for(const I of ISLS){
-    const dx=x-I.x,dz=z-I.z;
-    if(Math.abs(dx)>I.rad*1.25||Math.abs(dz)>I.rad*1.25)continue;
-    const c=Math.cos(I.rot),sn=Math.sin(I.rot),lx=dx*c-dz*sn,lz=dx*sn+dz*c,u=lx/I.rad,v=lz/(I.rad*I.kz),r2=u*u+v*v;
-    if(r2<.96){
-      if(I.city&&r2<.62)return 1.25;
-      const t=Math.max(0,1-r2);
-      return Math.max(0.25, -1.2 + I.h*1.6*Math.sqrt(t));
-    }
-  }
-  return null;
-}
-function isleBlock(x,z){
-  for(const I of ISLS){
-    if(Math.abs(x-I.x)>I.rad*1.25||Math.abs(z-I.z)>I.rad*1.25)continue;
-    for(const o of I.obs){
-      if(o.w){if(Math.abs(x-o.x)<o.w/2+0.8&&Math.abs(z-o.z)<o.d/2+0.8)return true}
-      else if(Math.hypot(x-o.x,z-o.z)<o.r)return true;
-    }
-  }
-  return false;
-}
-
-const pileG=new THREE.CylinderGeometry(.32,.32,4.2,8),pileM=M(0x4b3b2c);
-const ferryWoodM=new THREE.MeshLambertMaterial({color:0xb88b58});
-function mkBoardableFerry(routeName){
-  const g=new THREE.Group();
-  // Hull (34m long along Z, 10m wide along X)
-  box(9.6,2.8,32,0x146b42,0,0.4,0,g);
-  box(9.2,1.2,30.5,0xa02820,0,-1.1,0,g);
-  // Bow & stern taper blocks
-  box(7.2,2.8,2.4,0x146b42,0,0.4,16.6,g);box(7.2,2.8,2.4,0x146b42,0,0.4,-16.6,g);
-  // Lower deck walkable floor (local y = 1.85)
-  box(9.4,.22,31.5,ferryWoodM,0,1.76,0,g);
-  // Lower deck side railings & boarding gangway openings (z in -3.5..+3.5 open)
-  [-1,1].forEach(sd=>{
-    box(.18,1.1,11.5,0xffffff,sd*4.6,2.4,-9.5,g);
-    box(.18,1.1,11.5,0xffffff,sd*4.6,2.4,9.5,g);
-    // Gangway safety chains/posts
-    box(.2,1.2,.2,0xe5b800,sd*4.6,2.45,-3.6,g);box(.2,1.2,.2,0xe5b800,sd*4.6,2.45,3.6,g);
-    // Lifebuoys
-    box(.15,.7,.7,0xff4d2a,sd*4.72,2.5,7,g);box(.15,.7,.7,0xff4d2a,sd*4.72,2.5,-7,g);
-  });
-  box(9.4,1.1,.18,0xffffff,0,2.4,15.6,g);box(9.4,1.1,.18,0xffffff,0,2.4,-15.6,g);
-  // Cabin pillars supporting upper deck
-  [-1,1].forEach(sd=>{[-11,-5,5,11].forEach(z=>box(.28,3.0,.28,0xf2f2f2,sd*4.3,3.35,z,g))});
-  // Upper deck floor (local y = 4.85) with stair cutout on starboard (x > 2.3, z in -4.5..1.5)
-  box(6.8,.22,28,ferryWoodM,-1.2,4.76,0,g);
-  box(2.6,.22,12.5,ferryWoodM,3.4,4.76,7.75,g);
-  box(2.6,.22,9.5,ferryWoodM,3.4,4.76,-9.25,g);
-  // Staircase from lower deck (y=1.85, z=-4.5) to upper deck (y=4.85, z=1.5)
-  for(let st=0;st<10;st++)box(1.7,.16,.62,0x7d5a38,3.35,1.95+st*.3,-4.2+st*.58,g);
-  // Upper deck railings & canopy
-  [-1,1].forEach(sd=>box(.14,1.05,27.5,0xffffff,sd*4.5,5.4,0,g));
-  box(9.2,1.05,.14,0xffffff,0,5.4,13.8,g);box(9.2,1.05,.14,0xffffff,0,5.4,-13.8,g);
-  box(8.8,.22,20,0xf8fafc,0,7.55,-1.5,g);box(9.0,.28,20.2,0x146b42,0,7.72,-1.5,g);
-  [-1,1].forEach(sd=>{[-10,-3,4,8].forEach(z=>box(.2,2.7,.2,0xdddddd,sd*4.1,6.2,z,g))});
-  // Wheelhouse at front upper deck
-  box(5.6,2.5,4.2,0xffffff,0,6.1,10.8,g);box(5.7,1.1,4.3,0x1b3048,0,6.5,10.85,g);
-  box(1.4,2.8,1.8,0x146b42,0,8.9,-5,g);box(1.5,.5,1.9,0xffc400,0,9.8,-5,g);
-  // Navigation lights (port red, starboard green)
-  box(.3,.3,.3,new THREE.MeshBasicMaterial({color:0xff2222}),-4.6,7.6,9.5,g);
-  box(.3,.3,.3,new THREE.MeshBasicMaterial({color:0x22ff55}),4.6,7.6,9.5,g);
-  // Name signboards on sides
-  const fSign=new THREE.MeshBasicMaterial({map:label('天星渡輪 SUNSHINE FERRY · '+routeName,512,64,'#146b42','#fff','bold 30px sans-serif'),side:2});
-  [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(11,1.1),fSign);p.position.set(sd*4.66,4.78,0);p.rotation.y=sd*Math.PI/2;g.add(p)});
-  // Walkable benches (both decks) + NPC passengers on board!
-  const seats=[];
-  [-1,1].forEach(sd=>{
-    [-10,-6.5,6.5,10].forEach(z=>{
-      box(.9,.48,2.4,0x1b6ea5,sd*3.3,2.08,z,g);box(.15,.55,2.4,0x124d75,sd*3.75,2.5,z,g);
-      seats.push({x:sd*3.25,y:2.35,z,rot:sd>0?-Math.PI/2:Math.PI/2});
-    });
-    [-9.5,-5.5,-1.5,2.5,6.5].forEach(z=>{
-      if(sd>0&&z>-4.8&&z<2.2)return;
-      box(.9,.48,2.4,0x1b6ea5,sd*3.2,5.08,z,g);box(.15,.55,2.4,0x124d75,sd*3.65,5.5,z,g);
-      seats.push({x:sd*3.15,y:5.35,z,rot:sd>0?-Math.PI/2:Math.PI/2});
-    });
-  });
-  // Captain in wheelhouse
-  const cap=person(2);cap.position.set(0,4.88,10.4);cap.st='idle';g.add(cap);
-  // 8 animated NPC passengers riding on lower & upper decks!
-  const used=new Set();
-  for(let q=0;q<8;q++){
-    const idx=ri(seats.length);
-    if(used.has(idx))continue;used.add(idx);
-    const sp=seats[idx],p=person();
-    p.position.set(sp.x,sp.y-.85*p.scale.y,sp.z+rnd(-.5,.5));
-    p.rotation.y=sp.rot;p.st='sit';g.add(p);
-  }
-  for(let q=0;q<3;q++){
-    const p=person();p.position.set(rnd(-2.2,1.6),4.86,rnd(-9,6));p.rotation.y=rnd(0,TAU);p.st='idle';g.add(p);
-  }
-  const wake=new THREE.Mesh(new THREE.PlaneGeometry(8,18).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));
-  wake.position.set(0,-1.25,-22);g.add(wake);
-  scene.add(g);
-  return{g,seats};
-}
-
-function mkPier(sx,sz,dx,dz,len,y,name,destName){
-  const hl=len/2,hw=5.2,cx=sx+dx*hl,cz=sz+dz*hl,g=new THREE.Group();
-  g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dx,dz);scene.add(g);
-  // Concrete & timber pier deck
-  box(hw*2,.5,len,0xcfcfca,0,y,0,g);
-  box(hw*2-.8,.12,len-1,ferryWoodM,0,y+.28,0,g);
-  for(let k=0;k<=len;k+=7)[-1,1].forEach(sd=>{const c=new THREE.Mesh(pileG,pileM);c.position.set(sd*(hw-.4),y-2.1,-hl+k);g.add(c)});
-  // Railings (leave boarding gap on starboard side near tip)
-  box(.12,1.05,len,0x2c3e50,-hw,y+.78,0,g);
-  box(.12,1.05,len-14,0x2c3e50,hw,y+.78,-7,g);
-  box(hw*2,1.05,.12,0x2c3e50,0,y+.78,hl,g);
-  // Rubber fenders along berth side
-  for(let z=hl-14;z<hl-1;z+=3.2)box(.45,.9,1.2,0x1a1a1a,hw+.22,y-.1,z,g);
-  // Covered Ferry Terminal Hall
-  box(7.6,4.2,12,0xeef2f6,-0.8,y+2.3,-hl+10,g);
-  box(8.8,.5,14,0x0d6efd,-0.8,y+4.6,-hl+10,g);
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(8.2,1.5),new THREE.MeshBasicMaterial({map:label('⛴ '+name+' · 往 '+destName,512,96,'#0a58ca','#fff','bold 30px sans-serif'),side:2}));
-  sg.position.set(-0.8,y+5.45,-hl+10);g.add(sg);
-  const sg2=sg.clone();sg2.rotation.y=Math.PI;sg2.position.z=-hl+10.05;g.add(sg2);
-  // Waiting NPC passengers on pier!
-  for(let q=0;q<5;q++){
-    const p=person();p.position.set(rnd(-2.5,3.2),y+.34,rnd(-hl+17,hl-4));p.rotation.y=Math.PI/2;p.st='idle';g.add(p);
-  }
-  PIERS.push({x:cx,z:cz,dx,dz,hl,hw,y:y+.35,name,destName});
-  const rx=dz,rz=-dx;
-  // Berth center right alongside starboard boarding area of pier
-  const dockX=sx+dx*(len-7)+rx*(hw+5.4),dockZ=sz+dz*(len-7)+rz*(hw+5.4);
-  const landX=sx+dx*(len-7)+rx*(hw-2.0),landZ=sz+dz*(len-7)+rz*(hw-2.0);
-  return{
-    dock:{x:dockX,z:dockZ,name},
-    land:{x:landX,z:landZ,y:y+.35,name,dx,dz}
-  };
-}
-
-// Build 4 Big Outer City Islands + 5 Scenic Outer Islands — ALL strictly outside the city bounding box!
-{
-  const crown=new THREE.SphereGeometry(1.9,8,6),trunk=new THREE.CylinderGeometry(.22,.28,3.2,6),cM=M(0x278a42),tM=M(0x634326);
-  const citySpecs=[
-    {name:'陽光島 Sunshine Isle', x:0, z:-HW-460, rad:185, h:16, kz:.85, dir:[0,1], pierBase:[0,-HW]},
-    {name:'長洲 Cheung Chau', x:0, z:HW+460, rad:180, h:15, kz:.85, dir:[0,-1], pierBase:[0,HW]},
-    {name:'南丫島 Lamma Island', x:HW+470, z:-420, rad:175, h:17, kz:.9, dir:[-1,0], pierBase:[HW,-420]},
-    {name:'大嶼山灣 Lantau Bay', x:-HW-470, z:420, rad:180, h:17, kz:.9, dir:[1,0], pierBase:[-HW,420]}
-  ];
-  const wallCols=[0xf4efe6,0xe8f1f8,0xf8e9dc,0xe4f3e8,0xf6f0d8];
-  citySpecs.forEach((sp,idx)=>{
-    const I={x:sp.x,z:sp.z,rad:sp.rad,h:sp.h,kz:sp.kz,rot:0,obs:[],name:sp.name,city:true};
-    ISLS.push(I);
-    const g=new THREE.Group();g.position.set(sp.x,0,sp.z);scene.add(g);
-    // Sandy beach ring
-    const beach=new THREE.Mesh(new THREE.CylinderGeometry(sp.rad*.96,sp.rad*1.06,2.2,32),M(0xe6d3a7));
-    beach.scale.z=sp.kz;beach.position.y=-.8;g.add(beach);
-    // Lush island base & flat town plateau
-    const ht=padTex(1);ht.repeat.set(10,10);
-    const grass=new THREE.Mesh(new THREE.CylinderGeometry(sp.rad*.84,sp.rad*.95,1.8,28),new THREE.MeshLambertMaterial({map:ht}));
-    grass.scale.z=sp.kz;grass.position.y=.32;g.add(grass);
-    const plaza=new THREE.Mesh(new THREE.CylinderGeometry(sp.rad*.62,sp.rad*.65,.18,24),new THREE.MeshLambertMaterial({map:padTex(0)}));
-    plaza.scale.z=sp.kz;plaza.position.y=1.22;g.add(plaza);
-    // City island buildings (apartments, resort hotels, shops)
-    for(let bx=-2;bx<=2;bx++)for(let bz=-2;bz<=2;bz++){
-      if(bx==0&&bz==0)continue;
-      if(Math.abs(bx)==2&&Math.abs(bz)==2)continue;
-      const lx=bx*32+rnd(-3,3),lz=bz*28+rnd(-3,3);
-      if(Math.hypot(lx/sp.rad,lz/(sp.rad*sp.kz))>.52)continue;
-      const w=rnd(14,20),d=rnd(14,20),h=rnd(14,48);
-      const sm=sideMats[ri(5)];
-      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[sm,sm,roofMat,roofMat,sm,sm]);
-      m.position.set(lx,1.25+h/2,lz);g.add(m);
-      I.obs.push({x:sp.x+lx,z:sp.z+lz,w,d});
-    }
-    // Central landmark lighthouse / clock tower
-    const lh=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3.4,24,12),M(0xffffff));lh.position.set(0,13.2,0);g.add(lh);
-    const rb=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.7,3.5,12),M(0xd92638));rb.position.set(0,18,0);g.add(rb);
-    const lt=new THREE.Mesh(new THREE.SphereGeometry(2.0,10,8),new THREE.MeshBasicMaterial({color:0xffe484}));lt.position.set(0,26,0);g.add(lt);
-    I.obs.push({x:sp.x,z:sp.z,r:4});
-    // Island trees & strolling villagers
-    for(let k=0;k<28;k++){
-      const a=rnd(0,TAU),r=rnd(.64,.82),lx=Math.cos(a)*sp.rad*r,lz=Math.sin(a)*sp.rad*sp.kz*r;
-      const sc=rnd(1,1.6);
-      const tr=new THREE.Mesh(trunk,tM);tr.position.set(lx,1.2+1.5*sc,lz);tr.scale.setScalar(sc);g.add(tr);
-      const cr=new THREE.Mesh(crown,cM);cr.position.set(lx,1.2+4.2*sc,lz);cr.scale.setScalar(sc);g.add(cr);
-      I.obs.push({x:sp.x+lx,z:sp.z+lz,r:1.1*sc});
-    }
-    // Mainland Pier <-> Big City Island Pier + Real Boardable Ferry!
-    const d=sp.dir, mainStart=[sp.pierBase[0]-d[0]*7.5, sp.pierBase[1]-d[1]*7.5];
-    const pMain=mkPier(mainStart[0],mainStart[1],-d[0],-d[1],44,.95,'市區碼頭 City Pier',sp.name);
-    const isleEdgeX=sp.x+d[0]*sp.rad*.88, isleEdgeZ=sp.z+d[1]*sp.rad*sp.kz*.88;
-    const pIsle=mkPier(isleEdgeX,isleEdgeZ,d[0],d[1],44,.95,sp.name,'市區 City');
-    const fObj=mkBoardableFerry(sp.name);
-    const dist=Math.hypot(pMain.dock.x-pIsle.dock.x,pMain.dock.z-pIsle.dock.z);
-    SHUT.push({g:fObj.g,seats:fObj.seats,a:pMain.dock,b:pIsle.dock,pierA:pMain.land,pierB:pIsle.land,d:dist,t:idx*11,ph:rnd(0,6),docked:1,name:sp.name});
-  });
-
-  // Cross-Harbour Star Ferry connecting North City Island <-> South City Island right across the 400m harbour!
+const PATCHES = [
   {
-    const fx=ln(6); // cleanly between bridge k=3 and bridge k=10!
-    const pN=mkPier(fx,ln(CR)+7.5,0,1,42,.95,'中環碼頭 Central Pier','尖沙咀 TST');
-    const pS=mkPier(fx,ln(CR+CW)-7.5,0,-1,42,.95,'尖沙咀碼頭 TST Pier','中環 Central');
-    const fObj=mkBoardableFerry('維港天星 Star Ferry');
-    const dist=Math.hypot(pN.dock.x-pS.dock.x,pN.dock.z-pS.dock.z);
-    SHUT.push({g:fObj.g,seats:fObj.seats,a:pN.dock,b:pS.dock,pierA:pN.land,pierB:pS.land,d:dist,t:0,ph:0,docked:1,name:'維港渡輪 Star Ferry'});
-  }
-
-  // 6 Additional Scenic Green Outer Islands (Strictly outside city & non-overlapping)
-  const scenic=[
-    {name:'坪洲 Peng Chau',x:HW+480,z:420,rad:115},
-    {name:'東龍洲 Tung Lung',x:-HW-480,z:-420,rad:125},
-    {name:'蒲台島 Po Toi',x:720,z:HW+480,rad:105},
-    {name:'喜靈洲 Hei Ling',x:-720,z:HW+480,rad:110},
-    {name:'馬灣 Ma Wan',x:-720,z:-HW-480,rad:120},
-    {name:'青洲 Green Island',x:720,z:-HW-480,rad:100}
-  ];
-  scenic.forEach(sc=>{
-    const I={x:sc.x,z:sc.z,rad:sc.rad,h:sc.rad*.28,kz:.88,rot:rnd(0,TAU),obs:[],name:sc.name,city:false};
-    ISLS.push(I);
-    const g=new THREE.Group();g.position.set(sc.x,-1.2,sc.z);g.rotation.y=I.rot;scene.add(g);
-    const ht=padTex(1);ht.repeat.set(6,4);
-    const m=new THREE.Mesh(new THREE.SphereGeometry(1,22,10),new THREE.MeshLambertMaterial({map:ht}));
-    m.scale.set(I.rad,I.h*2,I.rad*I.kz);g.add(m);
-    const sh=new THREE.Mesh(new THREE.CylinderGeometry(I.rad*.96,I.rad*1.05,1.6,20),M(0xe6d3a7));
-    sh.scale.z=I.kz;sh.position.y=-.2;g.add(sh);
-    for(let k=0;k<18;k++){
-      const a2=rnd(0,TAU),u=rnd(0,.78),lx=Math.cos(a2)*u*I.rad,lz=Math.sin(a2)*u*I.rad*I.kz,ly=I.h*2*Math.sqrt(Math.max(0,1-u*u))-.5;
-      const tr=new THREE.Mesh(trunk,tM);tr.position.set(lx,ly+1.4,lz);g.add(tr);
-      const cr=new THREE.Mesh(crown,cM);cr.position.set(lx,ly+4.0,lz);g.add(cr);
+    id: 'voice-imports',
+    name: '1. Auto-Wire FFmpeg, DAVE E2EE (@snazzah/davey) & Voice Diagnostics',
+    desc: 'Sets FFMPEG_PATH from ffmpeg-static and probes required 2026 Discord voice packages cleanly.',
+    apply(src) {
+      const anchor = `// Optional @discordjs/voice + play-dl support for live VC music streaming\nlet VoiceLib = null;\ntry {\n    VoiceLib = require('@discordjs/voice');\n} catch {\n    VoiceLib = null;\n}\n\nlet PlayDlLib = null;\ntry {\n    PlayDlLib = require('play-dl');\n} catch {\n    PlayDlLib = null;\n}`;
+      if (src.includes('VOICE_ENV_DIAG')) return { src, status: 'skip', msg: 'Already patched.' };
+      if (!src.includes(anchor)) return { src, status: 'skip', msg: 'Anchor not found.' };
+      return { src: src.replace(anchor, getTpl('tpl-voice-imports')), status: 'ok', msg: 'Added FFMPEG_PATH auto-wiring & VOICE_ENV_DIAG.' };
     }
-  });
-}
-
-function stepShuttles(dt){
-  SHUT.forEach(s=>{
-    const prevD=s.docked;
-    s.t+=dt;
-    const dockT=16, sailT=Math.max(14,s.d/14), cyc=2*(dockT+sailT), u=s.t%cyc;
-    let f=0, fw=1;
-    if(u<dockT){f=0;fw=1;s.docked=1;s.etaA=0;s.etaB=Math.ceil(dockT-u+sailT)}
-    else if(u<dockT+sailT){f=(u-dockT)/sailT;fw=1;s.docked=0;s.etaB=Math.ceil(dockT+sailT-u);s.etaA=Math.ceil(cyc-u)}
-    else if(u<2*dockT+sailT){f=1;fw=-1;s.docked=2;s.etaB=0;s.etaA=Math.ceil(2*dockT+sailT-u+sailT)}
-    else{f=1-(u-2*dockT-sailT)/sailT;fw=-1;s.docked=0;s.etaA=Math.ceil(cyc-u);s.etaB=Math.ceil(cyc-u+dockT+sailT)}
-    const e=f*f*(3-2*f);
-    s.g.position.set(s.a.x+(s.b.x-s.a.x)*e, -.48+Math.sin(T*1.6+s.ph)*.09, s.a.z+(s.b.z-s.a.z)*e);
-    const dx=(s.b.x-s.a.x)*fw, dz=(s.b.z-s.a.z)*fw;
-    s.g.rotation.order='YXZ';
-    s.g.rotation.y=Math.atan2(dx,dz);
-    s.g.rotation.z=Math.sin(T*1.1+s.ph)*.014;
-    s.g.updateMatrixWorld(true);
-    if(prevD&&!s.docked&&ply.onFerry===s){tone(145,.85,'sawtooth',.14);toast('⛴ 渡輪開出 Departing for '+(fw>0?s.pierB.name:s.pierA.name)+'!')}
-    if(!prevD&&s.docked&&ply.onFerry===s){tone(620,.35,'sine',.14);toast('⛴ 已泊岸 Arrived at '+(s.docked==1?s.pierA.name:s.pierB.name)+' · 行去船邊或按 F 落船')}
-  });
-}
-function stepShips(dt){
-  stepShuttles(dt);
-  ships.forEach(s=>{
-    s.g.position.x+=s.sp*dt;
-    if(s.g.position.x>s.maxX)s.g.position.x=s.minX;
-    if(s.g.position.x<s.minX)s.g.position.x=s.maxX;
-    s.g.position.y=-.45+Math.sin(T*.7+s.ph)*.14;
-    s.g.rotation.z=Math.sin(T*.55+s.ph)*.012;
-  });
-}`,
-    "Built 4 Big City Islands + 6 Scenic Islands (zero road overlap), safe-lane big ships, realistic piers & boardable 3D ferries with passengers"
-  ));
-
-  // 11. Retexture MTR Station Exterior, Mosaic Tile Interior & High-Res Realistic MTR Trains
-  run(src => replaceExact(
-    src,
-    "else if(kind=='mtr'){x.fillStyle='#f2f3f5';x.fillRect(0,0,256,128);x.fillStyle='#c8102e';x.fillRect(0,52,256,12);x.strokeStyle='rgba(0,0,0,.15)';for(let i=0;i<256;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke()}}",
-    `else if(kind=='mtr'){
-      x.fillStyle='#b8252a';x.fillRect(0,0,256,128);
-      for(let r=0;r<16;r++)for(let col=0;col<32;col++){
-        const l=38+((r*7+col*13)%9)-4;
-        x.fillStyle='hsl(356,66%,'+l+'%)';x.fillRect(col*8+1,r*8+1,6.5,6.5);
+  },
+  {
+    id: 'async-db',
+    name: '2. Non-Blocking Debounced Atomic Database Writer (Fixes Event-Loop Lag)',
+    desc: 'Replaces synchronous fs.writeFileSync in saveDB() with atomic async writes + safe sync flush on restart/exit.',
+    apply(src) {
+      const anchor = `function saveDB(data) {\n    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));\n}`;
+      if (src.includes('async function flushDBAsync()')) return { src, status: 'skip', msg: 'Already patched.' };
+      if (!src.includes(anchor)) return { src, status: 'skip', msg: 'saveDB anchor not found.' };
+      let out = src.replace(anchor, getTpl('tpl-savedb'));
+      const restartAnchor = `db.botState.lastShutdownReason = initiatedBy ? \`Manual restart by \${initiatedBy}\` : \`Process signal (\${signal})\`;\n    saveDB(db);`;
+      if (out.includes(restartAnchor)) {
+        out = out.replace(restartAnchor, restartAnchor.replace('saveDB(db);', 'saveDBSync(db);'));
       }
-      x.fillStyle='#f5f6f8';x.fillRect(0,0,256,18);x.fillStyle='#242830';x.fillRect(0,114,256,14);
-      x.fillStyle='rgba(255,255,255,.92)';x.fillRect(0,52,256,20);
-      x.fillStyle='#b8252a';x.font='bold 13px sans-serif';x.textAlign='center';x.textBaseline='middle';
-      x.fillText('港鐵 MTR · 荃灣綫 TSUEN WAN LINE',128,62);
-    }`,
-    "Retextured MTR station walls with authentic Hong Kong mosaic ceramic tiles"
-  ));
+      return { src: out, status: 'ok', msg: 'Upgraded saveDB() to debounced atomic async writer + sync shutdown flush.' };
+    }
+  },
+  {
+    id: 'async-png',
+    name: '3. Async Non-Blocking PNG Member Cards & Fast Pixel Engine',
+    desc: 'Replaces blocking zlib.deflateSync with async libuv zlib.deflate(level 1) and optimizes pixel math (~10x faster /rank & welcome cards).',
+    apply(src) {
+      if (src.includes('encodeRGBAtoPNGAsync')) return { src, status: 'skip', msg: 'Already patched.' };
+      const start = 'function encodeRGBAtoPNG(width, height, rgbaBuffer) {';
+      const end = '// ==========================================\n// 2B. PARLEY AI ENGINE';
+      const i1 = src.indexOf(start);
+      const i2 = src.indexOf(end);
+      if (i1 === -1 || i2 === -1 || i2 <= i1) return { src, status: 'skip', msg: 'PNG renderer block boundaries not found.' };
+      const out = src.slice(0, i1) + getTpl('tpl-png-engine') + '\n' + src.slice(i2);
+      return { src: out, status: 'ok', msg: 'Replaced PNG encoder & PurePixelCanvas with async non-blocking version.' };
+    }
+  },
+  {
+    id: 'music-engine',
+    name: '4. Overhaul VC Music Player (Fix 30s Cutoff, Instant Switch, DAVE E2EE, Auto-Reconnect)',
+    desc: 'Fixes AbortSignal.timeout(30000) killing streams, reuses VC connection on style switch, adds stale-session guards, Stage unsuppress & 3rd mirror URLs.',
+    apply(src) {
+      if (src.includes('openFirstWorkingStream')) return { src, status: 'skip', msg: 'Already patched.' };
+      const start = '// ==========================================\n// 2C. VOICE CHANNEL MUSIC PLAYER ENGINE\n// ==========================================';
+      const end = '// ==========================================\n// 3. IN-MEMORY CACHES & HELPERS\n// ==========================================';
+      const i1 = src.indexOf(start);
+      const i2 = src.indexOf(end);
+      if (i1 === -1 || i2 === -1 || i2 <= i1) return { src, status: 'skip', msg: 'Section 2C boundaries not found.' };
+      let out = src.slice(0, i1) + getTpl('tpl-music-engine') + '\n' + src.slice(i2);
+      const oldDiag = `                        if (!result.voiceReady) {\n                            const st = result.styleObj;\n                            return interaction.editReply({\n                                embeds: [new EmbedBuilder()\n                                    .setColor(0xf39c12)\n                                    .setTitle(\`\${st.emoji} Music Player — Package Setup Needed on Host\`)\n                                    .setDescription(\n                                        \`Selected Voice Channel: <#\${targetVc.id}>\\n\` +\n                                        \`Selected Style: **\${st.label}**\\n\\n\` +\n                                        \`To stream live audio into Discord Voice Channels on Wispbyte, add these packages to your \\\`package.json\\\` and restart:\\n\` +\n                                        '\`\`\`bash\\nnpm install @discordjs/voice prism-media ffmpeg-static\\n\`\`\`'\n                                    )]\n                            });\n                        }`;
+      if (out.includes(oldDiag)) {
+        out = out.replace(oldDiag, getTpl('tpl-music-diag-reply'));
+      }
+      return { src: out, status: 'ok', msg: 'Upgraded full Music Player engine + 2026 DAVE diagnostics.' };
+    }
+  },
+  {
+    id: 'cache-ratelimit',
+    name: '5. Wispbyte RAM Pruner, Cached Member Fetches & Channel Rename Rate-Limit Guard',
+    desc: 'Prevents 512MB OOM leaks and stops Discord\'s 10-minute channel rename rate-limit from freezing /serverstatus & startup.',
+    apply(src) {
+      let out = src;
+      let changes = 0;
+      const anchor = 'const recentBoostDedupe = new Map();';
+      if (!out.includes('function fetchMemberCached(') && out.includes(anchor)) {
+        out = out.replace(anchor, getTpl('tpl-cache-helpers'));
+        changes++;
+      }
+      const ssStart = 'async function updateServerStats(guild) {';
+      const ssEnd = 'async function createLockedStatusVoiceChannel(guild, categoryId, channelName) {';
+      const i1 = out.indexOf(ssStart);
+      const i2 = out.indexOf(ssEnd);
+      if (!out.includes('safeRenameChannel') && i1 !== -1 && i2 !== -1 && i2 > i1) {
+        out = out.slice(0, i1) + getTpl('tpl-serverstats-safe') + '\n' + out.slice(i2);
+        changes++;
+      }
+      if (!changes) return { src, status: 'skip', msg: 'Already patched or anchors not found.' };
+      return { src: out, status: 'ok', msg: `Applied ${changes} cache/rate-limit upgrades.` };
+    }
+  },
+  {
+    id: 'fast-boot',
+    name: '6. Instant Boot (Command Hash Caching + Non-Blocking Guild Init + Empty-VC Auto-Leave)',
+    desc: 'Skips redundant global slash-command PUT when unchanged, unblocks ClientReady, and auto-leaves empty VCs after 90s.',
+    apply(src) {
+      if (src.includes('db.botState.commandsHash')) return { src, status: 'skip', msg: 'Already patched.' };
+      const start = `        const rest = new REST({ version: '10' }).setToken(BOT_TOKEN);`;
+      const end = `            await sendModlog(guild, 'bot_lifecycle', lifecycleEmbed);\n        }\n    });`;
+      const i1 = src.indexOf(start);
+      const i2 = src.indexOf(end);
+      if (i1 === -1 || i2 === -1 || i2 <= i1) return { src, status: 'skip', msg: 'ClientReady block not found.' };
+      const out = src.slice(0, i1) + getTpl('tpl-client-ready') + src.slice(i2 + end.length);
+      return { src: out, status: 'ok', msg: 'Enabled command-hash boot caching, async startup & empty-VC auto-leave.' };
+    }
+  },
+  {
+    id: 'fast-interactions',
+    name: '7. Snappy Slash Commands & Buttons (Fix "Loading Sooo Long" & 3s Timeouts)',
+    desc: 'Defers card-rendering & moderation commands before heavy work, debounces giveaway UI edits, and unblocks modlog writes.',
+    apply(src) {
+      let out = src;
+      let count = 0;
 
-  run(src => replaceBetween(
-    src,
-    "function carSideTex(){",
-    "const carLeafMat=new THREE.MeshLambertMaterial({map:carLeafTex(),side:2});",
-    `function carSideTex(){
-  const[c,x]=cv(1024,435),g=x.createLinearGradient(0,0,0,435);
-  g.addColorStop(0,'#e8ecf0');g.addColorStop(.28,'#cfd6de');g.addColorStop(.52,'#eef2f6');g.addColorStop(.78,'#a9b2bc');g.addColorStop(1,'#7d8691');
-  x.fillStyle=g;x.fillRect(0,0,1024,435);
-  // Subtle stainless steel horizontal corrugation
-  for(let y=260;y<390;y+=5){x.fillStyle=y%10?'rgba(255,255,255,.16)':'rgba(0,0,0,.09)';x.fillRect(0,y,1024,2)}
-  // MTR red & dark blue livery stripe
-  x.fillStyle='#d21826';x.fillRect(0,286,1024,26);x.fillStyle='#0d2d6c';x.fillRect(0,312,1024,10);
-  x.fillStyle='#232830';x.fillRect(0,388,1024,47);
-  // Roof equipment band
-  x.fillStyle='#8c949e';x.fillRect(0,0,1024,26);x.fillStyle='#5c646e';for(let i=40;i<980;i+=180)x.fillRect(i,4,110,18);
-  // Rounded panoramic tinted windows with sky reflections
-  const wins=[[28,176],[330,694],[848,996]];
-  wins.forEach(a=>{
-    x.fillStyle='#101822';x.fillRect(a[0],84,a[1]-a[0],154);
-    const wg=x.createLinearGradient(a[0],84,a[0],238);wg.addColorStop(0,'rgba(120,175,220,.32)');wg.addColorStop(.5,'rgba(30,50,75,.25)');wg.addColorStop(1,'rgba(255,255,255,.1)');
-    x.fillStyle=wg;x.fillRect(a[0]+4,88,a[1]-a[0]-8,146);
-    x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.moveTo(a[0]+14,234);x.lineTo(a[0]+64,88);x.lineTo(a[0]+96,88);x.lineTo(a[0]+46,234);x.fill();
-    x.strokeStyle='#39414a';x.lineWidth=6;x.strokeRect(a[0],84,a[1]-a[0],154);
-  });
-  // Door pockets + LED route indicator above
-  [252,772].forEach(d=>{
-    x.fillStyle='#0b1016';x.fillRect(d-72,66,144,316);
-    x.strokeStyle='#f2c200';x.lineWidth=4;x.strokeRect(d-72,66,144,316);
-    x.fillStyle='#111';x.fillRect(d-44,44,88,16);x.fillStyle='#ff9f1a';x.fillRect(d-36,49,72,6);
-  });
-  // MTR emblem
-  x.fillStyle='#fff';x.beginPath();x.arc(512,352,24,0,6.3);x.fill();
-  x.fillStyle='#c8102e';x.font='bold 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',512,355);
-  return CT(c);
-}
-function carLeafTex(){
-  const[c,x]=cv(128,256),g=x.createLinearGradient(0,0,128,0);
-  g.addColorStop(0,'#cfd5dc');g.addColorStop(.5,'#eef2f6');g.addColorStop(1,'#aeb6c0');
-  x.fillStyle=g;x.fillRect(0,0,128,256);
-  x.fillStyle='#131c26';x.fillRect(16,20,96,144);
-  x.fillStyle='rgba(170,215,255,.22)';x.beginPath();x.moveTo(18,162);x.lineTo(64,22);x.lineTo(90,22);x.lineTo(44,162);x.fill();
-  x.strokeStyle='#434b54';x.lineWidth=5;x.strokeRect(16,20,96,144);
-  x.fillStyle='#d21826';x.fillRect(0,192,128,16);x.fillStyle='#0d2d6c';x.fillRect(0,208,128,6);
-  x.fillStyle='#f2c200';x.fillRect(118,0,10,256);
-  return CT(c);
-}
-function carInnerTex(){
-  const[c,x]=cv(256,256);x.fillStyle='#e9edf2';x.fillRect(0,0,256,256);
-  x.fillStyle='#fffef0';x.fillRect(0,0,256,24);
-  x.fillStyle='#1f55a5';x.fillRect(0,176,256,42);x.fillStyle='#e67e22';x.fillRect(180,176,76,42);
-  x.fillStyle='#bfc7d0';[42,128,214].forEach(px=>x.fillRect(px,0,6,256));
-  return CT(c);
-}
-function tunnelTex(){
-  const[c,x]=cv(512,128);x.fillStyle='#0d1118';x.fillRect(0,0,512,128);
-  x.fillStyle='#1a212d';for(let y=0;y<128;y+=16)x.fillRect(0,y,512,2);
-  for(let i=0;i<512;i+=64){x.fillStyle='#232b3a';x.fillRect(i,0,5,128)}
-  [64,320].forEach(px=>{const g=x.createRadialGradient(px,36,0,px,36,54);g.addColorStop(0,'rgba(255,244,200,.95)');g.addColorStop(1,'rgba(255,244,200,0)');x.fillStyle=g;x.fillRect(px-56,0,112,92)});
-  x.fillStyle='#364050';x.fillRect(0,92,512,8);
-  return CT(c);
-}
-function trainCeilTex(){
-  const[c,x]=cv(512,128);x.fillStyle='#edf0f4';x.fillRect(0,0,512,128);
-  x.fillStyle='#fffef2';x.fillRect(0,38,512,52);
-  x.strokeStyle='#c5ccd4';x.lineWidth=3;for(let i=0;i<512;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke()}
-  return CT(c);
-}
-function trainWallTex(){
-  const[c,x]=cv(1024,256),g=x.createLinearGradient(0,0,0,256);
-  g.addColorStop(0,'#e8edf2');g.addColorStop(.75,'#d4dbe3');g.addColorStop(1,'#9fa8b3');
-  x.fillStyle=g;x.fillRect(0,0,1024,256);
-  x.fillStyle='#d21826';x.fillRect(0,196,1024,10);x.fillStyle='#0d2d6c';x.fillRect(0,206,1024,5);
-  // Dynamic LED route map strip above windows
-  [[20,300],[420,610],[730,990]].forEach(a=>{
-    x.fillStyle='#101822';x.fillRect(a[0]+20,12,a[1]-a[0]-40,18);
-    for(let px=a[0]+34;px<a[1]-30;px+=26){x.fillStyle='#ffaa00';x.beginPath();x.arc(px,21,3.5,0,6.3);x.fill()}
-    x.clearRect(a[0],42,a[1]-a[0],114);
-    x.strokeStyle='#5a6573';x.lineWidth=6;x.strokeRect(a[0],42,a[1]-a[0],114);
-  });
-  return CT(c);
-}
-const carLeafMat=new THREE.MeshLambertMaterial({map:carLeafTex(),side:2});`,
-    "Retextured MTR trains (HD brushed steel body, livery, rounded tinted windows, interior route LEDs & tunnels)"
-  ));
+      // 7a. Giveaway join/leave instant ack
+      const gwOld = 'await updateGiveawayMessage(interaction.guild, gwId);';
+      if (out.includes(gwOld)) {
+        out = out.split(gwOld).join('scheduleGiveawayUpdate(interaction.guild, gwId);');
+        count++;
+      }
 
-  // 12. Hook Real Boardable 3D Ferry Controls into resetPly, stepPlayer, sitToggle, carAct, hintUpd, draw & mapBase
-  run(src => replaceExact(
-    src,
-    "function resetPly(){ply.isit=null;ply.ride=null;",
-    "function resetPly(){ply.isit=null;ply.ride=null;ply.onFerry=null;ply.fsit=null;",
-    "Added ferry state reset to resetPly()"
-  ));
+      // 7b. Cached member fetches in /rank & /userinfo & /mute & /kick & /unmute & /nick & /role
+      const fetchOld = 'await guild.members.fetch(targetUser.id).catch(() => null)';
+      if (out.includes(fetchOld)) {
+        out = out.split(fetchOld).join('await fetchMemberCached(guild, targetUser.id)');
+        count++;
+      }
 
-  run(src => replaceExact(
-    src,
-    "function stepPlayer(dt){if(ply.exitT>0)ply.exitT-=dt;if(!bus.ai||ply.mode=='car')return;if(ply.mode=='in'||ply.mode=='roof'){stepIn(dt);return}",
-    `function nearFerryDock(){
-  for(const s of SHUT){
-    if(s.docked==1&&Math.hypot(ply.x-s.pierA.x,ply.z-s.pierA.z)<11)return{s,side:1,pier:s.pierA};
-    if(s.docked==2&&Math.hypot(ply.x-s.pierB.x,ply.z-s.pierB.z)<11)return{s,side:2,pier:s.pierB};
+      // 7c. Defer /welcome before PNG card generation
+      const welcomeAnchor = `if (commandName === 'welcome') {\n                if (!hasPerm(member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, 'Manage Server');\n                const ch = interaction.options.getChannel('channel');`;
+      if (out.includes(welcomeAnchor) && !out.includes("if (commandName === 'welcome') {\n                if (!hasPerm(member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, 'Manage Server');\n                await interaction.deferReply();")) {
+        const wIdx = out.indexOf(welcomeAnchor);
+        const wEnd = out.indexOf("if (commandName === 'moddm')", wIdx);
+        if (wEnd > wIdx) {
+          let seg = out.slice(wIdx, wEnd);
+          seg = seg.replace(welcomeAnchor, `if (commandName === 'welcome') {\n                if (!hasPerm(member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, 'Manage Server');\n                await interaction.deferReply();\n                const ch = interaction.options.getChannel('channel');`);
+          seg = seg.replace('return interaction.reply({\n                    content: `✅ Channel Welcome/Leave', 'return interaction.editReply({\n                    content: `✅ Channel Welcome/Leave');
+          out = out.slice(0, wIdx) + seg + out.slice(wEnd);
+          count++;
+        }
+      }
+
+      // 7d. Defer /levelmsg before PNG card generation
+      const lvlAnchor = `if (commandName === 'levelmsg') {\n                if (!hasPerm(member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, 'Manage Server');\n                gData.settings.levelUpEnabled`;
+      if (out.includes(lvlAnchor)) {
+        const lIdx = out.indexOf(lvlAnchor);
+        const lEnd = out.indexOf("if (commandName === 'autorole')", lIdx);
+        if (lEnd > lIdx) {
+          let seg = out.slice(lIdx, lEnd);
+          seg = seg.replace(lvlAnchor, `if (commandName === 'levelmsg') {\n                if (!hasPerm(member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, 'Manage Server');\n                await interaction.deferReply();\n                gData.settings.levelUpEnabled`);
+          seg = seg.replace('return interaction.reply({\n                    content: `✅ Leveling settings updated!', 'return interaction.editReply({\n                    content: `✅ Leveling settings updated!');
+          out = out.slice(0, lIdx) + seg + out.slice(lEnd);
+          count++;
+        }
+      }
+
+      // 7e. Defer /purge & ticket_open
+      const purgeAnchor = `if (commandName === 'purge') {\n                if (!hasPerm(member, PERM_MANAGE_MSGS)) return denyMissingPerm(interaction, 'Manage Messages');\n                const amount = interaction.options.getInteger('amount');`;
+      if (out.includes(purgeAnchor)) {
+        const pIdx = out.indexOf(purgeAnchor);
+        const pEnd = out.indexOf("if (commandName === 'slowmode')", pIdx);
+        if (pEnd > pIdx) {
+          let seg = out.slice(pIdx, pEnd);
+          seg = seg.replace(purgeAnchor, `if (commandName === 'purge') {\n                if (!hasPerm(member, PERM_MANAGE_MSGS)) return denyMissingPerm(interaction, 'Manage Messages');\n                await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n                const amount = interaction.options.getInteger('amount');`);
+          seg = seg.replace('return interaction.reply({ content: `🧹 Deleted **${deleted.size}** messages.`, flags: MessageFlags.Ephemeral });', 'return interaction.editReply({ content: `🧹 Deleted **${deleted.size}** messages.` });');
+          out = out.slice(0, pIdx) + seg + out.slice(pEnd);
+          count++;
+        }
+      }
+
+      // 7f. Non-blocking sendModlog inside moderation commands (/warn, /mute, /kick)
+      const modLogBlocking = "await sendModlog(guild, 'moderation', new EmbedBuilder()";
+      if (out.includes(modLogBlocking)) {
+        out = out.split(modLogBlocking).join("void sendModlog(guild, 'moderation', new EmbedBuilder()");
+        count++;
+      }
+
+      // 7g. Re-entrancy guard on 3s & 60s background loops
+      const loop3s = 'setInterval(async () => {\n    const now = Date.now();';
+      if (out.includes(loop3s) && !out.includes('_coreTickBusy')) {
+        out = out.replace(loop3s, 'let _coreTickBusy = false;\nsetInterval(async () => {\n    if (_coreTickBusy) return;\n    _coreTickBusy = true;\n    try {\n    const now = Date.now();');
+        const loop3sEnd = '}, 3000);\n\n// Enhanced Voice XP loop';
+        if (out.includes(loop3sEnd)) {
+          out = out.replace(loop3sEnd, '    } finally { _coreTickBusy = false; }\n}, 3000);\n\n// Enhanced Voice XP loop');
+          count++;
+        }
+      }
+
+      const loopVoice = '// Enhanced Voice XP loop\nsetInterval(async () => {';
+      if (out.includes(loopVoice) && !out.includes('_voiceXpBusy')) {
+        out = out.replace(loopVoice, '// Enhanced Voice XP loop\nlet _voiceXpBusy = false;\nsetInterval(async () => {\n    if (_voiceXpBusy) return;\n    _voiceXpBusy = true;\n    try {');
+        const loopVoiceEnd = '}, 60 * 1000);\n\n// Refresh Server Stats';
+        if (out.includes(loopVoiceEnd)) {
+          out = out.replace(loopVoiceEnd, '    } finally { _voiceXpBusy = false; }\n}, 60 * 1000);\n\n// Refresh Server Stats');
+          count++;
+        }
+      }
+
+      if (!count) return { src, status: 'skip', msg: 'Already patched or anchors not found.' };
+      return { src: out, status: 'ok', msg: `Applied ${count} interaction & scheduler responsiveness optimizations.` };
+    }
+  },
+  {
+    id: 'wispbyte-http',
+    name: '8. Wispbyte HTTP Dashboard Port/Host Safety (Auto-Scan Bottom Half)',
+    desc: 'If your file starts an HTTP dashboard server, ensures it binds 0.0.0.0 and respects SERVER_PORT / PORT.',
+    apply(src) {
+      // Conservative regex: only adjusts .listen(port) when not already passing '0.0.0.0'
+      const listenRe = /\.listen\(\s*([a-zA-Z0-9_.$]+)\s*,\s*\(\s*\)\s*=>/g;
+      let hits = 0;
+      const out = src.replace(listenRe, (full, portExpr) => {
+        hits++;
+        return `.listen(Number(process.env.SERVER_PORT || process.env.PORT || ${portExpr}), '0.0.0.0', () =>`;
+      });
+      if (!hits) return { src, status: 'skip', msg: 'No un-bound .listen(port, () =>) pattern found (already binds host or no HTTP server).' };
+      return { src: out, status: 'ok', msg: `Updated ${hits} HTTP server .listen() call(s) to bind 0.0.0.0 with Wispbyte SERVER_PORT fallback.` };
+    }
   }
-  return null;
-}
-function nearAnyPier(){
-  for(const s of SHUT){
-    if(Math.hypot(ply.x-s.pierA.x,ply.z-s.pierA.z)<12)return{s,side:1,pier:s.pierA,eta:s.etaA};
-    if(Math.hypot(ply.x-s.pierB.x,ply.z-s.pierB.z)<12)return{s,side:2,pier:s.pierB,eta:s.etaB};
+];
+
+let rawSource = '';
+let patchedSource = '';
+let originalFilename = 'index.js';
+
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileInfo = document.getElementById('fileInfo');
+const btnPatch = document.getElementById('btnPatch');
+const btnDownload = document.getElementById('btnDownload');
+const btnCopy = document.getElementById('btnCopy');
+const patchList = document.getElementById('patchList');
+const logOut = document.getElementById('logOut');
+const summary = document.getElementById('summary');
+
+function renderPatchList(statuses = {}) {
+  patchList.innerHTML = '';
+  for (const p of PATCHES) {
+    const st = statuses[p.id];
+    const badgeClass = !st ? 'b-wait' : st.status === 'ok' ? 'b-ok' : st.status === 'err' ? 'b-err' : 'b-skip';
+    const badgeText = !st ? 'Ready' : st.status === 'ok' ? 'Applied' : st.status === 'err' ? 'Error' : 'Skipped';
+    const div = document.createElement('div');
+    div.className = 'patch-item';
+    div.innerHTML = `
+      <label>
+        <input type="checkbox" data-pid="${p.id}" checked />
+        <span><strong>${p.name}</strong><span class="patch-desc">${p.desc}</span></span>
+      </label>
+      <span class="badge ${badgeClass}">${badgeText}</span>
+    `;
+    patchList.appendChild(div);
   }
-  return null;
 }
-function boardRealFerry(s){
-  if(!pay(10)){toast('唔夠錢 Not enough money ($10)');return}
-  ply.onFerry=s;ply.fsit=null;ply.inBus=false;ply.fx=0;ply.fy=1.85;ply.fz=0;lookY=0;lookP=0;
-  tone(1400,.14);toast('⛴ 已上船 Boarded '+s.name+' (−HK$10) · 可行上上層甲板或按 C 坐低');
-}
-function leaveRealFerry(){
-  const s=ply.onFerry;if(!s||!s.docked){toast('渡輪航行中，泊岸先落得船 Wait until docked!');return}
-  const p=s.docked==1?s.pierA:s.pierB;
-  ply.onFerry=null;ply.fsit=null;ply.x=p.x;ply.z=p.z;ply.y=p.y;ply.exitT=2.2;
-  lookY=Math.atan2(-p.dx,-p.dz);lookP=0;tone(700,.12);toast('⛴ 已落船 Disembarked at '+p.name);
-}
-function stepPlayer(dt){if(ply.exitT>0)ply.exitT-=dt;if(!bus.ai||ply.mode=='car')return;
- if(ply.onFerry){
-   const s=ply.onFerry,run=K.run&&!ply.lock&&ply.stam>0&&!ply.fsit;
-   if(run){ply.stam-=dt;if(ply.stam<=0){ply.stam=0;ply.lock=true}}else{ply.stam=Math.min(5,ply.stam+dt*.7);if(ply.lock&&ply.stam>1.5)ply.lock=false}
-   if(ply.fsit)return;
-   const mf=(K.gas?1:0)-(K.brk?1:0)-joy.y,mr=(K.right?1:0)-(K.left?1:0)+joy.x,m=Math.hypot(mf,mr);
-   if(m>=.08){
-     const sp=(run?4.6:1.9)*dt/Math.max(1,m),sn=Math.sin(lookY),cs=Math.cos(lookY);
-     const nx=Math.max(-4.35,Math.min(4.35,ply.fx+(mf*sn-mr*cs)*sp));
-     const nz=Math.max(-13.2,Math.min(13.2,ply.fz+(mf*cs+mr*sn)*sp));
-     const up=ply.fy>3.4;
-     if(!(up&&nz>8.2&&Math.abs(nx)<3.1)){
-       ply.fx=nx;ply.fz=nz;
-       if(ply.fx>2.3&&ply.fz>-4.6&&ply.fz<1.6){ply.fy=1.85+Math.max(0,Math.min(1,(ply.fz+4.5)/6))*3.0}
-       else ply.fy=up?4.85:1.85;
-     }
-     if(s.docked&&ply.fy<2.5&&Math.abs(ply.fx)>4.05&&Math.abs(ply.fz)<3.5&&ply.exitT<=0)leaveRealFerry();
-   }
-   return;
- }
- if(ply.mode=='in'||ply.mode=='roof'){stepIn(dt);return}`,
-    "Added real 3D moving ferry deck walking, upper-deck stairs & seamless gangway boarding/disembarking"
-  ));
+renderPatchList();
 
-  run(src => replaceExact(
-    src,
-    "function sitToggle(){if(!bus.ai||ply.mode=='car')return;",
-    `function sitToggle(){if(!bus.ai||ply.mode=='car')return;
- if(ply.onFerry){
-   if(ply.fsit){ply.fsit=null;return}
-   let best=null,bd=2.4;
-   for(const sp of ply.onFerry.seats){if(Math.abs(sp.y-ply.fy)<1.2){const d=Math.hypot(sp.x-ply.fx,sp.z-ply.fz);if(d<bd){bd=d;best=sp}}}
-   if(best){ply.fsit=best;ply.fx=best.x;ply.fy=best.y-.45;ply.fz=best.z;lookY=best.rot;tone(320,.08,'triangle',.08)}else toast('行近船上長櫈按 C 坐低 Walk near a ferry bench to sit');
-   return;
- }`,
-    "Enabled sitting on real 3D ferry benches (lower & upper sun decks)"
-  ));
-
-  run(src => replaceExact(
-    src,
-    "function carAct(){if(!bus.ai)return;if(ply.mode=='in'){intAct();return}if(ply.mode=='roof'){roofAct();return}if(ply.mode=='walk'&&!ply.inBus){const nd=nearDoor();if(nd){enterBuilding(nd);return}}",
-    `function carAct(){if(!bus.ai)return;
- if(ply.onFerry){leaveRealFerry();return}
- if(ply.mode=='in'){intAct();return}if(ply.mode=='roof'){roofAct();return}
- if(ply.mode=='walk'&&!ply.inBus){
-   const nf=nearFerryDock();if(nf){boardRealFerry(nf.s);return}
-   const np=nearAnyPier();if(np){toast('⛴ 渡輪航行中，約 '+np.eta+' 秒後泊岸 · Ferry arriving in '+np.eta+'s');return}
-   const nd=nearDoor();if(nd){enterBuilding(nd);return}
- }`,
-    "Connected F key / button to real 3D ferry boarding & disembarking at piers"
-  ));
-
-  run(src => replaceExact(
-    src,
-    "if(bus.ai&&(ply.mode=='in'||ply.mode=='roof'))h=intHint();else if(bus.ai){",
-    `if(bus.ai&&ply.onFerry){const s=ply.onFerry;h=ply.fsit?'C 起身 Stand up · 欣賞海景 Enjoy the view':s.docked?'⛴ 已泊岸 ('+(s.docked==1?s.pierA.name:s.pierB.name)+') · 按 F 或行去船邊落船':'⛴ 渡輪航行中 · 可行去上層甲板 / C 坐低';}
- else if(bus.ai&&(ply.mode=='in'||ply.mode=='roof'))h=intHint();else if(bus.ai){`,
-    "Added live ferry boarding/sailing HUD hints"
-  ));
-
-  run(src => replaceExact(
-    src,
-    "h=nd?'行入門口進入 Walk in · '+DK[nd.kind]:nb?",
-    "const nf=nearFerryDock(),np=nearAnyPier();h=nf?'⛴ 渡輪已泊岸！按 F 上船 Board '+nf.s.name+' ($10)':np?'⛴ '+np.pier.name+' · 下一班渡輪 '+np.eta+' 秒到站':nd?'行入門口進入 Walk in · '+DK[nd.kind]:nb?",
-    "Added live pier arrival countdown & board prompt"
-  ));
-
-  run(src => replaceExact(
-    src,
-    "else if(ply.inBus){const p=ply.sit?[ply.sit.x,ply.sit.y+.68,ply.sit.z]:[ply.x,ply.y+1.6,ply.z];cam.position.copy(wpos(p[0],p[1],p[2]));cam.quaternion.copy(busG.quaternion).multiply(EU(lookP,Math.PI+lookY))}",
-    `else if(ply.onFerry){const fp=ply.onFerry.g.localToWorld(new THREE.Vector3(ply.fx,ply.fy+(ply.fsit?1.05:1.65),ply.fz));cam.position.copy(fp);cam.quaternion.copy(ply.onFerry.g.quaternion).multiply(EU(lookP,Math.PI+lookY))}
- else if(ply.inBus){const p=ply.sit?[ply.sit.x,ply.sit.y+.68,ply.sit.z]:[ply.x,ply.y+1.6,ply.z];cam.position.copy(wpos(p[0],p[1],p[2]));cam.quaternion.copy(busG.quaternion).multiply(EU(lookP,Math.PI+lookY))}`,
-    "Added smooth first-person camera tracking on moving 3D ferries"
-  ));
-
-  run(src => replaceExact(
-    src,
-    "for(let n=0;n<G*G;n++){const i=n/G|0,j=n%G;CG[n].visible=Math.hypot(cell(i)-cam.position.x,cell(j)-cam.position.z)<520}\n shelters.forEach(g=>g.visible=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z)<260);",
-    "for(let n=0;n<G*G;n++){const i=n/G|0,j=n%G;CG[n].visible=Math.hypot(cell(i)-cam.position.x,cell(j)-cam.position.z)<780}\n shelters.forEach(g=>g.visible=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z)<420);",
-    "Increased city & shelter view distance for panoramic bridge & ferry views"
-  ));
-
-  run(src => replaceExact(
-    src,
-    "STNS.forEach(q=>{x.fillStyle='#c8102e';x.beginPath();x.arc((q.x+HW)*sc,(q.z+HW)*sc,sz/42,0,6.3);x.fill();x.fillStyle='#fff';x.font='bold '+Math.round(sz/26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',(q.x+HW)*sc,(q.z+HW)*sc+1)});return c}",
-    "PIERS.forEach(p=>{x.fillStyle='#00e5ff';x.fillRect((p.x+HW)*sc-2.5,(p.z+HW)*sc-2.5,5,5)});STNS.forEach(q=>{x.fillStyle='#c8102e';x.beginPath();x.arc((q.x+HW)*sc,(q.z+HW)*sc,sz/42,0,6.3);x.fill();x.fillStyle='#fff';x.font='bold '+Math.round(sz/26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',(q.x+HW)*sc,(q.z+HW)*sc+1)});return c}",
-    "Added cyan ferry pier markers to minimap"
-  ));
-
-  logMsg(`--- Patch Summary: ${okCount}/${total} patches applied ---`, okCount === total ? 'ok' : 'err');
-  patchedHTML = s;
-  $('dl').style.display = 'inline-block';
-  $('play').style.display = 'inline-block';
+function loadFile(file) {
+  if (!file) return;
+  originalFilename = file.name || 'index.js';
+  const reader = new FileReader();
+  reader.onload = () => {
+    rawSource = String(reader.result || '').replace(/\r\n/g, '\n');
+    patchedSource = '';
+    const lines = rawSource.split('\n').length;
+    fileInfo.textContent = `Loaded "${originalFilename}" — ${lines.toLocaleString()} lines (${(rawSource.length / 1024).toFixed(1)} KB)`;
+    btnPatch.disabled = false;
+    btnDownload.disabled = true;
+    btnCopy.disabled = true;
+    summary.style.display = 'none';
+    renderPatchList();
+    logOut.textContent = `Ready to patch ${originalFilename}. Click "Apply Selected Patches".`;
+  };
+  reader.readAsText(file);
 }
 
-function handleFile(f){
-  if(!f) return;
-  const r = new FileReader();
-  r.onload = () => applyPatches(r.result);
-  r.readAsText(f);
-}
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('over');
+  loadFile(e.dataTransfer.files[0]);
+});
 
-$('file').onchange = e => handleFile(e.target.files[0]);
-const drop = $('drop');
-drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
-drop.ondragleave = () => drop.classList.remove('over');
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); };
+btnPatch.addEventListener('click', () => {
+  if (!rawSource) return;
+  const checked = new Set([...patchList.querySelectorAll('input[type=checkbox]:checked')].map(el => el.dataset.pid));
+  let cur = rawSource;
+  const statuses = {};
+  const logs = [];
+  let appliedCount = 0;
 
-$('dl').onclick = () => {
-  if(!patchedHTML) return;
+  for (const p of PATCHES) {
+    if (!checked.has(p.id)) {
+      statuses[p.id] = { status: 'skip', msg: 'Unchecked by user.' };
+      logs.push(`[SKIP] ${p.name} — unchecked`);
+      continue;
+    }
+    try {
+      const res = p.apply(cur);
+      cur = res.src;
+      statuses[p.id] = res;
+      if (res.status === 'ok') appliedCount++;
+      logs.push(`[${res.status.toUpperCase()}] ${p.name} — ${res.msg}`);
+    } catch (err) {
+      statuses[p.id] = { status: 'err', msg: err.message };
+      logs.push(`[ERROR] ${p.name} — ${err.message}`);
+    }
+  }
+
+  // Verify PARLEY_CONFIG was never altered
+  const cfgRe = /\/\/ === PARLEY_CONFIG_START ===[\s\S]*?\/\/ === PARLEY_CONFIG_END ===/;
+  const origCfg = rawSource.match(cfgRe)?.[0];
+  const newCfg = cur.match(cfgRe)?.[0];
+  if (origCfg && origCfg === newCfg) {
+    logs.push('\n[CHECK] PARLEY_CONFIG block verified 100% untouched.');
+  }
+
+  // Built-in JavaScript syntax validation (CommonJS)
+  let syntaxOk = true;
+  let syntaxErr = '';
+  try {
+    new Function(cur);
+    logs.push('[SYNTAX] JavaScript parse check PASSED (0 syntax errors).');
+  } catch (err) {
+    syntaxOk = false;
+    syntaxErr = err.message;
+    logs.push(`[SYNTAX ERROR] ${err.message}`);
+  }
+
+  patchedSource = cur;
+  // Update badges without losing checkbox state
+  for (const p of PATCHES) {
+    const row = patchList.querySelector(`input[data-pid="${p.id}"]`)?.closest('.patch-item');
+    const badge = row?.querySelector('.badge');
+    const st = statuses[p.id];
+    if (badge && st) {
+      badge.className = 'badge ' + (st.status === 'ok' ? 'b-ok' : st.status === 'err' ? 'b-err' : 'b-skip');
+      badge.textContent = st.status === 'ok' ? 'Applied' : st.status === 'err' ? 'Error' : 'Skipped';
+    }
+  }
+
+  summary.style.display = 'block';
+  if (syntaxOk) {
+    summary.className = 'status-bar ok';
+    summary.innerHTML = `✅ <strong>Patch Complete!</strong> Applied <strong>${appliedCount}/${PATCHES.length}</strong> patches • Syntax Verified (<strong>0 errors</strong>) • Output: <strong>${cur.split('\n').length.toLocaleString()} lines</strong> (${(cur.length / 1024).toFixed(1)} KB).`;
+    btnDownload.disabled = false;
+    btnCopy.disabled = false;
+  } else {
+    summary.className = 'status-bar err';
+    summary.innerHTML = `❌ <strong>Syntax Check Failed:</strong> <code>${syntaxErr}</code>. Review the log below before deploying.`;
+    btnDownload.disabled = false;
+    btnCopy.disabled = false;
+  }
+
+  logOut.textContent = logs.join('\n');
+});
+
+btnDownload.addEventListener('click', () => {
+  if (!patchedSource) return;
+  const blob = new Blob([patchedSource], { type: 'application/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([patchedHTML], {type:'text/html;charset=utf-8'}));
-  a.download = 'KMB_Sunshine_Islands_Patched.html';
+  a.href = url;
+  a.download = originalFilename.replace(/\.js$/i, '') + '-patched.js';
   a.click();
-};
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
-$('play').onclick = () => {
-  if(!patchedHTML) return;
-  const url = URL.createObjectURL(new Blob([patchedHTML], {type:'text/html;charset=utf-8'}));
-  window.open(url, '_blank');
-};
+btnCopy.addEventListener('click', async () => {
+  if (!patchedSource) return;
+  await navigator.clipboard.writeText(patchedSource);
+  btnCopy.textContent = '✅ Copied!';
+  setTimeout(() => { btnCopy.textContent = '📋 Copy Patched Code'; }, 1800);
+});
 </script>
 </body>
 </html>
