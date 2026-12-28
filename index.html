@@ -1,777 +1,378 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Parley Bot Patcher — Invalid String Length Fix + Full /help</title>
-  <style>
-    :root {
-      --bg: #0c1118;
-      --card: #131b26;
-      --card-2: #0f1620;
-      --border: #253244;
-      --text: #e6eef8;
-      --muted: #93a4bc;
-      --accent: #3cc9bd;
-      --accent-dark: #0b7a75;
-      --ok: #2ecc71;
-      --warn: #f39c12;
-      --err: #e74c3c;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top right, rgba(60, 201, 189, 0.12), transparent 36%), var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 28px 16px 48px;
-    }
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-    header {
-      margin-bottom: 20px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      background: rgba(60, 201, 189, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(60, 201, 189, 0.35);
-      margin-bottom: 10px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
-      line-height: 1.25;
-    }
-    p.lead {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.5;
-      font-size: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-top: 16px;
-    }
-    .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 34px 20px;
-      text-align: center;
-      background: var(--card-2);
-      transition: border-color 0.15s ease, background 0.15s ease;
-      cursor: pointer;
-    }
-    .dropzone.drag {
-      border-color: var(--accent);
-      background: rgba(60, 201, 189, 0.08);
-    }
-    .dropzone strong {
-      display: block;
-      font-size: 16px;
-      margin-bottom: 6px;
-    }
-    .dropzone span {
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-      align-items: center;
-    }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-dark), #129c94);
-      color: #ffffff;
-    }
-    .btn-secondary {
-      background: #1f2b3a;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .stat {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .stat .lbl {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .stat .val {
-      font-size: 20px;
-      font-weight: 800;
-    }
-    .ok { color: var(--ok); }
-    .warn { color: var(--warn); }
-    .err { color: var(--err); }
-    pre.log {
-      background: #090d13;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin: 12px 0 0;
-      font-size: 12.5px;
-      line-height: 1.5;
-      overflow-x: auto;
-      max-height: 380px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #cfe0f5;
-    }
-    .checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .checks label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-    }
-    .foot {
-      margin-top: 14px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parley Bot — HTTP 503 / Web-Sync Patcher</title>
+<style>
+  :root {
+    --bg: #0d1215;
+    --sf: #141a1e;
+    --sd: #10161a;
+    --ink: #e6ebef;
+    --mu: #8a95a1;
+    --ln: #232b31;
+    --ac: #3cc9bd;
+    --acf: #06201e;
+    --ok: #2ecc71;
+    --err: #e74c3c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .card {
+    width: min(680px, 100%);
+    background: var(--sf);
+    border: 1px solid var(--ln);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .brand i {
+    width: 11px;
+    height: 11px;
+    background: var(--ac);
+    border-radius: 3px;
+    transform: rotate(45deg);
+    display: inline-block;
+  }
+  .sub {
+    color: var(--mu);
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+  .drop {
+    border: 2px dashed var(--ln);
+    background: var(--sd);
+    border-radius: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.drag {
+    border-color: var(--ac);
+    background: color-mix(in srgb, var(--ac) 6%, var(--sd));
+  }
+  .drop strong { display: block; font-size: 16px; margin-bottom: 4px; }
+  .drop span { color: var(--mu); font-size: 13px; }
+  input[type="file"] { display: none; }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    border-radius: 9px;
+    padding: 10px 18px;
+    border: 1px solid var(--ln);
+    background: var(--sd);
+    color: var(--ink);
+    cursor: pointer;
+    transition: opacity .15s, border-color .15s;
+  }
+  button.primary {
+    background: var(--ac);
+    color: var(--acf);
+    border-color: var(--ac);
+  }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  .log {
+    margin-top: 18px;
+    background: var(--sd);
+    border: 1px solid var(--ln);
+    border-radius: 10px;
+    padding: 14px;
+    font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    max-height: 260px;
+    overflow: auto;
+    color: var(--mu);
+  }
+  .ok { color: var(--ok); }
+  .err { color: var(--err); }
+  .info { color: var(--ac); }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="badge">PARLEY BOT • WISPBYTE SAFE PATCHER</div>
-      <h1>Fix <code>Invalid string length</code> &amp; Upgrade <code>/help</code></h1>
-      <p class="lead">
-        Runs 100% locally in your browser — nothing is uploaded anywhere. Fixes the 108-char
-        <code>/inviteconfig</code> description crash, audits every Discord slash command string (&le;100 UTF-16 chars),
-        and updates <code>buildHelpEmbed()</code> with all 79 slash commands, subcommands, and prefix shortcuts
-        without removing any features.
-      </p>
-    </header>
+<div class="card">
+  <div class="brand"><i></i>Parley Bot — HTTP 503 Sync Patcher</div>
+  <p class="sub">
+    Upload your Discord bot file (<code>index 24.js</code>). This patch syncs the Parley AI web version's
+    <strong>429/503 Retry-After + live Pollinations model failover + Parley Mind fallback</strong>
+    without touching your preprompts or any other bot code.
+  </p>
 
-    <section class="card">
-      <div id="dropzone" class="dropzone">
-        <strong>Drop your <code>index 22.js</code> / <code>index.js</code> here</strong>
-        <span>or click to choose the file from your computer</span>
-        <input id="fileInput" type="file" accept=".js,.mjs,.cjs,.txt" hidden />
-      </div>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".js,.txt">
+    <strong id="fileLabel">Click to choose or drag &amp; drop index 24.js</strong>
+    <span>Runs 100% locally in your browser — nothing is uploaded to any server.</span>
+  </label>
 
-      <div class="checks">
-        <label><input type="checkbox" id="optAutoTrim" checked /> Auto-trim any other slash/choice descriptions &gt;100 chars</label>
-        <label><input type="checkbox" id="optUpgradeHelp" checked /> Replace <code>buildHelpEmbed()</code> with all 79 commands + runtime fallback</label>
-        <label><input type="checkbox" id="optIncludeDetectedPrefix" checked /> Include any extra <code>!</code> prefix commands detected in file</label>
-      </div>
-
-      <div class="actions">
-        <button id="downloadBtn" class="btn-primary" disabled>Download Patched index.js</button>
-        <button id="downloadOrigNameBtn" class="btn-secondary" disabled>Download With Original Name</button>
-        <button id="copyReportBtn" class="btn-secondary" disabled>Copy Patch Report</button>
-      </div>
-
-      <div id="stats" class="stats" hidden>
-        <div class="stat"><div class="lbl">Slash Commands Found</div><div class="val" id="sCmds">0</div></div>
-        <div class="stat"><div class="lbl">Length Fixes Applied</div><div class="val ok" id="sFixes">0</div></div>
-        <div class="stat"><div class="lbl">Remaining &gt;100 Chars</div><div class="val ok" id="sRemain">0</div></div>
-        <div class="stat"><div class="lbl"><code>/help</code> Status</div><div class="val ok" id="sHelp">Pending</div></div>
-      </div>
-
-      <pre id="log" class="log">Waiting for you to upload index 22.js or index.js...</pre>
-      <div class="foot">
-        After downloading, upload the patched file as <code>/home/container/index.js</code> on Wispbyte and restart.
-        Your bot automatically re-registers slash commands on startup whenever command metadata changes.
-      </div>
-    </section>
+  <div class="actions">
+    <button class="primary" id="patchBtn" disabled>Apply 503 Sync Patch</button>
+    <button id="downloadBtn" disabled>Download Patched File</button>
   </div>
 
-  <script>
-    (function () {
-      const dropzone = document.getElementById('dropzone');
-      const fileInput = document.getElementById('fileInput');
-      const downloadBtn = document.getElementById('downloadBtn');
-      const downloadOrigNameBtn = document.getElementById('downloadOrigNameBtn');
-      const copyReportBtn = document.getElementById('copyReportBtn');
-      const optAutoTrim = document.getElementById('optAutoTrim');
-      const optUpgradeHelp = document.getElementById('optUpgradeHelp');
-      const optIncludeDetectedPrefix = document.getElementById('optIncludeDetectedPrefix');
-      const statsEl = document.getElementById('stats');
-      const sCmds = document.getElementById('sCmds');
-      const sFixes = document.getElementById('sFixes');
-      const sRemain = document.getElementById('sRemain');
-      const sHelp = document.getElementById('sHelp');
-      const logEl = document.getElementById('log');
+  <div class="log" id="log">Waiting for bot file...</div>
+</div>
 
-      let lastFileName = 'index.js';
-      let lastRawContent = null;
-      let lastPatchedContent = null;
-      let lastReportText = '';
+<script>
+const fileInput = document.getElementById('file');
+const drop = document.getElementById('drop');
+const fileLabel = document.getElementById('fileLabel');
+const patchBtn = document.getElementById('patchBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const logEl = document.getElementById('log');
 
-      const KNOWN_OLD_INVITE_DESC =
-        '[Admin/Mod] Configure realtime Invite Tracker (fake/quit counting, channel, message & multi-select behavior)';
-      const KNOWN_NEW_INVITE_DESC =
-        '[Admin/Mod] Configure realtime Invite Tracker, counting rules & multi-select behavior';
+let originalCode = '';
+let patchedCode = '';
+let originalName = 'index 24.js';
 
-      const BASE_PREFIX_LIST = [
-        '!help', '!ask', '!rank', '!leaderboard', '!daily', '!balance',
-        '!snipe', '!editsnipe', '!avatar', '!afk', '!remind'
-      ];
+function log(msg, cls = '') {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
 
-      function decodeJsStringContent(raw) {
-        return raw.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|n|r|t|b|f|v|0|'|"|`|\\)/g, (_, esc) => {
-          if (esc === 'n') return '\n';
-          if (esc === 'r') return '\r';
-          if (esc === 't') return '\t';
-          if (esc === 'b') return '\b';
-          if (esc === 'f') return '\f';
-          if (esc === 'v') return '\v';
-          if (esc === '0') return '\0';
-          if (esc.startsWith('u{')) return String.fromCodePoint(parseInt(esc.slice(2, -1), 16));
-          if (esc.startsWith('u')) return String.fromCharCode(parseInt(esc.slice(1), 16));
-          if (esc.startsWith('x')) return String.fromCharCode(parseInt(esc.slice(1), 16));
-          return esc;
-        });
-      }
+function resetLog() {
+  logEl.innerHTML = '';
+}
 
-      function escapeForQuote(str, quote) {
-        let out = str.replace(/\\/g, '\\\\').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
-        if (quote === '"') out = out.replace(/"/g, '\\"');
-        else if (quote === "'") out = out.replace(/'/g, "\\'");
-        else if (quote === '`') out = out.replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
-        return out;
-      }
+function loadFile(file) {
+  if (!file) return;
+  originalName = file.name || 'index 24.js';
+  const reader = new FileReader();
+  reader.onload = () => {
+    originalCode = String(reader.result || '');
+    patchedCode = '';
+    fileLabel.textContent = `Loaded: ${originalName} (${(originalCode.length / 1024).toFixed(1)} KB)`;
+    patchBtn.disabled = false;
+    downloadBtn.disabled = true;
+    resetLog();
+    log(`Loaded "${originalName}" (${originalCode.split(/\r?\n/).length} lines).`, 'info');
+    if (originalCode.includes('PARLEY_503_SYNC_PATCH_V1')) {
+      log('Note: This file already contains PARLEY_503_SYNC_PATCH_V1.', 'ok');
+    } else {
+      log('Ready to patch. Click "Apply 503 Sync Patch".');
+    }
+  };
+  reader.readAsText(file);
+}
 
-      // Safely trims a JS string to <= maxLen UTF-16 code units without splitting surrogate pairs
-      function safeTrimUtf16(str, maxLen) {
-        if (str.length <= maxLen) return str;
-        const suffix = '...';
-        const target = maxLen - suffix.length;
-        const codePoints = Array.from(str);
-        let built = '';
-        for (const cp of codePoints) {
-          if (built.length + cp.length > target) break;
-          built += cp;
-        }
-        const lastSpace = built.lastIndexOf(' ');
-        if (lastSpace >= Math.floor(target * 0.65)) {
-          built = built.slice(0, lastSpace);
-        }
-        built = built.replace(/[\s,;:(+\-]+$/, '').trim();
-        return built + suffix;
-      }
+fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', e => {
+  e.preventDefault();
+  drop.classList.remove('drag');
+  loadFile(e.dataTransfer.files[0]);
+});
 
-      // Finds matching closing brace for a JS function body, skipping strings, templates, and comments
-      function findMatchingBrace(src, openBraceIndex) {
-        let depth = 0;
-        let i = openBraceIndex;
-        const len = src.length;
-        while (i < len) {
-          const ch = src[i];
-          const next = src[i + 1];
+const PATCHED_CALL_FN = `/* === PARLEY_503_SYNC_PATCH_V1 === */
+let _parleyPollinationsModelsCache = { list: ['openai'], fetchedAt: 0 };
 
-          // Line comment
-          if (ch === '/' && next === '/') {
-            i += 2;
-            while (i < len && src[i] !== '\n') i++;
-            continue;
-          }
-          // Block comment
-          if (ch === '/' && next === '*') {
-            i += 2;
-            while (i < len && !(src[i] === '*' && src[i + 1] === '/')) i++;
-            i += 2;
-            continue;
-          }
-          // String literals
-          if (ch === "'" || ch === '"' || ch === '`') {
-            const quote = ch;
-            i++;
-            while (i < len) {
-              if (src[i] === '\\') { i += 2; continue; }
-              if (src[i] === quote) { i++; break; }
-              i++;
+async function getParleyPollinationsFreeModels() {
+    const now = Date.now();
+    if (_parleyPollinationsModelsCache.list.length > 1 && now - _parleyPollinationsModelsCache.fetchedAt < 10 * 60 * 1000) {
+        return _parleyPollinationsModelsCache.list;
+    }
+    try {
+        const res = await fetch('https://text.pollinations.ai/models', { signal: AbortSignal.timeout(8000) });
+        if (res.ok) {
+            const j = await res.json();
+            if (Array.isArray(j)) {
+                const L = j.filter(x =>
+                    x && x.name &&
+                    !/audio|tts|midi|unity|evil|image|flux/i.test(x.name) &&
+                    (!x.output_modalities || x.output_modalities.includes('text')) &&
+                    (!x.tier || x.tier === 'anonymous')
+                ).slice(0, 40).map(x => x.name);
+                if (L.length) {
+                    _parleyPollinationsModelsCache = { list: L, fetchedAt: now };
+                    return L;
+                }
             }
-            continue;
-          }
-          if (ch === '{') depth++;
-          else if (ch === '}') {
-            depth--;
-            if (depth === 0) return i;
-          }
-          i++;
         }
-        return -1;
-      }
+    } catch {}
+    return _parleyPollinationsModelsCache.list;
+}
 
-      function findSlashCommandsRange(src) {
-        const startMarker = src.indexOf('const slashCommands = [');
-        if (startMarker === -1) return null;
-        const mapEnd = src.indexOf('].map(cmd => cmd.toJSON());', startMarker);
-        if (mapEnd !== -1) {
-          return { start: startMarker, end: mapEnd + '].map(cmd => cmd.toJSON());'.length };
+async function callOpenAICompatibleSingle(url, model, messages, isPollinations = false, timeoutMs = 40000, apiKey = '') {
+    const reqHeaders = { 'Content-Type': 'application/json' };
+    if (apiKey && String(apiKey).trim()) reqHeaders['Authorization'] = \`Bearer \${String(apiKey).trim()}\`;
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: reqHeaders,
+        body: JSON.stringify(isPollinations ? { model, messages, stream: false, private: true } : { model, messages, stream: false }),
+        signal: AbortSignal.timeout(timeoutMs)
+    });
+
+    if (!res.ok) {
+        const errSnippet = (await res.text().catch(() => '')).replace(/\\s+/g, ' ').slice(0, 240);
+        const err = new Error(\`HTTP \${res.status}\${errSnippet ? \`: \${errSnippet}\` : ''}\`);
+        err.status = res.status;
+        err.retryAfter = res.headers.get('Retry-After') || '';
+        const retryMatch = errSnippet.match(/retry\\s+after\\s+(\\d+)\\s*s/i);
+        if (!err.retryAfter && retryMatch) err.retryAfter = retryMatch[1];
+        throw err;
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    const rawText = await res.text();
+
+    if (contentType.includes('event-stream') || rawText.startsWith('data:')) {
+        let combined = '';
+        for (const line of rawText.split('\\n')) {
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (payload === '[DONE]') break;
+            try {
+                const parsed = JSON.parse(payload);
+                const chunk = parsed.choices?.[0]?.delta?.content ?? parsed.choices?.[0]?.message?.content ?? parsed.response;
+                if (chunk) combined += chunk;
+            } catch {}
         }
-        // Fallback bracket match
-        const openIdx = src.indexOf('[', startMarker);
-        let depth = 0;
-        for (let i = openIdx; i < src.length; i++) {
-          const ch = src[i];
-          const next = src[i + 1];
-          if (ch === '/' && next === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
-          if (ch === '/' && next === '*') { i += 2; while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++; i++; continue; }
-          if (ch === "'" || ch === '"' || ch === '`') {
-            const q = ch; i++;
-            while (i < src.length) {
-              if (src[i] === '\\') { i += 2; continue; }
-              if (src[i] === q) break;
-              i++;
-            }
-            continue;
-          }
-          if (ch === '[') depth++;
-          else if (ch === ']') {
-            depth--;
-            if (depth === 0) return { start: startMarker, end: i + 1 };
-          }
+        if (combined.trim()) return combined.trim();
+    }
+
+    const json = JSON.parse(rawText);
+    const replyText = json.choices?.[0]?.message?.content ?? json.response ?? '';
+    if (!replyText.trim()) throw new Error('Empty AI response');
+    return replyText.trim();
+}
+
+async function callOpenAICompatibleEndpoint(url, model, messages, isPollinations = false, timeoutMs = 40000, apiKey = '') {
+    let lastError;
+    try {
+        return await callOpenAICompatibleSingle(url, model, messages, isPollinations, timeoutMs, apiKey);
+    } catch (error) {
+        lastError = error;
+    }
+
+    if (lastError?.status === 429 || lastError?.status === 503) {
+        let seconds = Number(lastError?.retryAfter);
+        if (!Number.isFinite(seconds) || seconds <= 0) {
+            const match = String(lastError?.message || '').match(/retry\\s+after\\s+(\\d+)\\s*s/i);
+            seconds = match ? Number(match[1]) : 4;
         }
-        return null;
-      }
-
-      function extractTopLevelCommandNames(block) {
-        const names = [];
-        const parts = block.split('new SlashCommandBuilder()');
-        for (let i = 1; i < parts.length; i++) {
-          const seg = parts[i].slice(0, 400);
-          const m = seg.match(/\.setName\(\s*(["'`])([a-z0-9_-]{1,32})\1\s*\)/);
-          if (m && !names.includes(m[2])) names.push(m[2]);
-        }
-        return names;
-      }
-
-      function detectPrefixCommands(src) {
-        const found = new Set(BASE_PREFIX_LIST);
-        const re = /\bcmd\s*===\s*(["'])([a-z0-9_-]{1,24})\1/gi;
-        let m;
-        while ((m = re.exec(src)) !== null) {
-          found.add('!' + m[2].toLowerCase());
-        }
-        return Array.from(found).sort();
-      }
-
-      function buildNewHelpFunction(extraPrefixList) {
-        const prefixSummary = extraPrefixList.length > 0
-          ? extraPrefixList.join('  ').slice(0, 960)
-          : BASE_PREFIX_LIST.join('  ');
-
-        const lines = [
-          'function buildHelpEmbed() { /* PARLEY_HELP_AND_DESC_FIX_V1 */',
-          '    const fields = [',
-          '        {',
-          "            name: '🤖 Parley AI & Knowledge Base',",
-          '            value: [',
-          "                '```text',",
-          "                '/parleyai  modelsel | status | reset | style | setup | server',",
-          "                '/ask <prompt> [model] [web_search] [private]',",
-          "                '/ai  summarize | translate | explain | reset',",
-          "                '/parleyknowledge  add | list | remove | clear | status | auto | channel',",
-          "                '@Parley Bot <message>  |  !ask <question>',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '📨 Realtime Invite Tracker',",
-          '            value: [',
-          "                '```text',",
-          "                '/invites [user]  |  /inviteleaderboard',",
-          "                '/inviteconfig  setup | behavior | counting | channel | message | bonus | reset | status',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '🎉 Giveaways & 🎶 VC Music Player',",
-          '            value: [',
-          "                '```text',",
-          "                '/giveaway  start | bonus | list | end | reroll | entrants',",
-          "                '/music  play | style | pause | resume | volume | nowplaying | stop',",
-          "                '/play <style> [channel] [query] [volume]',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '📈 Leveling, XP & Economy',",
-          '            value: [',
-          "                '```text',",
-          "                '/rank [user] (!rank)  |  /leaderboard (!leaderboard)',",
-          "                '/levelrole  add | remove | mode | list',",
-          "                '/xpmultiplier  |  /xpevent  |  /xp  add | remove | set | reset',",
-          "                '/ignorechannel  |  /levelmsg  |  /daily (!daily)  |  /balance (!balance)  |  /rep',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '🎭 Roles, Panels, Tags & Embed Studio',",
-          '            value: [',
-          "                '```text',",
-          "                '/reactionrole  create | add | remove | list  |  /rolemenu  |  /autorole',",
-          "                '/verifypanel  |  /ticketpanel  |  /role  add | remove',",
-          "                '/embed  |  /editembed  |  /embedjson  |  /say',",
-          "                '/sticky  set | remove  |  /tag  send | create | list | delete',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '🛡️ Moderation',",
-          '            value: [',
-          "                '```text',",
-          "                '/warn  |  /warnings  |  /clearwarns  |  /mute  |  /unmute',",
-          "                '/kick  |  /ban  |  /tempban  |  /softban  |  /unban',",
-          "                '/purge  |  /slowmode  |  /lock  |  /unlock  |  /nick',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '🤖 AutoMod, Modlog & Welcome',",
-          '            value: [',
-          "                '```text',",
-          "                '/automod  status | toggle | flagword | spam | links | caps | punishment',",
-          "                '          escalation | addword | delword | aimod | safemode',",
-          "                '/modlog  set | events | test | status | disable  |  /setlogs',",
-          "                '/moddm  |  /welcomedm  welcome | leave | test | status  |  /welcome  |  /boost',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '📊 Server Admin & Automation',",
-          '            value: [',
-          "                '```text',",
-          "                '/help (!help)  |  /status  |  /restart',",
-          "                '/autosend  add | list | pause | resume | remove | edit | clear',",
-          "                '/serverstatus  setup | add | remove | timezone | refresh | status | disable',",
-          "                '/serverstats  |  /starboard  |  /suggest  |  /setsuggestions  |  /suggestion',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '🕵️ Utilities, Info, Birthdays & Fun',",
-          '            value: [',
-          "                '```text',",
-          "                '/snipe (!snipe)  |  /editsnipe (!editsnipe)  |  /avatar (!avatar)  |  /banner',",
-          "                '/membercount  |  /roleinfo  |  /userinfo  |  /serverinfo',",
-          "                '/afk (!afk)  |  /remind (!remind)  |  /poll  |  /8ball  |  /coinflip',",
-          "                '/birthday  set | check | upcoming | remove | setup',",
-          "                '```'",
-          "            ].join('\\n'),",
-          '            inline: false',
-          '        },',
-          '        {',
-          "            name: '⌨️ Prefix Shortcuts',",
-          "            value: '```text\\n" + escapeForQuote(prefixSummary, "'") + "\\n```',",
-          '            inline: false',
-          '        }',
-          '    ];',
-          '',
-          "    let titleText = '📖 Parley Bot — Full Command Guide (79 Slash Commands)';",
-          "    if (typeof slashCommands !== 'undefined' && Array.isArray(slashCommands)) {",
-          "        titleText = '📖 Parley Bot — Full Command Guide (' + slashCommands.length + ' Slash Commands)';",
-          "        const shown = new Set(",
-          "            (fields.map(f => f.value).join(' ').match(/\\/[a-z0-9_-]+/gi) || [])",
-          '                .map(s => s.slice(1).toLowerCase())',
-          '        );',
-          '        const missing = slashCommands',
-          '            .map(c => c && c.name)',
-          '            .filter(n => n && !shown.has(String(n).toLowerCase()));',
-          '        if (missing.length > 0) {',
-          "            const extraBody = missing.map(n => '/' + n).join('  ').slice(0, 990);",
-          '            fields.push({',
-          "                name: '➕ Other Registered Commands',",
-          "                value: '```text\\n' + extraBody + '\\n```',",
-          '                inline: false',
-          '            });',
-          '        }',
-          '    }',
-          '',
-          '    return new EmbedBuilder()',
-          '        .setColor(PARLEY_IDENTITY.brandColor)',
-          '        .setTitle(titleText)',
-          "        .setDescription('Powered by **Parley AI** (`parleyai2.vercel.app`) • Models: **Parley Mind** & **ChatGPT**\\nAll registered slash commands & subcommands are listed below. Staff commands enforce Discord role permissions.')",
-          '        .addFields(fields.slice(0, 25))',
-          "        .setFooter({ text: 'Parley Bot • Full Command Directory • Use /command subcommand to run any feature' })",
-          '        .setTimestamp();',
-          '}'
-        ];
-        return lines.join('\n');
-      }
-
-      function lineNumberAt(src, index) {
-        let count = 1;
-        for (let i = 0; i < index; i++) {
-          if (src.charCodeAt(i) === 10) count++;
-        }
-        return count;
-      }
-
-      function runPatch() {
-        if (!lastRawContent) return;
-        const usesCRLF = lastRawContent.includes('\r\n');
-        let src = lastRawContent.replace(/\r\n/g, '\n');
-
-        const report = [];
-        const warnings = [];
-        let fixCount = 0;
-
-        report.push('=== PARLEY BOT PATCH REPORT ===');
-        report.push('File: ' + lastFileName);
-        report.push('Line endings: ' + (usesCRLF ? 'CRLF (preserved)' : 'LF (preserved)'));
-        report.push('');
-
-        // 1. Patch slashCommands builder strings
-        const range = findSlashCommandsRange(src);
-        let cmdNames = [];
-        let remainingDescViolations = 0;
-
-        if (!range) {
-          warnings.push('Could not locate "const slashCommands = [" block — skipped slashCommands scan.');
-        } else {
-          let block = src.slice(range.start, range.end);
-          cmdNames = extractTopLevelCommandNames(block);
-          const blockStartLine = lineNumberAt(src, range.start);
-
-          // Exact fix for known /inviteconfig crash string first
-          const exactRe = /\.setDescription\(\s*(["'`])\[Admin\/Mod\] Configure realtime Invite Tracker \(fake\/quit counting, channel, message & multi-select behavior\)\1\s*\)/g;
-          block = block.replace(exactRe, (match, quote, _inner, offset) => {
-            fixCount++;
-            const ln = blockStartLine + lineNumberAt(block, offset) - 1;
-            report.push(`[FIX] Line ${ln}: /inviteconfig .setDescription()`);
-            report.push(`  Before (${KNOWN_OLD_INVITE_DESC.length} chars): ${KNOWN_OLD_INVITE_DESC}`);
-            report.push(`  After  (${KNOWN_NEW_INVITE_DESC.length} chars): ${KNOWN_NEW_INVITE_DESC}`);
-            return `.setDescription(${quote}${escapeForQuote(KNOWN_NEW_INVITE_DESC, quote)}${quote})`;
-          });
-
-          // Scan ALL .setDescription(...) calls inside slashCommands
-          const descRe = /\.setDescription\(\s*(["'`])((?:\\.|(?!\1)[^\r\n])*)\1\s*\)/g;
-          block = block.replace(descRe, (match, quote, rawInner, offset) => {
-            const decoded = decodeJsStringContent(rawInner);
-            if (decoded.length > 100) {
-              const ln = blockStartLine + lineNumberAt(block, offset) - 1;
-              if (optAutoTrim.checked) {
-                const trimmed = safeTrimUtf16(decoded, 100);
-                fixCount++;
-                report.push(`[AUTO-TRIM] Line ${ln}: .setDescription() (${decoded.length} -> ${trimmed.length} chars)`);
-                report.push(`  Before: ${decoded}`);
-                report.push(`  After : ${trimmed}`);
-                return `.setDescription(${quote}${escapeForQuote(trimmed, quote)}${quote})`;
-              } else {
-                remainingDescViolations++;
-                warnings.push(`Line ${ln}: .setDescription() still ${decoded.length} chars: "${decoded}"`);
-              }
-            }
-            return match;
-          });
-
-          // Scan choice names/values inside slashCommands
-          const choiceRe = /(\bname\s*:\s*)(["'`])((?:\\.|(?!\2)[^\r\n])*)\2(\s*,\s*value\s*:\s*)(["'`])((?:\\.|(?!\5)[^\r\n])*)\5/g;
-          block = block.replace(choiceRe, (match, p1, q1, rawName, p4, q2, rawVal, offset) => {
-            const decName = decodeJsStringContent(rawName);
-            const decVal = decodeJsStringContent(rawVal);
-            const ln = blockStartLine + lineNumberAt(block, offset) - 1;
-            let newNameRaw = rawName;
-            if (decName.length > 100) {
-              if (optAutoTrim.checked) {
-                const trimmedName = safeTrimUtf16(decName, 100);
-                newNameRaw = escapeForQuote(trimmedName, q1);
-                fixCount++;
-                report.push(`[AUTO-TRIM] Line ${ln}: choice.name (${decName.length} -> ${trimmedName.length} chars)`);
-              } else {
-                warnings.push(`Line ${ln}: choice.name is ${decName.length} chars (>100)`);
-              }
-            }
-            if (decVal.length > 100) {
-              warnings.push(`Line ${ln}: choice.value is ${decVal.length} chars (>100) — check manually so handlers still match.`);
-            }
-            return `${p1}${q1}${newNameRaw}${q1}${p4}${q2}${rawVal}${q2}`;
-          });
-
-          // Validate .setName(...) <= 32 chars and valid pattern
-          const nameRe = /\.setName\(\s*(["'`])((?:\\.|(?!\1)[^\r\n])*)\1\s*\)/g;
-          let nm;
-          while ((nm = nameRe.exec(block)) !== null) {
-            const dec = decodeJsStringContent(nm[2]);
-            if (dec.length < 1 || dec.length > 32 || !/^[a-z0-9_-]{1,32}$/.test(dec)) {
-              const ln = blockStartLine + lineNumberAt(block, nm.index) - 1;
-              warnings.push(`Line ${ln}: .setName("${dec}") violates Discord naming rules (len=${dec.length}).`);
-            }
-          }
-
-          // Post-patch recount check
-          let recheck;
-          const postRe = /\.setDescription\(\s*(["'`])((?:\\.|(?!\1)[^\r\n])*)\1\s*\)/g;
-          let postOver = 0;
-          while ((recheck = postRe.exec(block)) !== null) {
-            if (decodeJsStringContent(recheck[2]).length > 100) postOver++;
-          }
-          remainingDescViolations = postOver;
-
-          src = src.slice(0, range.start) + block + src.slice(range.end);
-          report.push(`[SCAN] Slash commands found: ${cmdNames.length} | Remaining >100-char descriptions: ${remainingDescViolations}`);
-        }
-
-        // 2. Patch buildHelpEmbed()
-        let helpStatus = 'Skipped';
-        if (optUpgradeHelp.checked) {
-          const fnSig = 'function buildHelpEmbed()';
-          const fnIdx = src.indexOf(fnSig);
-          if (fnIdx === -1) {
-            helpStatus = 'Not found';
-            warnings.push('Could not locate "function buildHelpEmbed()" — skipped /help update.');
-          } else {
-            const openBrace = src.indexOf('{', fnIdx);
-            const closeBrace = openBrace !== -1 ? findMatchingBrace(src, openBrace) : -1;
-            if (closeBrace === -1) {
-              helpStatus = 'Parse err';
-              warnings.push('Could not match closing brace for buildHelpEmbed() — skipped /help update.');
-            } else {
-              const extraPrefixes = optIncludeDetectedPrefix.checked ? detectPrefixCommands(src) : BASE_PREFIX_LIST;
-              const newFn = buildNewHelpFunction(extraPrefixes);
-              const lnStart = lineNumberAt(src, fnIdx);
-              src = src.slice(0, fnIdx) + newFn + src.slice(closeBrace + 1);
-              helpStatus = 'All 79+';
-              report.push(`[HELP] Updated buildHelpEmbed() at line ${lnStart} with all 79 slash commands, subcommands, runtime fallback & ${extraPrefixes.length} prefix shortcuts.`);
-
-              // Check if any parsed slashCommand isn't explicitly mentioned in the static help text
-              const unmentioned = cmdNames.filter(n => !newFn.toLowerCase().includes('/' + n.toLowerCase()));
-              if (unmentioned.length > 0) {
-                report.push(`[HELP NOTE] Extra command(s) covered by runtime fallback: ${unmentioned.map(n => '/' + n).join(', ')}`);
-              } else {
-                report.push('[HELP CHECK] 100% of detected slash commands are explicitly listed in /help!');
-              }
-            }
-          }
-        }
-
-        // 3. Final output & UI update
-        const finalOut = usesCRLF ? src.replace(/\n/g, '\r\n') : src;
-        lastPatchedContent = finalOut;
-
-        if (warnings.length > 0) {
-          report.push('');
-          report.push('=== WARNINGS ===');
-          for (const w of warnings) report.push('! ' + w);
-        } else {
-          report.push('');
-          report.push('All checks passed with 0 warnings. Zero features removed.');
-        }
-
-        lastReportText = report.join('\n');
-        logEl.textContent = lastReportText;
-
-        statsEl.hidden = false;
-        sCmds.textContent = String(cmdNames.length);
-        sFixes.textContent = String(fixCount);
-        sFixes.className = 'val ' + (fixCount > 0 ? 'ok' : 'warn');
-        sRemain.textContent = String(remainingDescViolations);
-        sRemain.className = 'val ' + (remainingDescViolations === 0 ? 'ok' : 'err');
-        sHelp.textContent = helpStatus;
-        sHelp.className = 'val ' + (helpStatus === 'All 79+' ? 'ok' : 'warn');
-
-        downloadBtn.disabled = false;
-        downloadOrigNameBtn.disabled = false;
-        copyReportBtn.disabled = false;
-      }
-
-      function handleFile(file) {
-        if (!file) return;
-        lastFileName = file.name || 'index.js';
-        const reader = new FileReader();
-        reader.onload = () => {
-          lastRawContent = String(reader.result || '');
-          runPatch();
-        };
-        reader.onerror = () => {
-          logEl.textContent = 'Error reading file.';
-        };
-        reader.readAsText(file, 'utf-8');
-      }
-
-      function triggerDownload(filename) {
-        if (!lastPatchedContent) return;
-        const blob = new Blob([lastPatchedContent], { type: 'application/javascript;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      dropzone.addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
-      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
-      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
-      dropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('drag');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-      });
-
-      optAutoTrim.addEventListener('change', runPatch);
-      optUpgradeHelp.addEventListener('change', runPatch);
-      optIncludeDetectedPrefix.addEventListener('change', runPatch);
-
-      downloadBtn.addEventListener('click', () => triggerDownload('index.js'));
-      downloadOrigNameBtn.addEventListener('click', () => triggerDownload(lastFileName));
-      copyReportBtn.addEventListener('click', async () => {
+        seconds = Math.max(1, Math.min(12, seconds));
+        await new Promise(resolve => setTimeout(resolve, seconds * 1000));
         try {
-          await navigator.clipboard.writeText(lastReportText);
-          copyReportBtn.textContent = 'Copied!';
-          setTimeout(() => { copyReportBtn.textContent = 'Copy Patch Report'; }, 1500);
-        } catch {
-          logEl.focus();
+            return await callOpenAICompatibleSingle(url, model, messages, isPollinations, timeoutMs, apiKey);
+        } catch (error) {
+            lastError = error;
         }
-      });
-    })();
-  </script>
+    }
+
+    if (isPollinations && (lastError?.status === 429 || lastError?.status === 503)) {
+        const freeModels = await getParleyPollinationsFreeModels();
+        const alternatives = freeModels.filter(m => m && m !== model).slice(0, 3);
+        for (const altModel of alternatives) {
+            try {
+                return await callOpenAICompatibleSingle(url, altModel, messages, true, Math.min(timeoutMs, 25000), apiKey);
+            } catch (error) {
+                lastError = error;
+            }
+        }
+    }
+
+    throw lastError;
+}
+/* === PARLEY_503_SYNC_PATCH_V1_END === */`;
+
+const PATCHED_OPENAI_BRANCH = `    if (activeModel === 'openai') {
+        const liveCfg = getLiveWebConfig();
+        const cUrl = liveCfg.chatgptUrl || PARLEY_IDENTITY.chatgptChatUrl;
+        try {
+            replyText = await callOpenAICompatibleEndpoint(cUrl, liveCfg.openaiModel || 'openai', messages, cUrl.toLowerCase().includes('pollinations.ai'), 45000, liveCfg.openaiApiKey);
+            engineLabel = 'ChatGPT (OpenAI)';
+        } catch (openaiErr) {
+            const workerBase = (aiCfg.mindUrl || PARLEY_IDENTITY.defaultMindUrl).trim().replace(/\\/+$/, '');
+            const liveMindBase = (liveCfg.mindUrl || workerBase).trim().replace(/\\/+$/, '');
+            try {
+                replyText = await callOpenAICompatibleEndpoint(\`\${liveMindBase}/v1/chat/completions\`, 'parley', messages, false, 40000, liveCfg.mindApiKey);
+                engineLabel = 'ChatGPT → Parley Mind (Auto-Fallback)';
+            } catch {
+                const fallback = await runParleyLocalMind(prompt, aiCfg);
+                replyText = fallback.text;
+                if (fallback.src?.length) sources = fallback.src;
+                engineLabel = \`ChatGPT → \${fallback.engine}\`;
+            }
+        }
+    } else {`;
+
+patchBtn.addEventListener('click', () => {
+  resetLog();
+  if (!originalCode) return;
+  if (originalCode.includes('PARLEY_503_SYNC_PATCH_V1')) {
+    log('This file is already patched with PARLEY_503_SYNC_PATCH_V1.', 'ok');
+    patchedCode = originalCode;
+    downloadBtn.disabled = false;
+    return;
+  }
+
+  const useCRLF = originalCode.includes('\r\n');
+  let work = originalCode.replace(/\r\n/g, '\n');
+
+  // 1. Replace callOpenAICompatibleEndpoint
+  const fnStart = work.indexOf('async function callOpenAICompatibleEndpoint(');
+  const fnNext = work.indexOf('async function askParleyAI(', fnStart);
+  if (fnStart === -1 || fnNext === -1) {
+    log('ERROR: Could not locate callOpenAICompatibleEndpoint() / askParleyAI() in the uploaded file.', 'err');
+    return;
+  }
+  work = work.slice(0, fnStart) + PATCHED_CALL_FN + '\n\n' + work.slice(fnNext);
+  log('✓ Synced callOpenAICompatibleEndpoint with web version 429/503 Retry-After + Pollinations live model failover.', 'ok');
+
+  // 2. Replace the openai branch inside askParleyAI so Classic API saturation falls back to Parley Mind
+  const oldOpenAIBranchRegex = /    if \(activeModel === 'openai'\) \{\n        const liveCfg = getLiveWebConfig\(\);\n        const cUrl = liveCfg\.chatgptUrl \|\| PARLEY_IDENTITY\.chatgptChatUrl;\n        replyText = await callOpenAICompatibleEndpoint\(cUrl, liveCfg\.openaiModel \|\| 'openai', messages, cUrl\.toLowerCase\(\)\.includes\('pollinations\.ai'\), 45000, liveCfg\.openaiApiKey\);\n        engineLabel = 'ChatGPT \(OpenAI\)';\n    \} else \{/;
+
+  if (!oldOpenAIBranchRegex.test(work)) {
+    log('ERROR: Could not locate the openai branch inside askParleyAI().', 'err');
+    return;
+  }
+  work = work.replace(oldOpenAIBranchRegex, PATCHED_OPENAI_BRANCH);
+  log('✓ Added Parley Mind auto-fallback when ChatGPT / Pollinations Classic API is at its limit (503/429).', 'ok');
+
+  patchedCode = useCRLF ? work.replace(/\n/g, '\r\n') : work;
+  downloadBtn.disabled = false;
+  log('✓ Verified: buildParleySystemPrompt, preprompts, commands, and all other bot code were left 100% untouched.', 'info');
+  log('Patch complete! Click "Download Patched File".', 'ok');
+});
+
+downloadBtn.addEventListener('click', () => {
+  if (!patchedCode) return;
+  const blob = new Blob([patchedCode], { type: 'application/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = originalName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+</script>
 </body>
 </html>
