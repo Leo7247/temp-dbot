@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot — Full Upgrade & Bugfix Patcher</title>
+<title>Parley Bot — Full Upgrade & Bugfix Patcher (v1.1 Fixed)</title>
 <style>
   :root {
     --bg: #0b0f1a;
@@ -46,6 +46,7 @@
     border-radius: 16px; padding: 20px; margin-bottom: 18px;
   }
   .dropzone {
+    display: block;
     border: 2px dashed var(--border); border-radius: 14px;
     padding: 34px 20px; text-align: center; cursor: pointer;
     background: rgba(24,32,56,0.55); transition: 0.2s ease;
@@ -74,7 +75,7 @@
     border-radius: 12px; padding: 12px 14px;
   }
   .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .stat .v { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+  .stat .v { font-size: 1.15rem; font-weight: 800; margin-top: 4px; word-break: break-word; }
   .ok { color: var(--ok); }
   .warn { color: var(--warn); }
   .err { color: var(--err); }
@@ -87,6 +88,12 @@
   .log-item.pass { border-left: 4px solid var(--ok); }
   .log-item.warn { border-left: 4px solid var(--warn); }
   .log-item.fail { border-left: 4px solid var(--err); }
+  .diag {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: #1a0f14; border: 1px solid var(--err); color: #ffb4b4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem; white-space: pre-wrap; word-break: break-word;
+  }
   textarea {
     width: 100%; height: 280px; margin-top: 12px;
     background: #080b14; color: #c7d6f5; border: 1px solid var(--border);
@@ -100,10 +107,10 @@
 <div class="wrap">
   <div class="header">
     <div>
-      <h1>Parley Bot — Full Feature &amp; Bugfix Patcher</h1>
-      <p>Upload your Wispbyte <code>index 21.js</code> / <code>index.js</code> to apply all upgrades, verify JS syntax, and copy or download the complete updated file.</p>
+      <h1>Parley Bot — Full Feature &amp; Bugfix Patcher (v1.1)</h1>
+      <p>Upload your original Wispbyte <code>index 21.js</code> / <code>index.js</code> to apply all upgrades, verify JS syntax with line diagnostics, and download the complete file.</p>
     </div>
-    <span class="badge">Zero-Syntax-Error Verified</span>
+    <span class="badge">v1.1 • EOF Bug Fixed</span>
   </div>
 
   <div class="card">
@@ -127,11 +134,12 @@
       <div class="stat"><div class="k">Patches Applied</div><div class="v ok" id="stCount">-</div></div>
       <div class="stat"><div class="k">JS Syntax Check</div><div class="v" id="stSyntax">-</div></div>
     </div>
+    <div class="diag" id="diagBox" style="display:none;"></div>
   </div>
 
   <div class="card" id="reportCard" style="display:none;">
     <h3 style="margin:0 0 6px;">Patch Verification Report</h3>
-    <div class="small">Every module below is verified against your uploaded file and checked with the browser JS parser.</div>
+    <div class="small">Every module below is verified against your uploaded file and checked with the browser JS parser + structural lexer.</div>
     <ul class="log-list" id="logList"></ul>
   </div>
 
@@ -155,6 +163,7 @@
   const btnCopy = document.getElementById('btnCopy');
   const btnTogglePreview = document.getElementById('btnTogglePreview');
   const statsBox = document.getElementById('statsBox');
+  const diagBox = document.getElementById('diagBox');
   const reportCard = document.getElementById('reportCard');
   const logList = document.getElementById('logList');
   const previewCard = document.getElementById('previewCard');
@@ -162,6 +171,10 @@
 
   function fmtBytes(n) {
     return (n / 1024).toFixed(1) + ' KB (' + n.toLocaleString() + ' chars)';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
   function handleFile(file) {
@@ -177,14 +190,11 @@
       btnCopy.disabled = true;
       btnTogglePreview.disabled = true;
       statsBox.style.display = 'none';
+      diagBox.style.display = 'none';
       reportCard.style.display = 'none';
       previewCard.style.display = 'none';
     };
     reader.readAsText(file);
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
   fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
@@ -197,7 +207,7 @@
   });
 
   // =========================================================================
-  // PATCH PAYLOAD BUILDERS (clean line arrays -> zero escaping bugs)
+  // PATCH PAYLOAD BUILDERS (all newlines inside JS string literals escaped as \\n)
   // =========================================================================
 
   const PATCH_ENGINE_CODE = [
@@ -737,16 +747,17 @@
     '    if (!alertCh || !alertCh.isTextBased?.()) return false;',
     '',
     '    const reqPermText = actionType === "ban" ? "Ban Members" : (actionType === "kick" ? "Kick Members" : "Moderate Members");',
+    '    const safeSnippet = String(messageContent || "(empty)").replace(/```/g, "\\u0027\\u0027\\u0027").slice(0, 300);',
     '    const embed = new EmbedBuilder()',
     '        .setColor(0xf39c12)',
     '        .setTitle("🛡️ Safe AutoMod Confirmation Required")',
-    '        .setDescription("**" + sourceLabel + "** flagged a message and recommends **" + actionDisplay + "**.\nBecause **Safe Mode** is ON, a staff member with **" + reqPermText + "** must confirm below.")',
+    '        .setDescription("**" + sourceLabel + "** flagged a message and recommends **" + actionDisplay + "**." + "\\n" + "Because **Safe Mode** is ON, a staff member with **" + reqPermText + "** must confirm below.")',
     '        .addFields(',
     '            { name: "Target User", value: "<@" + targetMember.id + "> (`" + (targetMember.user?.tag || targetMember.id) + "`)", inline: true },',
     '            { name: "Channel", value: channel ? ("<#" + channel.id + ">") : "Unknown", inline: true },',
     '            { name: "Proposed Action", value: "**" + actionDisplay + "**", inline: true },',
     '            { name: "Reason", value: String(reason || "AutoMod Violation").slice(0, 500), inline: false },',
-    '            { name: "Flagged Message", value: "```" + String(messageContent || "(empty)").replace(/```/g, "\'\'\'").slice(0, 300) + "```", inline: false }',
+    '            { name: "Flagged Message", value: "```" + safeSnippet + "```", inline: false }',
     '        )',
     '        .setFooter({ text: "Case ID: " + caseId + " • Isolated to " + guild.name })',
     '        .setTimestamp();',
@@ -861,7 +872,7 @@
     '    const embed = new EmbedBuilder()',
     '        .setColor(0xf1c40f)',
     '        .setTitle("✨ Multi-Select Giveaway Bonus Manager")',
-    '        .setDescription("Giveaway: **" + gw.title + "** (`" + gwId + "`)\\nSelected Entry Value: **" + (cleanAmt === 0 ? "0 (Remove selected bonuses)" : ("+" + cleanAmt + " extra entries")) + "**\\n\\nUse the **Role Multi-Select** and **Member Multi-Select** menus below to apply bonuses to multiple roles & members at once!")',
+    '        .setDescription("Giveaway: **" + gw.title + "** (`" + gwId + "`)" + "\\n" + "Selected Entry Value: **" + (cleanAmt === 0 ? "0 (Remove selected bonuses)" : ("+" + cleanAmt + " extra entries")) + "**" + "\\n\\n" + "Use the **Role Multi-Select** and **Member Multi-Select** menus below to apply bonuses to multiple roles & members at once!")',
     '        .addFields(',
     '            { name: "🎭 Current Bonus Roles", value: roleLines.length ? roleLines.join("\\n").slice(0, 1024) : "None", inline: true },',
     '            { name: "👤 Current Bonus Members", value: userLines.length ? userLines.join("\\n").slice(0, 1024) : "None", inline: true }',
@@ -917,7 +928,7 @@
     '    // --- 📨 100% REALTIME INVITE TRACKER ---',
     '    new SlashCommandBuilder()',
     '        .setName("invites")',
-    '        .setDescription("View a member\'s realtime invites (Total, Regular, Fake/Alt, Quit & Bonus)")',
+    '        .setDescription("View a member\u0027s realtime invites (Total, Regular, Fake/Alt, Quit & Bonus)")',
     '        .addUserOption(o => o.setName("user").setDescription("Optional: member to check (defaults to yourself)")),',
     '',
     '    new SlashCommandBuilder()',
@@ -956,7 +967,7 @@
     '',
     '        // === PARLEY_ULTIMATE_PATCH_INTERACTIONS ===',
     '        // 1. Safe AutoMod Confirmation & Multi-Select Giveaway Buttons',
-    '        if (interaction.isButton()) {',
+    '        if (interaction.guild && interaction.isButton()) {',
     '            if (interaction.customId.startsWith("automod_confirm_") || interaction.customId.startsWith("automod_timeout10_") || interaction.customId.startsWith("automod_warnonly_") || interaction.customId.startsWith("automod_cancel_")) {',
     '                const gDataAm = ensureGuild(interaction.guild.id);',
     '                const pendingMap = gDataAm.automod?.pendingActions || {};',
@@ -1057,7 +1068,7 @@
     '        }',
     '',
     '        // 2. Multi-Select String / Role / User Menus (Invite Behavior + Giveaway Bonuses)',
-    '        if (interaction.isStringSelectMenu()) {',
+    '        if (interaction.guild && interaction.isStringSelectMenu()) {',
     '            if (interaction.customId.startsWith("invite_behavior_select_")) {',
     '                const targetGid = interaction.customId.slice("invite_behavior_select_".length);',
     '                if (targetGid !== interaction.guild.id) return interaction.reply({ content: "❌ Server mismatch.", flags: MessageFlags.Ephemeral });',
@@ -1081,7 +1092,7 @@
     '            }',
     '        }',
     '',
-    '        if (interaction.isRoleSelectMenu && interaction.isRoleSelectMenu()) {',
+    '        if (interaction.guild && interaction.isRoleSelectMenu && interaction.isRoleSelectMenu()) {',
     '            if (interaction.customId.startsWith("gw_mbonus_roles_")) {',
     '                if (!hasPerm(interaction.member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, "Manage Server");',
     '                const restPart = interaction.customId.slice("gw_mbonus_roles_".length);',
@@ -1101,7 +1112,7 @@
     '            }',
     '        }',
     '',
-    '        if (interaction.isUserSelectMenu && interaction.isUserSelectMenu()) {',
+    '        if (interaction.guild && interaction.isUserSelectMenu && interaction.isUserSelectMenu()) {',
     '            if (interaction.customId.startsWith("gw_mbonus_users_")) {',
     '                if (!hasPerm(interaction.member, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, "Manage Server");',
     '                const restPart = interaction.customId.slice("gw_mbonus_users_".length);',
@@ -1122,7 +1133,7 @@
     '        }',
     '',
     '        // 3. New & Upgraded Slash Commands (Invite Tracker + AI AutoMod Safe Mode + Multi-Select Giveaways)',
-    '        if (interaction.isChatInputCommand()) {',
+    '        if (interaction.guild && interaction.isChatInputCommand()) {',
     '            const pCmd = interaction.commandName;',
     '            const pGuild = interaction.guild;',
     '            const pMember = interaction.member;',
@@ -1138,7 +1149,7 @@
     '                return interaction.reply({',
     '                    embeds: [new EmbedBuilder()',
     '                        .setColor(0x3cc9bd)',
-    '                        .setAuthor({ name: target.username + "\'s Invites • " + pGuild.name, iconURL: target.displayAvatarURL() })',
+    '                        .setAuthor({ name: target.username + "\u0027s Invites • " + pGuild.name, iconURL: target.displayAvatarURL() })',
     '                        .setDescription("You have **" + eff + "** total effective invite(s)!")',
     '                        .addFields(',
     '                            { name: "🏆 Effective Total", value: "**" + eff + "**", inline: true },',
@@ -1146,7 +1157,7 @@
     '                            { name: "🎁 Bonus", value: "**" + rec.bonus + "**", inline: true },',
     '                            { name: "⚠️ Fake (Alt Account)", value: "**" + rec.fake + "**", inline: true },',
     '                            { name: "🚪 Quit (Left Server)", value: "**" + rec.left + "**", inline: true },',
-    '                            { name: "⚙️ Server Rules", value: "Fake counts: **" + (invCfg.countFake ? "YES" : "NO") + "**\\nQuit counts: **" + (invCfg.countQuit ? "YES" : "NO") + "**", inline: true }',
+    '                            { name: "⚙️ Server Rules", value: "Fake counts: **" + (invCfg.countFake ? "YES" : "NO") + "**" + "\\n" + "Quit counts: **" + (invCfg.countQuit ? "YES" : "NO") + "**", inline: true }',
     '                        )',
     '                        .setFooter({ text: "Realtime Invite Tracker • Isolated to " + pGuild.name })',
     '                        .setTimestamp()]',
@@ -1349,7 +1360,8 @@
 
   function applyAllPatches(src) {
     const logs = [];
-    let code = src;
+    // Normalize CRLF -> LF so anchors always match reliably
+    let code = String(src || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
     if (code.includes('PARLEY_ULTIMATE_PATCH_V1')) {
       logs.push({ status: 'warn', msg: 'File already contains PARLEY_ULTIMATE_PATCH_V1. Aborting duplicate patch to prevent conflicts.' });
@@ -1396,7 +1408,7 @@
       };
     });
 
-    // 3. Upgrade ensureGuild (per-guild userParleyPrefs, Safe AutoMod, All-Channel Knowledge, Invites)
+    // 3. Upgrade ensureGuild
     step('3. Server-Isolated DB Schema (ensureGuild: Invites, AI AutoMod Safe Mode, All-Channel Knowledge, Isolated User Prefs)', c => {
       const anchor = 'if (changed) saveDB(db);\n    return g;';
       if (!c.includes(anchor)) return { changed: false };
@@ -1446,7 +1458,7 @@
       return { changed: true, code: c.replace(re, replacement), detail: 'isolated model & webSearch preferences per server' };
     });
 
-    // 5. Add EXACT 2-line Preprompt to buildParleySystemPrompt (unedited!)
+    // 5. Add exact 2-line Preprompt to buildParleySystemPrompt
     step('5. Parley AI Preprompt (Exact 2 Lines Added Verbatim)', c => {
       const anchor = '    return [\n        `You are ${PARLEY_IDENTITY.botName}';
       if (!c.includes(anchor)) return { changed: false };
@@ -1459,7 +1471,7 @@
       return { changed: true, code: c.replace(anchor, replacement), detail: 'inserted exact 2 lines verbatim without edits' };
     });
 
-    // 6. Upgrade maybeAutoLearnParleyMessage for ALL Bot-Accessible Channels + Live Message Ring Buffer
+    // 6. Upgrade maybeAutoLearnParleyMessage
     step('6. Auto-Knowledge Across All Bot-Accessible Channels (Server-Isolated)', c => {
       const re = /function maybeAutoLearnParleyMessage\(message, guildData\) \{[\s\S]*?return true;\n\}/;
       if (!re.test(c)) return { changed: false };
@@ -1523,7 +1535,7 @@
       return { changed: true, code: c.replace(re, replacement), detail: 'fixed owner/bitfield perms & injected core engines' };
     });
 
-    // 9. Enhance parleySafeRespondError for Discord 50013 / 50001
+    // 9. Enhance parleySafeRespondError
     step('9. Friendly Error Diagnostics for 50013 Missing Permissions & 50001 Missing Access', c => {
       const anchor = 'const payload = { content: `❌ Error running \\`${ctxLabel}\\`: \\`${shortMsg}\\`` };';
       if (!c.includes(anchor)) return { changed: false };
@@ -1537,10 +1549,9 @@
       return { changed: true, code: c.replace(anchor, replacement), detail: 'human-readable 50013/50001 explanations' };
     });
 
-    // 10. Add new Slash Commands (/invites, /inviteleaderboard, /inviteconfig) + Upgrade /automod, /giveaway, /parleyknowledge definitions
+    // 10. Slash commands
     step('10. Register New Slash Commands (/invites, /inviteleaderboard, /inviteconfig, /automod aimod/safemode, /giveaway multi-bonus)', c => {
       let changed = false;
-      // 10a. Add aimod & safemode to /automod
       const amAnchor = '.addSubcommand(s => s.setName(\'delword\').setDescription(\'Remove custom banned word\').addStringOption(o => o.setName(\'word\').setDescription(\'Word to unblock\').setRequired(true))),';
       if (c.includes(amAnchor)) {
         const amAdd = [
@@ -1566,7 +1577,6 @@
         changed = true;
       }
 
-      // 10b. Upgrade /giveaway start & bonus & add entrants
       const gwStartAnchor = '.addChannelOption(o => o.setName(\'channel\').setDescription(\'Optional channel to host the giveaway in\').addChannelTypes(ChannelType.GuildText)))';
       if (c.includes(gwStartAnchor)) {
         c = c.replace(
@@ -1577,6 +1587,7 @@
         );
         changed = true;
       }
+
       const gwBonusOptAnchor = '.addIntegerOption(o => o.setName(\'extra_entries\').setDescription(\'Number of extra entries to grant\').setMinValue(1).setMaxValue(50).setRequired(true))';
       if (c.includes(gwBonusOptAnchor)) {
         c = c.replace(
@@ -1585,6 +1596,7 @@
         );
         changed = true;
       }
+
       const gwRerollAnchor = '.addIntegerOption(o => o.setName(\'count\').setDescription(\'Number of new winners to reroll (default 1)\').setMinValue(1).setMaxValue(10))),';
       if (c.includes(gwRerollAnchor)) {
         c = c.replace(
@@ -1596,7 +1608,6 @@
         changed = true;
       }
 
-      // 10c. Add all_channels option to /parleyknowledge auto
       const pkAutoAnchor = '.addBooleanOption(o => o.setName(\'enabled\').setDescription(\'Turn opt-in auto-learning on or off\').setRequired(true)))';
       if (c.includes(pkAutoAnchor)) {
         c = c.replace(
@@ -1607,7 +1618,6 @@
         changed = true;
       }
 
-      // 10d. Insert Invite Tracker slash commands before ].map(cmd => cmd.toJSON());
       const endCmdsAnchor = '].map(cmd => cmd.toJSON());';
       if (c.includes(endCmdsAnchor)) {
         c = c.replace(endCmdsAnchor, INVITE_SLASH_COMMANDS_CODE + endCmdsAnchor);
@@ -1616,7 +1626,7 @@
       return { changed, code: c, detail: 'updated slashCommands schema (auto-syncs on boot)' };
     });
 
-    // 11. Hook Realtime Invite Events inside registerClientEvents
+    // 11. Attach Realtime Invite Events
     step('11. Attach Realtime Invite Cache & Join/Leave Listeners', c => {
       const anchor = 'function registerClientEvents(targetClient) {';
       if (!c.includes(anchor)) return { changed: false };
@@ -1627,21 +1637,38 @@
       };
     });
 
-    // 12. Inject Safe AutoMod, Invite Tracker & Multi-Bonus Interaction Handlers + Guild Isolation on Giveaway Buttons
+    // 12. Wire InteractionCreate handlers + SAFE guild isolation (scoped strictly to InteractionCreate!)
     step('12. Wire InteractionCreate Handlers (Safe AutoMod Buttons, Invite Multi-Select, Giveaway Multi-Bonus)', c => {
       const anchor = '        if (interaction.isButton()) {';
       if (!c.includes(anchor)) return { changed: false };
       let updated = c.replace(anchor, INTERACTION_PATCH_HANDLERS + '\n' + anchor);
 
-      // Enforce strict guild isolation on existing gw_join_, gw_leave_, gw_claim_ buttons
-      updated = updated.replace(
-        /const gw = db\.giveaways\[gwId\];\s*\n(\s*)if \(!gw\)/g,
-        'const gw = db.giveaways[gwId];\n$1if (!gw || gw.guildId !== interaction.guild.id)'
-      );
-      return { changed: true, code: updated, detail: 'all interactive buttons, select menus & slash commands wired with guild isolation' };
+      // Safely guard updateGiveawayMessage using guild.id (NOT interaction.guild.id!)
+      const updAnchor = 'async function updateGiveawayMessage(guild, gwId) {\n    const gw = db.giveaways[gwId];\n    if (!gw) return;';
+      if (updated.includes(updAnchor)) {
+        updated = updated.replace(
+          updAnchor,
+          'async function updateGiveawayMessage(guild, gwId) {\n    const gw = db.giveaways[gwId];\n    if (!gw || (guild?.id && gw.guildId && gw.guildId !== guild.id)) return;'
+        );
+      }
+
+      // Apply interaction.guild.id isolation ONLY inside the InteractionCreate block
+      const splitMarker = 'targetClient.on(Events.InteractionCreate';
+      const splitIdx = updated.indexOf(splitMarker);
+      if (splitIdx !== -1) {
+        const before = updated.slice(0, splitIdx);
+        let after = updated.slice(splitIdx);
+        after = after.replace(
+          /const gw = db\.giveaways\[gwId\];\s*\n(\s*)if \(!gw\)/g,
+          'const gw = db.giveaways[gwId];\n$1if (!gw || gw.guildId !== interaction.guild?.id)'
+        );
+        updated = before + after;
+      }
+
+      return { changed: true, code: updated, detail: 'all handlers wired with safe scoped guild isolation' };
     });
 
-    // 13. Upgrade /giveaway start, end, reroll (Multi-Bonus + Host Button + Strict Guild Isolation)
+    // 13. Upgrade /giveaway start, end, reroll
     step('13. Upgrade /giveaway start, end & reroll (Multi-Bonus Roles/Members + Strict Guild Isolation)', c => {
       let changed = false;
       const roleBonusAnchor = '                    const memberBonuses = {};\n                    if (bonusMember && bonusMemberEntries > 0) {\n                        memberBonuses[bonusMember.id] = bonusMemberEntries;\n                    }';
@@ -1673,7 +1700,6 @@
         changed = true;
       }
 
-      // Strict guild isolation on end & reroll lookups
       const gwFindRe = /Object\.entries\(db\.giveaways\)\.find\(\(\[, g\]\) => g\.messageId === msgId \|\| g\.id === msgId\)/g;
       if (gwFindRe.test(c)) {
         c = c.replace(gwFindRe, 'Object.entries(db.giveaways).find(([, g]) => g.guildId === guild.id && (g.messageId === msgId || g.id === msgId))');
@@ -1716,11 +1742,10 @@
       return { changed, code: c, detail: 'status embeds updated' };
     });
 
-    // 15. Fix Moderation Commands Permission & Hierarchy Checks (/mute, /unmute, /kick, /ban, /tempban, /softban, /unban, /purge, /slowmode, /lock, /unlock, /nick, /role)
+    // 15. Harden Moderation Commands
     step('15. Fix All Moderation Permission & Role Hierarchy Errors (Zero 50013 Crashes)', c => {
       let fixed = 0;
 
-      // /mute
       const muteAnchor = "const targetMember = await fetchMemberCached(guild, targetUser.id);\n                if (!targetMember) return interaction.reply({ content: '❌ Member not found.', flags: MessageFlags.Ephemeral });\n\n                const label = formatDuration(ms);\n                const dmSent = await sendModerationDM(guild, targetUser, 'mute', { reason, duration: label, moderator: user.tag });\n                await targetMember.timeout(ms, reason);";
       if (c.includes(muteAnchor)) {
         c = c.replace(muteAnchor, [
@@ -1737,7 +1762,6 @@
         fixed++;
       }
 
-      // /unmute
       const unmuteAnchor = "const targetMember = await fetchMemberCached(guild, targetUser.id);\n                if (!targetMember) return interaction.reply({ content: '❌ Member not found.', flags: MessageFlags.Ephemeral });\n\n                await targetMember.timeout(null, `Unmuted by ${user.tag}`);";
       if (c.includes(unmuteAnchor)) {
         c = c.replace(unmuteAnchor, [
@@ -1751,7 +1775,6 @@
         fixed++;
       }
 
-      // /kick
       const kickAnchor = "const targetMember = await fetchMemberCached(guild, targetUser.id);\n                if (!targetMember) return interaction.reply({ content: '❌ Member not found.', flags: MessageFlags.Ephemeral });\n\n                const dmSent = await sendModerationDM(guild, targetUser, 'kick', { reason, moderator: user.tag });\n                await targetMember.kick(reason);";
       if (c.includes(kickAnchor)) {
         c = c.replace(kickAnchor, [
@@ -1766,7 +1789,6 @@
         fixed++;
       }
 
-      // /ban
       const banAnchor = "const dmSent = await sendModerationDM(guild, targetUser, 'ban', { reason, moderator: user.tag });\n                await guild.members.ban(targetUser.id, { reason });";
       if (c.includes(banAnchor)) {
         c = c.replace(banAnchor, [
@@ -1780,7 +1802,6 @@
         fixed++;
       }
 
-      // /tempban
       const tempbanAnchor = "const dmSent = await sendModerationDM(guild, targetUser, 'ban', { reason: `${reason} (Tempban: ${label})`, duration: label, moderator: user.tag });\n                await guild.members.ban(targetUser.id, { reason: `Tempban (${label}): ${reason}` });";
       if (c.includes(tempbanAnchor)) {
         c = c.replace(tempbanAnchor, [
@@ -1794,7 +1815,6 @@
         fixed++;
       }
 
-      // /softban
       const softbanAnchor = "await guild.members.ban(targetUser.id, { deleteMessageSeconds: 604800, reason });";
       if (c.includes(softbanAnchor)) {
         c = c.replace(softbanAnchor, [
@@ -1807,7 +1827,6 @@
         fixed++;
       }
 
-      // /purge, /slowmode, /lock, /unlock
       const purgeAnchor = "const fetched = await channel.messages.fetch({ limit: amount });";
       if (c.includes(purgeAnchor)) {
         c = c.replace(purgeAnchor, 'const bp = checkBotPermissions(guild, channel, PermissionsBitField.Flags.ManageMessages, PermissionsBitField.Flags.ReadMessageHistory);\n                if (!bp.ok) return interaction.editReply({ content: "⛔ I am missing channel permission(s): **" + bp.missing.join(", ") + "**." });\n                ' + purgeAnchor);
@@ -1829,7 +1848,6 @@
         fixed++;
       }
 
-      // /nick
       const nickAnchor = "await targetMember.setNickname(nickname);";
       if (c.includes(nickAnchor)) {
         c = c.replace(nickAnchor, [
@@ -1842,7 +1860,6 @@
         fixed++;
       }
 
-      // /role
       const roleAnchor = "if (sub === 'add') {\n                    await targetMember.roles.add(role);";
       if (c.includes(roleAnchor)) {
         c = c.replace(roleAnchor, [
@@ -1857,39 +1874,34 @@
       return { changed: fixed > 0, code: c, detail: 'hardened ' + fixed + ' moderation commands' };
     });
 
-    // 16. Patch MessageCreate: Server Isolation (spamTracker, parleyUserCooldowns, stickyCooldowns, snipes) + Safe Mode AutoMod + Parley AI AutoMod
+    // 16. Patch MessageCreate
     step('16. MessageCreate: Server Isolation + Safe Mode Classic AutoMod + Parley AI AutoMod', c => {
       let count = 0;
 
-      // 16a. Always capture messages for Parley AI live context & all-channel auto-knowledge
       const learnAnchor = "if (content && !content.startsWith('!')) {\n            maybeAutoLearnParleyMessage(message, gData);\n        }";
       if (c.includes(learnAnchor)) {
         c = c.replace(learnAnchor, 'if (content) { maybeAutoLearnParleyMessage(message, gData); }');
         count++;
       }
 
-      // 16b. Isolate stickyCooldowns by guildId:channelId
       if (c.includes('stickyCooldowns.get(message.channel.id)')) {
         c = c.replace(/stickyCooldowns\.get\(message\.channel\.id\)/g, 'stickyCooldowns.get(message.guild.id + ":" + message.channel.id)');
         c = c.replace(/stickyCooldowns\.set\(message\.channel\.id,/g, 'stickyCooldowns.set(message.guild.id + ":" + message.channel.id,');
         count++;
       }
 
-      // 16c. Isolate spamTracker by guildId:userId
       if (c.includes('spamTracker.get(message.author.id)')) {
         c = c.replace(/spamTracker\.get\(message\.author\.id\)/g, 'spamTracker.get(message.guild.id + ":" + message.author.id)');
         c = c.replace(/spamTracker\.set\(message\.author\.id,/g, 'spamTracker.set(message.guild.id + ":" + message.author.id,');
         count++;
       }
 
-      // 16d. Isolate parleyUserCooldowns by guildId:userId
       if (c.includes('parleyUserCooldowns.get(message.author.id)')) {
         c = c.replace(/parleyUserCooldowns\.get\(message\.author\.id\)/g, 'parleyUserCooldowns.get(message.guild.id + ":" + message.author.id)');
         c = c.replace(/parleyUserCooldowns\.set\(message\.author\.id,/g, 'parleyUserCooldowns.set(message.guild.id + ":" + message.author.id,');
         count++;
       }
 
-      // 16e. Isolate snipes & editSnipes by guildId:channelId
       if (c.includes('snipes.set(message.channel.id,')) {
         c = c.replace(/snipes\.set\(message\.channel\.id,/g, 'snipes.set(message.guild.id + ":" + message.channel.id,');
         c = c.replace(/snipes\.get\(channel\.id\)/g, 'snipes.get(guild.id + ":" + channel.id)');
@@ -1903,7 +1915,6 @@
         count++;
       }
 
-      // 16f. Route Classic AutoMod Mute/Kick/Ban + Escalation through Safe Mode when am.safeMode !== false
       const classicHeavyAnchor = [
         '                if (p.muteMs > 0 && message.member?.moderatable) {',
         '                    await message.member.timeout(p.muteMs, `[AutoMod] ${violationDetail}`).catch(() => {});',
@@ -1999,7 +2010,6 @@
         count++;
       }
 
-      // 16g. Hook Parley AI AutoMod right after classic AutoMod block
       const aiChatAnchor = '// --- D. PARLEY AI DIRECT CHAT';
       if (c.includes(aiChatAnchor)) {
         c = c.replace(
@@ -2016,13 +2026,112 @@
     return { code, logs, applied };
   }
 
+  // Structural JS lexer to pinpoint exact line/column if new Function() ever fails
+  function findFirstStructuralIssue(code) {
+    let i = 0, n = code.length, line = 1, col = 1;
+    const stack = [];
+    let prev = '';
+    const canRegex = p => p === '' || '([{,;:?=!&|^~+-*%<>'.includes(p) || ['return','case','throw','typeof','void','delete','in','instanceof','of','new','yield','await','else','do'].includes(p);
+    const adv = (k = 1) => {
+      for (let t = 0; t < k && i < n; t++) {
+        if (code[i] === '\n') { line++; col = 1; } else col++;
+        i++;
+      }
+    };
+    const snippet = ln => {
+      const lines = code.split('\n');
+      return 'Line ' + ln + ': ' + (lines[ln - 1] || '').slice(0, 140);
+    };
+    while (i < n) {
+      const ch = code[i];
+      if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') { adv(); continue; }
+      if (ch === '/' && code[i + 1] === '/') { while (i < n && code[i] !== '\n') adv(); continue; }
+      if (ch === '/' && code[i + 1] === '*') {
+        const sl = line; adv(2);
+        let ok = false;
+        while (i < n) { if (code[i] === '*' && code[i + 1] === '/') { adv(2); ok = true; break; } adv(); }
+        if (!ok) return 'Unclosed block comment started at ' + snippet(sl);
+        continue;
+      }
+      if (ch === "'" || ch === '"') {
+        const q = ch, sl = line; adv();
+        let ok = false;
+        while (i < n) {
+          if (code[i] === '\\') { adv(2); continue; }
+          if (code[i] === '\n') return 'Unescaped raw newline inside ' + q + ' string at ' + snippet(sl);
+          if (code[i] === q) { adv(); ok = true; break; }
+          adv();
+        }
+        if (!ok) return 'Unclosed ' + q + ' string started at ' + snippet(sl);
+        prev = 'S'; continue;
+      }
+      if (ch === '`') {
+        const sl = line; adv();
+        while (i < n) {
+          if (code[i] === '\\') { adv(2); continue; }
+          if (code[i] === '$' && code[i + 1] === '{') { stack.push({ t: '${', l: line }); adv(2); prev = '{'; break; }
+          if (code[i] === '`') { adv(); prev = 'T'; break; }
+          adv();
+          if (i >= n) return 'Unclosed template literal started at ' + snippet(sl);
+        }
+        continue;
+      }
+      if (ch === '/' && canRegex(prev)) {
+        const sl = line; adv(); let inCls = false, ok = false;
+        while (i < n) {
+          if (code[i] === '\\') { adv(2); continue; }
+          if (code[i] === '\n') return 'Unclosed regex literal at ' + snippet(sl);
+          if (code[i] === '[') { inCls = true; adv(); continue; }
+          if (code[i] === ']') { inCls = false; adv(); continue; }
+          if (code[i] === '/' && !inCls) { adv(); while (i < n && /[a-z]/i.test(code[i])) adv(); ok = true; break; }
+          adv();
+        }
+        if (!ok) return 'Unclosed regex literal at ' + snippet(sl);
+        prev = 'R'; continue;
+      }
+      if ('({['.includes(ch)) { stack.push({ t: ch, l: line }); prev = ch; adv(); continue; }
+      if (')}]'.includes(ch)) {
+        const top = stack[stack.length - 1];
+        if (!top) return 'Extra closing ' + ch + ' at ' + snippet(line);
+        if (ch === '}' && top.t === '${') {
+          stack.pop(); adv();
+          const sl = line;
+          while (i < n) {
+            if (code[i] === '\\') { adv(2); continue; }
+            if (code[i] === '$' && code[i + 1] === '{') { stack.push({ t: '${', l: line }); adv(2); prev = '{'; break; }
+            if (code[i] === '`') { adv(); prev = 'T'; break; }
+            adv();
+            if (i >= n) return 'Unclosed template literal resumed at ' + snippet(sl);
+          }
+          continue;
+        }
+        const exp = { '(': ')', '{': '}', '[': ']' }[top.t];
+        if (exp === ch) stack.pop();
+        else return 'Mismatched ' + ch + ' at ' + snippet(line) + ' (opened ' + top.t + ' on line ' + top.l + ')';
+        prev = ch; adv(); continue;
+      }
+      if (/[a-zA-Z_$]/.test(ch)) {
+        const s = i;
+        while (i < n && /[a-zA-Z0-9_$]/.test(code[i])) adv();
+        prev = code.slice(s, i); continue;
+      }
+      if (/[0-9]/.test(ch)) { while (i < n && /[0-9a-zA-Z._]/.test(code[i])) adv(); prev = 'N'; continue; }
+      prev = ch; adv();
+    }
+    if (stack.length) {
+      const top = stack[stack.length - 1];
+      return 'Unclosed ' + top.t + ' opened at ' + snippet(top.l) + ' (' + stack.length + ' open item(s) at EOF)';
+    }
+    return null;
+  }
+
   function validateJsSyntax(code) {
     try {
-      // Exact same CommonJS module wrapper used by Node.js
       new Function('require', 'exports', 'module', '__filename', '__dirname', code);
       return { ok: true };
     } catch (err) {
-      return { ok: false, error: err.message };
+      const detail = findFirstStructuralIssue(code);
+      return { ok: false, error: err.message, detail };
     }
   }
 
@@ -2039,10 +2148,13 @@
     if (syn.ok) {
       synEl.textContent = '✅ PASS (0 Errors)';
       synEl.className = 'v ok';
+      diagBox.style.display = 'none';
     } else {
       synEl.textContent = '❌ ' + syn.error;
       synEl.className = 'v err';
-      logs.push({ status: 'fail', msg: 'JS Syntax Check Failed: ' + syn.error });
+      logs.push({ status: 'fail', msg: 'JS Syntax Check Failed: ' + syn.error + (syn.detail ? ' | ' + syn.detail : '') });
+      diagBox.textContent = 'Syntax Diagnostic:\n' + syn.error + (syn.detail ? '\n' + syn.detail : '');
+      diagBox.style.display = 'block';
     }
 
     logList.innerHTML = logs.map(item => {
