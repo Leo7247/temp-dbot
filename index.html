@@ -269,6 +269,7 @@
           if (ch === "'" || ch === '"' || ch === "`") { i = skipString(src, i); continue; }
           if (ch === "/" && src[i + 1] === "/") { i = skipLineComment(src, i); continue; }
           if (ch === "/" && src[i + 1] === "*") { i = skipBlockComment(src, i); continue; }
+          if (ch === "/" && isRegexStart(src, i)) { i = skipRegex(src, i); continue; }
           if (ch === "{") depth++;
           else if (ch === "}") depth--;
           i++;
@@ -460,10 +461,10 @@
 '    const before = tpl.slice(0, idx);',
 '    const after = tpl.slice(idx + 6);',
 '    const toPattern = (part) => _escapeRegExpInv(part)',
-'        .replace(/\\\\\\{invites\\\\\\}/gi, "\\\\(?\\\\d+\\\\)?")',
-'        .replace(/\\\\\\{word\\\\\\}/gi, "invites?")',
-'        .replace(/\\\\\\{regular\\\\\\}/gi, "\\\\d+")',
-'        .replace(/\\\\\\{bonus\\\\\\}/gi, "\\\\d+")',
+'        .replace(/\\\\\\{invites\\\}/gi, "\\\\(?\\\\d+\\\\)?")',
+'        .replace(/\\\\\\{word\\\}/gi, "invites?")',
+'        .replace(/\\\\\\{regular\\\}/gi, "\\\\d+")',
+'        .replace(/\\\\\\{bonus\\\}/gi, "\\\\d+")',
 '        .replace(/\\s+/g, "\\\\s*");',
 '    if (after && _hasSafeDelimiterInv(after)) {',
 '        try { regs.push(new RegExp("\\\\s*" + toPattern(after.trim()) + "\\\\s*$", "i")); } catch {}',
@@ -1660,7 +1661,6 @@
               if (repM && /\bcontent\s*:/.test(repM[0])) {
                 const updatedReply = repM[0].replace(/(\bcontent\s*:\s*)([\s\S]+?)(\s*(?:,\s*(?:flags|ephemeral)|\}))/, '$1($2) + _nickNoteBonus$3');
                 if (updatedReply !== repM[0]) {
-                  const fullOld = bnM[0] + nextSlice.slice(0, repM.index + repM[0].length);
                   const fullNew =
                     'const _nickResBonus = await updateInviterNickname(' + bnM[1] + ');\n' +
                     '                    const _nickNoteBonus = !' + invVar + '.behaviors.includes("nickname") ? "" : (_nickResBonus?.ok ? (_nickResBonus.changed ? ("\\n🏷️ Nickname updated to `" + _nickResBonus.nickname + "`.") : (_nickResBonus.reason === "zero_hidden" ? "\\n🏷️ Nickname restored (0 invites hidden)." : "")) : ("\\n⚠️ Nickname skipped: " + _formatNickErrorShort(_nickResBonus)));\n' +
