@@ -1,1917 +1,753 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parley Bot — Invite Nickname Fix Patcher (V1)</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parley Bot — Nickname Sync Lock Patcher (guildInviteNickSyncLocks Fix)</title>
 <style>
   :root {
-    --bg: #0b101b;
-    --card: #121a2b;
-    --card-2: #0f1624;
-    --border: #23314d;
+    --bg: #0b0f19;
+    --panel: #121826;
+    --panel-2: #182032;
+    --border: #26324b;
     --text: #e6edf7;
     --muted: #93a4bf;
-    --teal: #3cc9bd;
-    --teal-dark: #0b7a75;
-    --ok: #2ecc71;
-    --warn: #f39c12;
-    --err: #e74c3c;
+    --accent: #3cc9bd;
+    --accent-dim: rgba(60, 201, 189, 0.14);
+    --green: #2ecc71;
+    --green-bg: rgba(46, 204, 113, 0.12);
+    --red: #ff6b6b;
+    --red-bg: rgba(255, 107, 107, 0.12);
+    --amber: #f5b942;
+    --amber-bg: rgba(245, 185, 66, 0.12);
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 28px 16px 60px;
-    background: radial-gradient(circle at 85% 5%, rgba(60, 201, 189, 0.12), transparent 40%), var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.5;
-  }
-  .wrap { max-width: 920px; margin: 0 auto; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.48; }
+  body { min-height: 100vh; padding: 24px 16px 48px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
   header {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+    margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
   .badge {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--teal-dark), var(--teal));
-    color: #071217; font-weight: 800; font-size: 20px;
-    display: grid; place-items: center;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(60,201,189,0.35);
+    border-radius: 999px; padding: 4px 10px; margin-bottom: 8px;
   }
-  h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
-  .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-  .pill {
-    font-size: 12px; font-weight: 600; color: var(--teal);
-    background: rgba(60, 201, 189, 0.12); border: 1px solid rgba(60, 201, 189, 0.35);
-    padding: 5px 11px; border-radius: 999px;
+  h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+  .subtitle code {
+    font-family: var(--mono); font-size: 12.5px; background: var(--panel-2);
+    color: #ff9b9b; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border);
+  }
+  .offline-pill {
+    font-size: 12px; color: var(--green); background: var(--green-bg);
+    border: 1px solid rgba(46,204,113,0.32); padding: 6px 10px; border-radius: 8px; white-space: nowrap;
   }
   .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 20px; margin-bottom: 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-bottom: 16px;
   }
+  .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
   .dropzone {
-    border: 2px dashed var(--border); border-radius: 14px;
-    padding: 34px 20px; text-align: center; cursor: pointer;
-    background: var(--card-2); transition: border-color .15s, background .15s;
+    border: 2px dashed var(--border); border-radius: 12px; padding: 26px 18px; text-align: center;
+    background: var(--panel-2); cursor: pointer; transition: border-color .15s, background .15s;
   }
-  .dropzone:hover, .dropzone.drag {
-    border-color: var(--teal); background: rgba(60, 201, 189, 0.06);
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(60,201,189,0.06); }
+  .dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .dropzone span { color: var(--muted); font-size: 13px; }
+  input[type="file"] { display: none; }
+  .paste-toggle {
+    margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--muted);
   }
-  .dropzone input { display: none; }
-  .drop-title { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
-  .drop-hint { font-size: 13px; color: var(--muted); }
-  .file-meta {
-    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
-    font-size: 13px; color: var(--muted);
+  textarea {
+    width: 100%; min-height: 150px; margin-top: 10px; resize: vertical;
+    background: #0d121d; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-family: var(--mono); font-size: 12px; line-height: 1.45;
   }
-  .meta-chip {
-    background: var(--card-2); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 8px; font-family: var(--mono); font-size: 12px; color: var(--text);
-  }
-  .opts {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 16px;
-  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  .hidden { display: none !important; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
   label.opt {
-    display: flex; gap: 10px; align-items: flex-start;
-    background: var(--card-2); border: 1px solid var(--border);
-    padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    font-size: 13px;
   }
-  label.opt input { margin-top: 3px; accent-color: var(--teal); }
-  label.opt span strong { display: block; color: var(--text); font-size: 13px; }
-  label.opt span small { color: var(--muted); font-size: 12px; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-  button {
-    border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 650; font-size: 14px;
-    cursor: pointer; transition: opacity .15s, transform .05s; font-family: var(--sans);
+  label.opt input { margin-top: 3px; accent-color: var(--accent); transform: scale(1.1); }
+  label.opt small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  button, .btn-link {
+    font-family: var(--sans); font-size: 13.5px; font-weight: 600; border-radius: 9px;
+    padding: 10px 16px; border: 1px solid transparent; cursor: pointer; transition: opacity .15s, transform .05s;
+    display: inline-flex; align-items: center; gap: 7px;
   }
   button:active { transform: translateY(1px); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); color: #051314; }
-  .btn-ok { background: var(--ok); color: #07190e; }
-  .btn-sec { background: #1c2840; color: var(--text); border: 1px solid var(--border); }
-  .status-list { display: grid; gap: 8px; margin-top: 12px; }
-  .step {
-    display: flex; gap: 10px; align-items: flex-start;
-    padding: 10px 12px; border-radius: 10px; font-size: 13px;
-    background: var(--card-2); border: 1px solid var(--border);
+  .btn-primary { background: var(--accent); color: #07201e; }
+  .btn-success { background: var(--green); color: #072213; }
+  .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+  .btn-sm { padding: 6px 11px; font-size: 12px; }
+  .status-banner {
+    padding: 12px 14px; border-radius: 10px; font-size: 13.5px; border: 1px solid; margin-bottom: 12px;
   }
-  .tag {
-    flex: 0 0 auto; font-size: 11px; font-weight: 700; font-family: var(--mono);
-    padding: 2px 7px; border-radius: 6px; margin-top: 1px;
+  .status-ok { background: var(--green-bg); border-color: rgba(46,204,113,0.4); color: #a7f3c6; }
+  .status-warn { background: var(--amber-bg); border-color: rgba(245,185,66,0.42); color: #fde3a3; }
+  .status-err { background: var(--red-bg); border-color: rgba(255,107,107,0.42); color: #ffb3b3; }
+  .status-info { background: var(--accent-dim); border-color: rgba(60,201,189,0.4); color: #aef1eb; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
   }
-  .tag.ok { background: rgba(46, 204, 113, 0.16); color: var(--ok); }
-  .tag.warn { background: rgba(243, 156, 18, 0.16); color: var(--warn); }
-  .tag.err { background: rgba(231, 76, 60, 0.16); color: var(--err); }
-  .tag.info { background: rgba(60, 201, 189, 0.15); color: var(--teal); }
-  .step div { flex: 1; }
-  .step small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
-  th, td {
-    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
-    font-family: var(--mono);
+  .kpi .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .v { font-size: 16px; font-weight: 700; margin-top: 3px; font-family: var(--mono); }
+  .diff-box {
+    background: #0a0e17; border: 1px solid var(--border); border-radius: 10px; overflow: auto;
+    font-family: var(--mono); font-size: 12px; line-height: 1.5; max-height: 360px;
   }
-  th { color: var(--muted); font-family: var(--sans); font-weight: 600; font-size: 12px; }
-  .ok-txt { color: var(--ok); font-weight: 700; }
-  .err-txt { color: var(--err); font-weight: 700; }
-  .warn-txt { color: var(--warn); font-weight: 700; }
-  details { margin-top: 12px; }
-  summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--teal); user-select: none; }
-  pre {
-    background: #080c14; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px; overflow: auto; max-height: 300px;
-    font-family: var(--mono); font-size: 11.5px; color: #cbd5e1; white-space: pre;
-    margin: 10px 0 0;
+  .diff-line { padding: 2px 12px; white-space: pre; display: flex; gap: 12px; }
+  .diff-line .ln { color: #5f708d; min-width: 44px; text-align: right; user-select: none; }
+  .diff-hdr { background: #141c2c; color: var(--accent); font-weight: 600; padding: 5px 12px; border-bottom: 1px solid var(--border); }
+  .diff-del { background: rgba(255,107,107,0.14); color: #ffb3b3; }
+  .diff-add { background: rgba(46,204,113,0.14); color: #a7f3c6; }
+  .diff-ctx { color: #9fb0c9; }
+  ul.audit-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text); }
+  ul.audit-list li { margin-bottom: 5px; }
+  ul.audit-list code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+  .out-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .out-name-row input {
+    background: #0d121d; color: var(--text); border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 10px; font-family: var(--mono); font-size: 12.5px; min-width: 260px;
   }
-  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }
-  .checklist li { margin-bottom: 5px; }
-  .checklist code {
-    font-family: var(--mono); font-size: 12px; background: #0a111f;
-    border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; color: var(--teal);
-  }
-  .hidden { display: none; }
+  .out-name-row input:focus { outline: none; border-color: var(--accent); }
+  footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">
-      <div class="badge">P</div>
-      <div>
-        <h1>Parley Bot — Invite Nickname Fix Patcher</h1>
-        <p class="sub">100% local offline patcher • Strictly edits invite-tracker nickname logic only • Zero uploads</p>
-      </div>
+    <div>
+      <div class="badge">PARLEY_NICKLOCK_SET_FIX_V1 • Single-File HTML Patcher</div>
+      <h1>Invite Nickname Sync Lock Patcher</h1>
+      <p class="subtitle">Fixes <code>guildInviteNickSyncLocks.add is not a function</code> on <code>invite_sync_nicks_*</code> &amp; <code>syncAllInviterNicknames()</code></p>
     </div>
-    <span class="pill">PARLEY_INVITE_NICK_FIX_V1</span>
+    <div class="offline-pill">🔒 100% Local / Offline</div>
   </header>
 
   <section class="card">
-    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload index.js file">
-      <input id="fileInput" type="file" accept=".js,.mjs,.cjs,.txt">
-      <div class="drop-title">Drop your <code>index 25-patched.js</code> (or <code>index.js</code>) here</div>
-      <div class="drop-hint">or click to browse • processed strictly inside your browser (bot tokens stay untouched &amp; private)</div>
+    <h2>1. Load Your Bot File (e.g. <code>index 25-patched-nickfix.js</code>)</h2>
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload JavaScript file">
+      <strong>Drop your .js file here, or click to browse</strong>
+      <span>Zero data leaves your browser. Preserves original CRLF/LF line endings and formatting.</span>
+      <input id="fileInput" type="file" accept=".js,.cjs,.mjs,.txt" />
     </div>
-
-    <div id="fileMeta" class="file-meta hidden"></div>
-
-    <div class="opts">
-      <label class="opt">
-        <input type="checkbox" id="optCommands" checked>
-        <span>
-          <strong>Add <code>/inviteconfig nickname</code> &amp; <code>/inviteconfig sync</code></strong>
-          <small>Customize format (e.g. <code>{name} | {invites} invites</code>), hide/show 0 invites, &amp; force-sync all nicknames.</small>
-        </span>
-      </label>
-      <label class="opt">
-        <input type="checkbox" id="optExtraEvents" checked>
-        <span>
-          <strong>Auto-sync on restart, role-drag &amp; manual rename</strong>
-          <small>Catches up nicknames 4s after boot, fixes bot-role promotion, and re-appends invite counts if inviters edit their nick.</small>
-        </span>
-      </label>
-      <label class="opt">
-        <input type="checkbox" id="optSubHandlers" checked>
-        <span>
-          <strong>Wire bonus, reset &amp; counting sync hooks</strong>
-          <small>Updates nicknames on counting changes, restores clean nicknames on reset, &amp; shows skip reason on <code>/inviteconfig bonus</code>.</small>
-        </span>
-      </label>
-      <label class="opt">
-        <input type="checkbox" id="optKeepFilename">
-        <span>
-          <strong>Download with original filename</strong>
-          <small>Unchecked saves as <code>*-nickfix.js</code> so you always keep your untouched backup file.</small>
-        </span>
-      </label>
+    <div class="paste-toggle">
+      <span id="loadedMeta">No file loaded yet.</span>
+      <div style="display:flex; gap:8px;">
+        <button id="togglePasteBtn" class="btn-secondary btn-sm" type="button">Paste code manually</button>
+        <button id="loadDemoBtn" class="btn-secondary btn-sm" type="button">Test with minimal snippet</button>
+      </div>
     </div>
-
-    <div class="btn-row">
-      <button id="btnPatch" class="btn-primary" disabled>Apply Invite Nickname Fix</button>
-      <button id="btnDownload" class="btn-ok" disabled>Download Patched File</button>
-      <button id="btnCopy" class="btn-sec" disabled>Copy Patched Code</button>
-      <button id="btnReset" class="btn-sec hidden">Load Another File</button>
+    <div id="pasteAreaWrap" class="hidden">
+      <textarea id="pasteInput" placeholder="Paste full contents of index 25-patched-nickfix.js here..."></textarea>
+      <div class="actions" style="margin-top:8px;">
+        <button id="applyPasteBtn" class="btn-secondary btn-sm" type="button">Load Pasted Code</button>
+      </div>
     </div>
-  </section>
-
-  <section id="reportCard" class="card hidden">
-    <h2 style="margin:0 0 6px;font-size:16px;">Patch Report</h2>
-    <div id="summaryBanner" style="font-size:13px;color:var(--muted);"></div>
-    <div id="stepsList" class="status-list"></div>
-  </section>
-
-  <section id="verifyCard" class="card hidden">
-    <h2 style="margin:0 0 4px;font-size:16px;">Unrelated Code Integrity Proof &amp; Syntax Check</h2>
-    <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">Every section below is verified byte-for-byte identical before and after patching.</p>
-    <table>
-      <thead><tr><th>Section / Check</th><th>Status</th><th>Detail</th></tr></thead>
-      <tbody id="verifyBody"></tbody>
-    </table>
-    <details id="diffDetails" class="hidden">
-      <summary>Preview changed patch summary (secrets redacted)</summary>
-      <pre id="diffOut"></pre>
-    </details>
   </section>
 
   <section class="card">
-    <h2 style="margin:0 0 4px;font-size:15px;">After uploading to Wispbyte</h2>
-    <ul class="checklist">
-      <li>Restart your bot once so Discord auto-registers the updated <code>/inviteconfig</code> subcommands (<code>nickname</code> and <code>sync</code>).</li>
-      <li>Ensure your bot's Discord role has <code>Manage Server</code> (to read invite uses) and <code>Manage Nicknames</code> (to edit nicknames).</li>
-      <li>Drag your bot's highest role <strong>above</strong> the roles of members whose nicknames should update.</li>
-      <li>Note: Discord always blocks bots from renaming the <strong>Server Owner</strong> — the patched bot now explicitly tells you instead of failing silently.</li>
-      <li>Run <code>/inviteconfig behavior</code> or click <strong>Sync All Nicknames Now</strong> to test live diagnostics immediately.</li>
-    </ul>
+    <h2>2. Patch Options</h2>
+    <div class="options">
+      <label class="opt">
+        <input id="optPrimary" type="checkbox" checked />
+        <div>
+          <strong>Fix <code>guildInviteNickSyncLocks</code> Map → Set</strong>
+          <small>Changes <code>new Map()</code> to <code>new Set()</code> (or converts <code>.add(k)</code> → <code>.set(k, true)</code> automatically if <code>.get()</code>/<code>.set()</code> are found anywhere else in your file).</small>
+        </div>
+      </label>
+      <label class="opt">
+        <input id="optAutoOther" type="checkbox" checked />
+        <div>
+          <strong>Auto-fix other Lock <code>Map</code>/<code>Set</code> mismatches</strong>
+          <small>Audits the entire file for any other <code>new Map()</code> calling <code>.add()</code> (with no <code>.get</code>/<code>.set</code>) or <code>new Set()</code> calling <code>.set()</code>/<code>.get()</code>, and patches safe matches.</small>
+        </div>
+      </label>
+      <label class="opt">
+        <input id="optTag" type="checkbox" checked />
+        <div>
+          <strong>Append inline patch marker comment</strong>
+          <small>Adds <code>/* PARLEY_NICKLOCK_SET_FIX_V1 */</code> on the patched line so future checks confirm the fix is applied.</small>
+        </div>
+      </label>
+      <label class="opt">
+        <input id="optSyntax" type="checkbox" checked />
+        <div>
+          <strong>Verify JS syntax before download</strong>
+          <small>Parses the full patched source with <code>new Function()</code> (without running it) to guarantee zero syntax errors.</small>
+        </div>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="patchBtn" class="btn-primary" type="button" disabled>⚡ Analyze &amp; Patch File</button>
+      <button id="downloadBtn" class="btn-success" type="button" disabled>⬇️ Download Patched .js</button>
+      <button id="copyBtn" class="btn-secondary" type="button" disabled>📋 Copy Patched Code</button>
+      <button id="diffDownloadBtn" class="btn-secondary" type="button" disabled>🧾 Download Report</button>
+      <div class="out-name-row" style="margin-left:auto;">
+        <label for="outFileName">Output:</label>
+        <input id="outFileName" type="text" value="index 25-patched-nickfix2.js" />
+      </div>
+    </div>
   </section>
+
+  <section id="resultSection" class="card hidden">
+    <h2>3. Verification &amp; Diff Report</h2>
+    <div id="tokenWarning" class="status-banner status-warn hidden">
+      <strong>Security reminder:</strong> A non-placeholder literal <code>PARLEY_CONFIG.botToken</code> was detected inside this file (not printed here). Keep this file private, never upload it to a public repo, and regenerate the token in the Discord Developer Portal if it was ever shared publicly.
+    </div>
+    <div id="statusBanner" class="status-banner"></div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k">Changes Applied</div><div class="v" id="kpiChanges">0</div></div>
+      <div class="kpi"><div class="k">Target Symbol Refs</div><div class="v" id="kpiRefs">0</div></div>
+      <div class="kpi"><div class="k">Map/Set Audit Issues</div><div class="v" id="kpiAudit">0</div></div>
+      <div class="kpi"><div class="k">Syntax Check</div><div class="v" id="kpiSyntax">—</div></div>
+    </div>
+    <div id="diffContainer" class="diff-box"></div>
+    <div style="margin-top:14px;">
+      <strong style="font-size:13.5px;">Full-File Audit Log</strong>
+      <ul id="auditList" class="audit-list"></ul>
+    </div>
+  </section>
+
+  <footer>
+    Root cause in <code>index 25-patched-nickfix.js</code>: <code>guildInviteNickSyncLocks</code> was initialized as <code>new Map()</code> while <code>syncAllInviterNicknames()</code> calls <code>.has()</code>, <code>.add()</code>, and <code>.delete()</code> (<code>Set</code> API).
+  </footer>
 </div>
 
 <script>
 (() => {
-  "use strict";
-
-  const MARKER = "PARLEY_INVITE_NICK_FIX_V1";
+  const MARKER = "PARLEY_NICKLOCK_SET_FIX_V1";
+  let sourceCode = "";
+  let sourceName = "index 25-patched-nickfix.js";
+  let patchedCode = "";
+  let reportText = "";
 
   const $ = (id) => document.getElementById(id);
   const dropzone = $("dropzone");
   const fileInput = $("fileInput");
-  const fileMeta = $("fileMeta");
-  const btnPatch = $("btnPatch");
-  const btnDownload = $("btnDownload");
-  const btnCopy = $("btnCopy");
-  const btnReset = $("btnReset");
-  const reportCard = $("reportCard");
-  const summaryBanner = $("summaryBanner");
-  const stepsList = $("stepsList");
-  const verifyCard = $("verifyCard");
-  const verifyBody = $("verifyBody");
-  const diffDetails = $("diffDetails");
-  const diffOut = $("diffOut");
+  const loadedMeta = $("loadedMeta");
+  const pasteAreaWrap = $("pasteAreaWrap");
+  const pasteInput = $("pasteInput");
+  const patchBtn = $("patchBtn");
+  const downloadBtn = $("downloadBtn");
+  const copyBtn = $("copyBtn");
+  const diffDownloadBtn = $("diffDownloadBtn");
+  const outFileName = $("outFileName");
+  const resultSection = $("resultSection");
+  const statusBanner = $("statusBanner");
+  const tokenWarning = $("tokenWarning");
+  const diffContainer = $("diffContainer");
+  const auditList = $("auditList");
 
-  let originalRaw = "";
-  let originalName = "index.js";
-  let originalHadCRLF = false;
-  let patchedOutput = "";
-
-  // -------- JS-aware scanner helpers (strings, template literals, comments, regex safety) --------
-  function skipString(src, i) {
-    const q = src[i];
-    i++;
-    while (i < src.length) {
-      const c = src[i];
-      if (c === "\\") { i += 2; continue; }
-      if (q === "`" && c === "$" && src[i + 1] === "{") {
-        i += 2;
-        let depth = 1;
-        while (i < src.length && depth > 0) {
-          const ch = src[i];
-          if (ch === "'" || ch === '"' || ch === "`") { i = skipString(src, i); continue; }
-          if (ch === "/" && src[i + 1] === "/") { i = skipLineComment(src, i); continue; }
-          if (ch === "/" && src[i + 1] === "*") { i = skipBlockComment(src, i); continue; }
-          if (ch === "/" && isRegexStart(src, i)) { i = skipRegex(src, i); continue; }
-          if (ch === "{") depth++;
-          else if (ch === "}") depth--;
-          i++;
-        }
-        continue;
-      }
-      if (c === q) return i + 1;
-      i++;
-    }
-    return i;
-  }
-
-  function skipLineComment(src, i) {
-    const nl = src.indexOf("\n", i);
-    return nl === -1 ? src.length : nl + 1;
-  }
-
-  function skipBlockComment(src, i) {
-    const end = src.indexOf("*/", i + 2);
-    return end === -1 ? src.length : end + 2;
-  }
-
-  function isRegexStart(src, slashIdx) {
-    let j = slashIdx - 1;
-    while (j >= 0 && /\s/.test(src[j])) j--;
-    if (j < 0) return true;
-    const prev = src[j];
-    if ("([{:;,=!&|?~^+-*%<>".includes(prev)) return true;
-    if (/[a-zA-Z0-9_$]/.test(prev)) {
-      let k = j;
-      while (k >= 0 && /[a-zA-Z0-9_$]/.test(src[k])) k--;
-      const word = src.slice(k + 1, j + 1);
-      if (["return", "throw", "case", "in", "of", "typeof", "void", "delete", "new", "await", "yield", "else"].includes(word)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function skipRegex(src, i) {
-    i++;
-    let inClass = false;
-    while (i < src.length) {
-      const c = src[i];
-      if (c === "\\") { i += 2; continue; }
-      if (c === "[") { inClass = true; i++; continue; }
-      if (c === "]") { inClass = false; i++; continue; }
-      if (c === "\n") return i;
-      if (c === "/" && !inClass) {
-        i++;
-        while (i < src.length && /[a-z]/i.test(src[i])) i++;
-        return i;
-      }
-      i++;
-    }
-    return i;
-  }
-
-  function findMatchingClose(src, openIdx, openCh, closeCh) {
-    let depth = 0;
-    let i = openIdx;
-    while (i < src.length) {
-      const c = src[i];
-      const nxt = src[i + 1];
-      if (c === "/" && nxt === "/") { i = skipLineComment(src, i); continue; }
-      if (c === "/" && nxt === "*") { i = skipBlockComment(src, i); continue; }
-      if (c === "'" || c === '"' || c === "`") { i = skipString(src, i); continue; }
-      if (c === "/" && isRegexStart(src, i)) { i = skipRegex(src, i); continue; }
-      if (c === openCh) depth++;
-      else if (c === closeCh) {
-        depth--;
-        if (depth === 0) return i;
-      }
-      i++;
-    }
-    return -1;
-  }
-
-  function checkBalance(src) {
-    const stack = [];
-    const pairs = { "{": "}", "(": ")", "[": "]" };
-    const closers = { "}": "{", ")": "(", "]": "[" };
-    let i = 0;
-    while (i < src.length) {
-      const c = src[i];
-      const nxt = src[i + 1];
-      if (c === "/" && nxt === "/") { i = skipLineComment(src, i); continue; }
-      if (c === "/" && nxt === "*") { i = skipBlockComment(src, i); continue; }
-      if (c === "'" || c === '"' || c === "`") { i = skipString(src, i); continue; }
-      if (c === "/" && isRegexStart(src, i)) { i = skipRegex(src, i); continue; }
-      if (pairs[c]) stack.push({ ch: c, pos: i });
-      else if (closers[c]) {
-        if (!stack.length || stack[stack.length - 1].ch !== closers[c]) {
-          return { ok: false, msg: "Unmatched '" + c + "' at char " + i };
-        }
-        stack.pop();
-      }
-      i++;
-    }
-    if (stack.length) {
-      const top = stack[stack.length - 1];
-      return { ok: false, msg: "Unclosed '" + top.ch + "' opened at char " + top.pos };
-    }
-    return { ok: true, msg: "Balanced {}, (), []" };
-  }
-
-  function redactSecrets(text) {
-    return String(text || "")
-      .replace(/("botToken"\s*:\s*")[^"]*(")/g, '$1[REDACTED]$2')
-      .replace(/("adminPassword"\s*:\s*")[^"]*(")/g, '$1[REDACTED]$2')
-      .replace(/("openaiApiKey"\s*:\s*")[^"]*(")/g, '$1[REDACTED]$2')
-      .replace(/("mindApiKey"\s*:\s*")[^"]*(")/g, '$1[REDACTED]$2')
-      .replace(/("discordClientSecret"\s*:\s*")[^"]*(")/g, '$1[REDACTED]$2');
-  }
-
-  async function sha256Hex(str) {
-    try {
-      if (window.crypto && crypto.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
-      }
-    } catch {}
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0).toString(16).padStart(8, "0");
-  }
-
-  function extractSection(src, startMarker, endMarker) {
-    const a = src.indexOf(startMarker);
-    if (a === -1) return null;
-    const b = endMarker ? src.indexOf(endMarker, a + startMarker.length) : Math.min(src.length, a + 1500);
-    if (b === -1) return null;
-    return src.slice(a, b + (endMarker ? endMarker.length : 0));
-  }
-
-  function findUniqueRegex(src, re) {
-    const flags = re.flags.includes("g") ? re.flags : re.flags + "g";
-    const gRe = new RegExp(re.source, flags);
-    const hits = [];
-    let m;
-    while ((m = gRe.exec(src)) !== null) {
-      hits.push({ index: m.index, length: m[0].length, match: m });
-      if (hits.length > 2) break;
-    }
-    return hits;
-  }
-
-  // -------- Surgical Replacement Payloads --------
-  const NEW_INVITE_MAPS = [
-    "const guildInviteCache = new Map();",
-    "const guildInviteJoinLocks = new Map();",
-    "const guildInviteSyncStatus = new Map();",
-    "const guildInviteNickSyncLocks = new Map();",
-    "const guildInviteNickBotEcho = new Map();",
-    "const guildInviteNickCooldown = new Map();"
-  ].join("\n");
-
-  const NEW_INVITE_ENGINE = [
-'// ==========================================',
-'// 100% REALTIME INVITE TRACKER ENGINE (PARLEY_INVITE_NICK_FIX_V1)',
-'// ==========================================',
-'function _escapeRegExpInv(str) {',
-'    return String(str || "").replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");',
-'}',
-'',
-'function truncateUnicodeSafeInv(str, maxLen) {',
-'    const limit = Math.max(0, Number(maxLen) || 0);',
-'    let out = "";',
-'    for (const ch of String(str || "")) {',
-'        if (out.length + ch.length > limit) break;',
-'        out += ch;',
-'    }',
-'    return out.trimEnd();',
-'}',
-'',
-'function _hasSafeDelimiterInv(rawPart) {',
-'    const literal = String(rawPart || "").replace(/{(?:invites|word|regular|bonus|name)}/gi, "").trim();',
-'    return literal.length > 0 && /[^\\d\\s]/.test(literal);',
-'}',
-'',
-'function _buildTemplateStripRegexes(template) {',
-'    const regs = [];',
-'    const tpl = String(template || "").trim();',
-'    if (!tpl || !tpl.includes("{name}") || !tpl.includes("{invites}")) return regs;',
-'    const idx = tpl.indexOf("{name}");',
-'    const before = tpl.slice(0, idx);',
-'    const after = tpl.slice(idx + 6);',
-'    const toPattern = (part) => _escapeRegExpInv(part)',
-'        .replace(/\\\\\\{invites\\\}/gi, "\\\\(?\\\\d+\\\\)?")',
-'        .replace(/\\\\\\{word\\\}/gi, "invites?")',
-'        .replace(/\\\\\\{regular\\\}/gi, "\\\\d+")',
-'        .replace(/\\\\\\{bonus\\\}/gi, "\\\\d+")',
-'        .replace(/\\s+/g, "\\\\s*");',
-'    if (after && _hasSafeDelimiterInv(after)) {',
-'        try { regs.push(new RegExp("\\\\s*" + toPattern(after.trim()) + "\\\\s*$", "i")); } catch {}',
-'    }',
-'    if (before && _hasSafeDelimiterInv(before)) {',
-'        try { regs.push(new RegExp("^\\\\s*" + toPattern(before.trim()) + "\\\\s*", "i")); } catch {}',
-'    }',
-'    return regs;',
-'}',
-'',
-'function stripInviteSuffix(rawName, activeTemplate = null) {',
-'    let s = String(rawName || "").trim();',
-'    if (!s) return "";',
-'    const patterns = [',
-'        ..._buildTemplateStripRegexes(activeTemplate),',
-'        /\\s*\\|\\s*\\(?\\d+\\)?\\s*invites?\\s*$/i,',
-'        /\\s*\\|\\s*\\(?\\d+\\)?\\s*inv\\.?\\s*$/i,',
-'        /\\s*\\[\\d+\\s*invites?\\]\\s*$/i,',
-'        /\\s*\\(\\d+\\s*invites?\\)\\s*$/i,',
-'        /\\s*\\|\\s*\\(?\\d+\\)?\\s*$/i',
-'    ];',
-'    let prev;',
-'    let guard = 0;',
-'    do {',
-'        prev = s;',
-'        for (const rx of patterns) {',
-'            const next = s.replace(rx, "").trim();',
-'            if (next.length > 0 && next !== s) {',
-'                s = next;',
-'                break;',
-'            }',
-'        }',
-'        guard++;',
-'    } while (s !== prev && guard < 4);',
-'    return s;',
-'}',
-'',
-'function hasInviteSuffix(rawName, activeTemplate = null) {',
-'    const s = String(rawName || "").trim();',
-'    if (!s) return false;',
-'    const patterns = [',
-'        ..._buildTemplateStripRegexes(activeTemplate),',
-'        /\\s*\\|\\s*\\(?\\d+\\)?\\s*invites?\\s*$/i,',
-'        /\\s*\\|\\s*\\(?\\d+\\)?\\s*inv\\.?\\s*$/i,',
-'        /\\s*\\[\\d+\\s*invites?\\]\\s*$/i,',
-'        /\\s*\\(\\d+\\s*invites?\\)\\s*$/i',
-'    ];',
-'    return patterns.some(rx => rx.test(s));',
-'}',
-'',
-'function ensureGuildInvites(gData) {',
-'    let chg = false;',
-'    if (!gData.invites || typeof gData.invites !== "object") {',
-'        gData.invites = {',
-'            enabled: true,',
-'            channelId: null,',
-'            countFake: false,',
-'            countQuit: false,',
-'            fakeAccountAgeDays: 7,',
-'            behaviors: ["system"],',
-'            messageTemplate: "🎉 Welcome {user}! Invited by **{inviter}** who now has **{invites}** invite(s)!",',
-'            nicknameFormat: "{name} | {invites} invites",',
-'            nicknameShowZero: true,',
-'            savedNicknames: {},',
-'            users: {},',
-'            joinedBy: {}',
-'        };',
-'        chg = true;',
-'    }',
-'    const inv = gData.invites;',
-'    if (typeof inv.enabled !== "boolean") { inv.enabled = true; chg = true; }',
-'    if (typeof inv.countFake !== "boolean") { inv.countFake = false; chg = true; }',
-'    if (typeof inv.countQuit !== "boolean") { inv.countQuit = false; chg = true; }',
-'    if (!Number.isFinite(Number(inv.fakeAccountAgeDays)) || inv.fakeAccountAgeDays < 0) { inv.fakeAccountAgeDays = 7; chg = true; }',
-'    if (!Array.isArray(inv.behaviors) || !inv.behaviors.length) { inv.behaviors = ["system"]; chg = true; }',
-'    if (!inv.behaviors.includes("system")) { inv.behaviors.unshift("system"); chg = true; }',
-'    if (!inv.users || typeof inv.users !== "object") { inv.users = {}; chg = true; }',
-'    if (!inv.joinedBy || typeof inv.joinedBy !== "object") { inv.joinedBy = {}; chg = true; }',
-'    if (!inv.savedNicknames || typeof inv.savedNicknames !== "object") { inv.savedNicknames = {}; chg = true; }',
-'    if (!inv.messageTemplate) { inv.messageTemplate = "🎉 Welcome {user}! Invited by **{inviter}** who now has **{invites}** invite(s)!"; chg = true; }',
-'    if (!inv.nicknameFormat || typeof inv.nicknameFormat !== "string" || !inv.nicknameFormat.trim()) {',
-'        inv.nicknameFormat = "{name} | {invites} invites";',
-'        chg = true;',
-'    }',
-'    if (typeof inv.nicknameShowZero !== "boolean") { inv.nicknameShowZero = true; chg = true; }',
-'    if (chg) saveDB(db);',
-'    return inv;',
-'}',
-'',
-'function ensureInviterRecord(invCfg, userId) {',
-'    if (!invCfg.users[userId] || typeof invCfg.users[userId] !== "object") {',
-'        invCfg.users[userId] = { regular: 0, fake: 0, left: 0, leftRegular: 0, leftFake: 0, bonus: 0 };',
-'    }',
-'    const r = invCfg.users[userId];',
-'    r.regular = Number(r.regular) || 0;',
-'    r.fake = Number(r.fake) || 0;',
-'    r.left = Number(r.left) || 0;',
-'    r.leftRegular = Number(r.leftRegular) || 0;',
-'    r.leftFake = Number(r.leftFake) || 0;',
-'    r.bonus = Number(r.bonus) || 0;',
-'    return r;',
-'}',
-'',
-'function computeEffectiveInvites(rec, invCfg) {',
-'    if (!rec) return 0;',
-'    const regular = Number(rec.regular) || 0;',
-'    const fake = Number(rec.fake) || 0;',
-'    const leftReg = Number(rec.leftRegular ?? rec.left) || 0;',
-'    const leftFake = Number(rec.leftFake) || 0;',
-'    const bonus = Number(rec.bonus) || 0;',
-'    const stayedReg = Math.max(0, regular - leftReg);',
-'    const stayedFake = Math.max(0, fake - leftFake);',
-'    let total = stayedReg;',
-'    if (invCfg?.countQuit) total += leftReg;',
-'    if (invCfg?.countFake) total += invCfg?.countQuit ? fake : stayedFake;',
-'    total += bonus;',
-'    return Math.max(0, total);',
-'}',
-'',
-'async function resolveBotMember(guild) {',
-'    if (!guild) return null;',
-'    if (guild.members?.me) return guild.members.me;',
-'    if (typeof guild.members?.fetchMe === "function") {',
-'        return guild.members.fetchMe().catch(() => null);',
-'    }',
-'    if (client?.user?.id) {',
-'        return fetchMemberCached(guild, client.user.id, 3000);',
-'    }',
-'    return null;',
-'}',
-'',
-'function recordInviteNickEcho(guildId, userId, nick) {',
-'    if (guildInviteNickBotEcho.size > 500) {',
-'        const now = Date.now();',
-'        for (const [k, v] of guildInviteNickBotEcho) {',
-'            if (now - (v?.at || 0) > 30000) guildInviteNickBotEcho.delete(k);',
-'        }',
-'    }',
-'    guildInviteNickBotEcho.set(guildId + ":" + userId, { nick: nick ?? null, at: Date.now() });',
-'}',
-'',
-'function pruneInviteDeletedMap(deletedMap) {',
-'    const out = new Map();',
-'    if (!deletedMap) return out;',
-'    const now = Date.now();',
-'    for (const [code, entry] of deletedMap.entries()) {',
-'        if (entry && now - (entry.deletedAt || 0) < 60000) {',
-'            out.set(code, entry);',
-'        }',
-'    }',
-'    return out;',
-'}',
-'',
-'async function syncGuildInvites(guild, preserveDeleted = null) {',
-'    if (!guild) return null;',
-'    const me = await resolveBotMember(guild);',
-'    if (me && !me.permissions?.has(PermissionsBitField.Flags.ManageGuild) && !me.permissions?.has(PermissionsBitField.Flags.Administrator)) {',
-'        guildInviteSyncStatus.set(guild.id, { ok: false, error: "Missing Manage Server permission", code: 50013, updatedAt: Date.now() });',
-'        return null;',
-'    }',
-'    try {',
-'        const invites = await guild.invites.fetch();',
-'        const map = new Map();',
-'        for (const inv of invites.values()) {',
-'            map.set(inv.code, {',
-'                code: inv.code,',
-'                uses: inv.uses || 0,',
-'                maxUses: inv.maxUses || 0,',
-'                inviterId: inv.inviterId || inv.inviter?.id || null,',
-'                inviterTag: inv.inviter?.tag || inv.inviter?.username || null',
-'            });',
-'        }',
-'        let vanityUses = 0;',
-'        if (guild.vanityURLCode) {',
-'            try {',
-'                const v = await guild.fetchVanityData();',
-'                vanityUses = v?.uses || 0;',
-'            } catch {}',
-'        }',
-'        const existingSnap = guildInviteCache.get(guild.id);',
-'        const recentlyDeleted = pruneInviteDeletedMap(preserveDeleted || existingSnap?.recentlyDeleted);',
-'        const snap = { invites: map, vanityUses, recentlyDeleted, updatedAt: Date.now() };',
-'        guildInviteCache.set(guild.id, snap);',
-'        guildInviteSyncStatus.set(guild.id, { ok: true, count: map.size, error: null, code: null, updatedAt: Date.now() });',
-'        return snap;',
-'    } catch (err) {',
-'        const msg = String(err?.message || err).slice(0, 120);',
-'        const code = Number(err?.code || 0) || null;',
-'        guildInviteSyncStatus.set(guild.id, { ok: false, error: msg, code, updatedAt: Date.now() });',
-'        console.warn("[INVITE-TRACK] syncGuildInvites failed in " + guild.name + ":", code || "", msg);',
-'        return null;',
-'    }',
-'}',
-'',
-'function formatInviterNickname(baseName, inviteCount, invCfgOrStats = null, templateOverride = null) {',
-'    const tpl = String(',
-'        templateOverride ||',
-'        (invCfgOrStats && typeof invCfgOrStats === "object" && invCfgOrStats.nicknameFormat) ||',
-'        "{name} | {invites} invites"',
-'    ).trim() || "{name} | {invites} invites";',
-'    const safeTpl = tpl.includes("{name}") ? tpl : ("{name} " + tpl);',
-'    const count = Math.max(0, Number(inviteCount) || 0);',
-'    const word = count === 1 ? "invite" : "invites";',
-'    const regular = (invCfgOrStats && typeof invCfgOrStats === "object" && Number(invCfgOrStats.regular)) || 0;',
-'    const bonus = (invCfgOrStats && typeof invCfgOrStats === "object" && Number(invCfgOrStats.bonus)) || 0;',
-'    const render = (namePart) => safeTpl',
-'        .replace(/{invites}/gi, String(count))',
-'        .replace(/{word}/gi, word)',
-'        .replace(/{regular}/gi, String(regular))',
-'        .replace(/{bonus}/gi, String(bonus))',
-'        .replace(/{name}/gi, namePart);',
-'    const overhead = render("").length;',
-'    const maxBase = Math.max(1, 32 - overhead);',
-'    const cleaned = stripInviteSuffix(baseName, safeTpl) || "Member";',
-'    const fittedBase = truncateUnicodeSafeInv(cleaned, maxBase) || truncateUnicodeSafeInv("Member", maxBase);',
-'    const finalNick = truncateUnicodeSafeInv(render(fittedBase).trim(), 32);',
-'    return finalNick || truncateUnicodeSafeInv(cleaned, 32) || "Member";',
-'}',
-'',
-'function _getOrInitSavedNick(invCfg, userId, member) {',
-'    if (!invCfg.savedNicknames || typeof invCfg.savedNicknames !== "object") invCfg.savedNicknames = {};',
-'    let saved = invCfg.savedNicknames[userId];',
-'    if (!saved || typeof saved !== "object") {',
-'        const curNick = member.nickname || null;',
-'        const stripped = curNick ? stripInviteSuffix(curNick, invCfg.nicknameFormat) : null;',
-'        saved = {',
-'            hadCustomNick: Boolean(curNick && stripped),',
-'            origNick: (curNick && stripped) ? stripped : null,',
-'            lastApplied: null,',
-'            updatedAt: Date.now()',
-'        };',
-'        invCfg.savedNicknames[userId] = saved;',
-'        saveDB(db);',
-'    }',
-'    return saved;',
-'}',
-'',
-'function _formatNickErrorShort(res) {',
-'    if (!res || res.ok) return "";',
-'    if (res.reason === "owner") return "Inviter is the Server Owner (Discord blocks bots from renaming owners)";',
-'    if (res.reason === "hierarchy") return "Move my highest role above " + (res.targetRole ? ("`" + res.targetRole + "`") : "the member\'s role");',
-'    if (res.reason === "missing_perm") return "Bot is missing **Manage Nicknames** permission";',
-'    if (res.reason === "bot") return "Skipped bot account";',
-'    if (res.reason === "left") return "Member is no longer in this server";',
-'    if (res.reason === "rate_limited") return "Discord rate limited nickname changes — try again in a few seconds";',
-'    if (res.reason === "api_error") return "Discord API error" + (res.code ? (" (" + res.code + ")") : "") + ": " + (res.error || "failed");',
-'    return res.reason || "Skipped";',
-'}',
-'',
-'async function restoreInviterNickname(guild, inviterId, gData, opts = {}) {',
-'    if (!guild || !inviterId || !gData) return { ok: false, reason: "invalid" };',
-'    const invCfg = ensureGuildInvites(gData);',
-'    const saved = invCfg.savedNicknames?.[inviterId] || null;',
-'    if (inviterId === guild.ownerId) return { ok: false, reason: "owner" };',
-'    const me = await resolveBotMember(guild);',
-'    if (!me) return { ok: false, reason: "no_bot_member" };',
-'    if (!me.permissions?.has(PermissionsBitField.Flags.ManageNicknames) && !me.permissions?.has(PermissionsBitField.Flags.Administrator)) {',
-'        return { ok: false, reason: "missing_perm" };',
-'    }',
-'    const inviterMember = await fetchMemberCached(guild, inviterId, 4000);',
-'    if (!inviterMember) return { ok: false, reason: "left" };',
-'    if (inviterMember.user?.bot) return { ok: false, reason: "bot" };',
-'    if (me.roles?.highest && inviterMember.roles?.highest && inviterMember.roles.highest.comparePositionTo(me.roles.highest) >= 0) {',
-'        return { ok: false, reason: "hierarchy", targetRole: inviterMember.roles.highest.name };',
-'    }',
-'    const curNick = inviterMember.nickname || null;',
-'    const matchesManaged = Boolean(',
-'        curNick && (',
-'            (saved && saved.lastApplied && curNick === saved.lastApplied) ||',
-'            hasInviteSuffix(curNick, invCfg.nicknameFormat)',
-'        )',
-'    );',
-'    if (!curNick || (!matchesManaged && !opts.forceStrip)) {',
-'        if (saved && opts.clearSaved !== false) {',
-'            delete invCfg.savedNicknames[inviterId];',
-'            saveDB(db);',
-'        }',
-'        return { ok: true, changed: false, nickname: curNick };',
-'    }',
-'    let targetNick = null;',
-'    if (saved) {',
-'        targetNick = saved.hadCustomNick && saved.origNick ? truncateUnicodeSafeInv(saved.origNick, 32) : null;',
-'    } else {',
-'        const stripped = stripInviteSuffix(curNick, invCfg.nicknameFormat);',
-'        const defaultName = inviterMember.user?.globalName || inviterMember.user?.username || "";',
-'        targetNick = (stripped && stripped !== defaultName) ? truncateUnicodeSafeInv(stripped, 32) : null;',
-'    }',
-'    if (curNick === targetNick) {',
-'        if (opts.clearSaved !== false && invCfg.savedNicknames?.[inviterId]) {',
-'            delete invCfg.savedNicknames[inviterId];',
-'            saveDB(db);',
-'        }',
-'        return { ok: true, changed: false, nickname: curNick };',
-'    }',
-'    recordInviteNickEcho(guild.id, inviterId, targetNick);',
-'    try {',
-'        await inviterMember.setNickname(targetNick, "Parley Invite Tracker nickname restore");',
-'        if (opts.clearSaved !== false && invCfg.savedNicknames?.[inviterId]) {',
-'            delete invCfg.savedNicknames[inviterId];',
-'        }',
-'        saveDB(db);',
-'        return { ok: true, changed: true, nickname: targetNick };',
-'    } catch (err) {',
-'        const code = Number(err?.code || 0) || null;',
-'        const status = Number(err?.status || err?.httpStatus || 0);',
-'        const msg = String(err?.message || err).slice(0, 140);',
-'        console.warn("[INVITE-NICK] Restore failed for " + inviterId + " in " + guild.name + ":", code || status || "", msg);',
-'        return { ok: false, reason: status === 429 ? "rate_limited" : "api_error", code, error: msg };',
-'    }',
-'}',
-'',
-'async function updateInviterNickname(guild, inviterId, gData, opts = {}) {',
-'    if (!guild || !inviterId || !gData) return { ok: false, reason: "invalid" };',
-'    const invCfg = ensureGuildInvites(gData);',
-'    if (!opts.force && !invCfg.behaviors.includes("nickname")) return { ok: false, reason: "disabled" };',
-'    if (invCfg.enabled === false && !opts.force) return { ok: false, reason: "tracker_disabled" };',
-'    if (inviterId === guild.ownerId) return { ok: false, reason: "owner" };',
-'    const me = await resolveBotMember(guild);',
-'    if (!me) return { ok: false, reason: "no_bot_member" };',
-'    if (!me.permissions?.has(PermissionsBitField.Flags.ManageNicknames) && !me.permissions?.has(PermissionsBitField.Flags.Administrator)) {',
-'        return { ok: false, reason: "missing_perm" };',
-'    }',
-'    const inviterMember = await fetchMemberCached(guild, inviterId, 4000);',
-'    if (!inviterMember) return { ok: false, reason: "left" };',
-'    if (inviterMember.user?.bot) return { ok: false, reason: "bot" };',
-'    if (me.roles?.highest && inviterMember.roles?.highest && inviterMember.roles.highest.comparePositionTo(me.roles.highest) >= 0) {',
-'        return { ok: false, reason: "hierarchy", targetRole: inviterMember.roles.highest.name };',
-'    }',
-'    const rec = ensureInviterRecord(invCfg, inviterId);',
-'    const effCount = computeEffectiveInvites(rec, invCfg);',
-'    if (effCount === 0 && invCfg.nicknameShowZero === false) {',
-'        const rr = await restoreInviterNickname(guild, inviterId, gData, { clearSaved: true });',
-'        return Object.assign({}, rr, { reason: rr.ok ? "zero_hidden" : rr.reason, effCount });',
-'    }',
-'    const saved = _getOrInitSavedNick(invCfg, inviterId, inviterMember);',
-'    const baseName = (saved.hadCustomNick && saved.origNick)',
-'        ? saved.origNick',
-'        : (inviterMember.user?.globalName || inviterMember.user?.username || "Member");',
-'    const targetNick = formatInviterNickname(baseName, effCount, {',
-'        nicknameFormat: invCfg.nicknameFormat,',
-'        regular: Math.max(0, rec.regular - (rec.leftRegular ?? rec.left ?? 0)),',
-'        bonus: rec.bonus || 0',
-'    });',
-'    if (inviterMember.nickname === targetNick) {',
-'        if (saved.lastApplied !== targetNick) {',
-'            saved.lastApplied = targetNick;',
-'            saved.updatedAt = Date.now();',
-'            saveDB(db);',
-'        }',
-'        return { ok: true, changed: false, nickname: targetNick, effCount };',
-'    }',
-'    recordInviteNickEcho(guild.id, inviterId, targetNick);',
-'    try {',
-'        await inviterMember.setNickname(targetNick, "Parley Invite Tracker nickname sync");',
-'        saved.lastApplied = targetNick;',
-'        saved.updatedAt = Date.now();',
-'        saveDB(db);',
-'        return { ok: true, changed: true, nickname: targetNick, effCount };',
-'    } catch (err) {',
-'        const code = Number(err?.code || 0) || null;',
-'        const status = Number(err?.status || err?.httpStatus || 0);',
-'        const msg = String(err?.message || err).slice(0, 140);',
-'        console.warn("[INVITE-NICK] Update failed for " + inviterId + " in " + guild.name + ":", code || status || "", msg);',
-'        return { ok: false, reason: status === 429 ? "rate_limited" : "api_error", code, error: msg };',
-'    }',
-'}',
-'',
-'async function syncAllInviterNicknames(guild, gData, mode = "sync", opts = {}) {',
-'    const summary = {',
-'        mode,',
-'        total: 0,',
-'        updated: 0,',
-'        unchanged: 0,',
-'        skippedOwner: 0,',
-'        skippedHierarchy: 0,',
-'        skippedMissingPerm: 0,',
-'        skippedLeft: 0,',
-'        skippedBot: 0,',
-'        failed: 0,',
-'        truncated: false,',
-'        sampleError: null,',
-'        at: Date.now()',
-'    };',
-'    if (!guild || !gData) return summary;',
-'    if (guildInviteNickSyncLocks.has(guild.id)) {',
-'        summary.sampleError = "A nickname sync is already running in this server.";',
-'        return summary;',
-'    }',
-'    guildInviteNickSyncLocks.add(guild.id);',
-'    try {',
-'        const invCfg = ensureGuildInvites(gData);',
-'        const me = await resolveBotMember(guild);',
-'        if (!me || (!me.permissions?.has(PermissionsBitField.Flags.ManageNicknames) && !me.permissions?.has(PermissionsBitField.Flags.Administrator))) {',
-'            summary.skippedMissingPerm = 1;',
-'            summary.sampleError = "Bot is missing **Manage Nicknames** permission.";',
-'            invCfg.lastNickSync = summary;',
-'            saveDB(db);',
-'            return summary;',
-'        }',
-'        const idSet = new Set([',
-'            ...Object.keys(invCfg.users || {}),',
-'            ...Object.keys(invCfg.savedNicknames || {}),',
-'            ...(Array.isArray(opts?.extraIds) ? opts.extraIds : [])',
-'        ]);',
-'        if (mode === "restore") {',
-'            for (const m of guild.members.cache.values()) {',
-'                if (!m.user?.bot && m.nickname && hasInviteSuffix(m.nickname, invCfg.nicknameFormat)) {',
-'                    idSet.add(m.id);',
-'                }',
-'            }',
-'        }',
-'        const allIds = [...idSet];',
-'        const MAX_BATCH = 100;',
-'        const targetIds = allIds.slice(0, MAX_BATCH);',
-'        summary.total = targetIds.length;',
-'        summary.truncated = allIds.length > MAX_BATCH;',
-'',
-'        for (const uid of targetIds) {',
-'            const res = mode === "restore"',
-'                ? await restoreInviterNickname(guild, uid, gData, { clearSaved: true })',
-'                : await updateInviterNickname(guild, uid, gData, { force: true });',
-'            if (res.ok) {',
-'                if (res.changed) {',
-'                    summary.updated++;',
-'                    await new Promise(r => { const t = setTimeout(r, 350); t.unref?.(); });',
-'                } else {',
-'                    summary.unchanged++;',
-'                }',
-'            } else if (res.reason === "owner") {',
-'                summary.skippedOwner++;',
-'            } else if (res.reason === "hierarchy") {',
-'                summary.skippedHierarchy++;',
-'                if (!summary.sampleError) summary.sampleError = _formatNickErrorShort(res);',
-'            } else if (res.reason === "missing_perm") {',
-'                summary.skippedMissingPerm++;',
-'                summary.sampleError = _formatNickErrorShort(res);',
-'                break;',
-'            } else if (res.reason === "left") {',
-'                summary.skippedLeft++;',
-'            } else if (res.reason === "bot") {',
-'                summary.skippedBot++;',
-'            } else if (res.reason === "rate_limited") {',
-'                summary.failed++;',
-'                summary.sampleError = _formatNickErrorShort(res);',
-'                break;',
-'            } else {',
-'                summary.failed++;',
-'                if (!summary.sampleError) summary.sampleError = _formatNickErrorShort(res);',
-'            }',
-'        }',
-'        invCfg.lastNickSync = summary;',
-'        saveDB(db);',
-'        return summary;',
-'    } finally {',
-'        guildInviteNickSyncLocks.delete(guild.id);',
-'    }',
-'}',
-'',
-'function formatNickSyncSummary(sum) {',
-'    if (!sum) return "";',
-'    const verb = sum.mode === "restore" ? "restored" : "updated";',
-'    const parts = [',
-'        "**" + sum.updated + "** " + verb,',
-'        "**" + sum.unchanged + "** already up-to-date"',
-'    ];',
-'    if (sum.skippedOwner) parts.push("**" + sum.skippedOwner + "** Server Owner (Discord blocks)");',
-'    if (sum.skippedHierarchy) parts.push("**" + sum.skippedHierarchy + "** higher/equal role");',
-'    if (sum.skippedLeft) parts.push("**" + sum.skippedLeft + "** left server");',
-'    if (sum.skippedMissingPerm) parts.push("⛔ missing Manage Nicknames perm");',
-'    if (sum.failed) parts.push("**" + sum.failed + "** failed");',
-'    let line = parts.join(" • ");',
-'    if (sum.truncated) line += " *(First 100 processed — click Sync again for remaining)*";',
-'    if (sum.sampleError) line += "\\n> ⚠️ " + sum.sampleError;',
-'    return line;',
-'}',
-'',
-'async function handleMemberJoinInviteTracking(member) {',
-'    if (!member || !member.guild || member.user?.bot) return;',
-'    const guild = member.guild;',
-'    const prevLock = guildInviteJoinLocks.get(guild.id) || Promise.resolve();',
-'    const job = prevLock.catch(() => {}).then(async () => {',
-'        const gData = ensureGuild(guild.id);',
-'        const invCfg = ensureGuildInvites(gData);',
-'        if (invCfg.enabled === false) return;',
-'',
-'        const oldSnap = guildInviteCache.get(guild.id);',
-'        const prevDeleted = pruneInviteDeletedMap(oldSnap?.recentlyDeleted);',
-'        const newSnap = await syncGuildInvites(guild, prevDeleted);',
-'        let usedInvite = null;',
-'        let usedVanity = false;',
-'',
-'        if (oldSnap && newSnap) {',
-'            for (const [code, curr] of newSnap.invites.entries()) {',
-'                const prev = oldSnap.invites.get(code);',
-'                const prevUses = prev ? prev.uses : 0;',
-'                if (curr.uses > prevUses) {',
-'                    usedInvite = curr;',
-'                    break;',
-'                }',
-'            }',
-'            if (!usedInvite) {',
-'                for (const [code, prev] of oldSnap.invites.entries()) {',
-'                    if (!newSnap.invites.has(code) && prev.maxUses > 0 && (prev.uses + 1 >= prev.maxUses)) {',
-'                        usedInvite = prev;',
-'                        break;',
-'                    }',
-'                }',
-'            }',
-'            if (!usedInvite && prevDeleted.size > 0) {',
-'                for (const [code, prev] of prevDeleted.entries()) {',
-'                    if (prev.maxUses > 0 && (prev.uses + 1 >= prev.maxUses)) {',
-'                        usedInvite = prev;',
-'                        newSnap.recentlyDeleted?.delete(code);',
-'                        break;',
-'                    }',
-'                }',
-'            }',
-'            if (!usedInvite) {',
-'                for (const [code, curr] of newSnap.invites.entries()) {',
-'                    if (!oldSnap.invites.has(code) && curr.uses === 1) {',
-'                        usedInvite = curr;',
-'                        break;',
-'                    }',
-'                }',
-'            }',
-'            if (!usedInvite && guild.vanityURLCode && newSnap.vanityUses > oldSnap.vanityUses) {',
-'                usedVanity = true;',
-'            }',
-'        }',
-'',
-'        const inviterId = usedInvite?.inviterId || null;',
-'        const ageDays = (Date.now() - member.user.createdTimestamp) / 86400000;',
-'        const prevJoin = invCfg.joinedBy[member.id];',
-'        const isSelfInvite = Boolean(inviterId && inviterId === member.id);',
-'        const isAltAge = invCfg.fakeAccountAgeDays > 0 && ageDays < invCfg.fakeAccountAgeDays;',
-'        const isRejoinFarm = Boolean(prevJoin && prevJoin.inviterId && inviterId && prevJoin.inviterId === inviterId);',
-'        const isFake = isSelfInvite || isAltAge || isRejoinFarm;',
-'        const fakeReason = isSelfInvite ? "Self-invite" : (isAltAge ? ("Alt/New account (<" + invCfg.fakeAccountAgeDays + "d)") : (isRejoinFarm ? "Rejoin / Duplicate invite" : null));',
-'',
-'        if (inviterId) {',
-'            const rec = ensureInviterRecord(invCfg, inviterId);',
-'            if (isFake) rec.fake += 1;',
-'            else rec.regular += 1;',
-'            invCfg.joinedBy[member.id] = {',
-'                inviterId,',
-'                code: usedInvite.code,',
-'                isFake,',
-'                fakeReason,',
-'                joinedAt: Date.now(),',
-'                left: false',
-'            };',
-'            saveDB(db);',
-'',
-'            const nickRes = await updateInviterNickname(guild, inviterId, gData);',
-'',
-'            if (invCfg.behaviors.includes("channel_embed") && invCfg.channelId) {',
-'                const ch = guild.channels.cache.get(invCfg.channelId) || await guild.channels.fetch(invCfg.channelId).catch(() => null);',
-'                if (ch && ch.isTextBased?.()) {',
-'                    const eff = computeEffectiveInvites(rec, invCfg);',
-'                    const inviterUser = client.users.cache.get(inviterId) || await client.users.fetch(inviterId).catch(() => null);',
-'                    const inviterLabel = inviterUser ? ("<@" + inviterId + "> (" + inviterUser.username + ")") : ("<@" + inviterId + ">");',
-'                    const desc = String(invCfg.messageTemplate || "🎉 Welcome {user}! Invited by **{inviter}** who now has **{invites}** invite(s)!")',
-'                        .replace(/\\\\n/g, "\\n")',
-'                        .replace(/{user}/gi, "<@" + member.id + ">")',
-'                        .replace(/{username}/gi, member.user.username)',
-'                        .replace(/{inviter}/gi, inviterLabel)',
-'                        .replace(/{invites}/gi, String(eff))',
-'                        .replace(/{regular}/gi, String(rec.regular))',
-'                        .replace(/{fake}/gi, String(rec.fake))',
-'                        .replace(/{quit}/gi, String(rec.left))',
-'                        .replace(/{code}/gi, usedInvite.code || "unknown")',
-'                        .replace(/{server}/gi, guild.name)',
-'                        .replace(/{count}/gi, String(guild.memberCount));',
-'',
-'                    const nickNote = (invCfg.behaviors.includes("nickname") && nickRes && !nickRes.ok && nickRes.reason !== "disabled" && nickRes.reason !== "zero_hidden")',
-'                        ? (" • Nickname skipped: " + (nickRes.reason === "owner" ? "Server Owner" : nickRes.reason === "hierarchy" ? "Role above bot" : nickRes.reason === "missing_perm" ? "Missing Manage Nicknames" : "API error"))',
-'                        : "";',
-'',
-'                    const embed = new EmbedBuilder()',
-'                        .setColor(isFake ? 0xf39c12 : 0x2ecc71)',
-'                        .setTitle(isFake ? "⚠️ Member Joined (Fake/Alt Invite Detected)" : "📨 New Invited Member Joined!")',
-'                        .setThumbnail(member.user.displayAvatarURL())',
-'                        .setDescription(desc)',
-'                        .addFields(',
-'                            { name: "Invited By", value: inviterLabel, inline: true },',
-'                            { name: "Invite Code", value: "`" + (usedInvite.code || "N/A") + "`", inline: true },',
-'                            { name: "Effective Invites", value: "**" + eff + "**", inline: true },',
-'                            { name: "Breakdown", value: "✅ Real: **" + rec.regular + "** • ⚠️ Fake: **" + rec.fake + "** • 🚪 Quit: **" + rec.left + "** • 🎁 Bonus: **" + rec.bonus + "**", inline: false }',
-'                        )',
-'                        .setFooter({ text: (isFake ? ("Flagged Fake: " + fakeReason) : ("Member #" + guild.memberCount + " • Realtime Invite Tracker")) + nickNote })',
-'                        .setTimestamp();',
-'                    await ch.send({ embeds: [embed] }).catch(() => {});',
-'                }',
-'            }',
-'        } else if (usedVanity && invCfg.behaviors.includes("channel_embed") && invCfg.channelId) {',
-'            const ch = guild.channels.cache.get(invCfg.channelId) || await guild.channels.fetch(invCfg.channelId).catch(() => null);',
-'            if (ch && ch.isTextBased?.()) {',
-'                await ch.send({',
-'                    embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle("🔗 Joined via Vanity URL").setDescription("<@" + member.id + "> joined **" + guild.name + "** via vanity URL (`discord.gg/" + guild.vanityURLCode + "`).").setTimestamp()]',
-'                }).catch(() => {});',
-'            }',
-'        }',
-'    }).finally(() => {',
-'        if (guildInviteJoinLocks.get(guild.id) === job) {',
-'            guildInviteJoinLocks.delete(guild.id);',
-'        }',
-'    });',
-'    guildInviteJoinLocks.set(guild.id, job);',
-'    await job;',
-'}',
-'',
-'async function handleMemberLeaveInviteTracking(member) {',
-'    if (!member || !member.guild || member.user?.bot) return;',
-'    const guild = member.guild;',
-'    const gData = ensureGuild(guild.id);',
-'    const invCfg = ensureGuildInvites(gData);',
-'    if (invCfg.enabled === false) return;',
-'    const joinRec = invCfg.joinedBy[member.id];',
-'    if (!joinRec || !joinRec.inviterId || joinRec.left) return;',
-'    joinRec.left = true;',
-'    joinRec.leftAt = Date.now();',
-'    const rec = ensureInviterRecord(invCfg, joinRec.inviterId);',
-'    rec.left += 1;',
-'    if (joinRec.isFake) rec.leftFake += 1;',
-'    else rec.leftRegular += 1;',
-'    saveDB(db);',
-'    await updateInviterNickname(guild, joinRec.inviterId, gData);',
-'}',
-'',
-'function buildInviteBehaviorPayload(guild, invCfg, syncNote = null) {',
-'    const selected = Array.isArray(invCfg.behaviors) ? invCfg.behaviors : ["system"];',
-'    const nickOn = selected.includes("nickname");',
-'    const me = guild?.members?.me || null;',
-'    const hasManageGuild = !me || me.permissions?.has(PermissionsBitField.Flags.Administrator) || me.permissions?.has(PermissionsBitField.Flags.ManageGuild);',
-'    const hasManageNicks = !me || me.permissions?.has(PermissionsBitField.Flags.Administrator) || me.permissions?.has(PermissionsBitField.Flags.ManageNicknames);',
-'    const syncSt = guildInviteSyncStatus.get(guild.id);',
-'    const nickPreview = formatInviterNickname("Alex", 5, invCfg);',
-'',
-'    const diagLines = [',
-'        "• `Manage Server` (read invites): " + (hasManageGuild ? "✅ OK" : "⛔ **MISSING** — enable in bot role!"),',
-'        "• `Manage Nicknames` (rename inviters): " + (hasManageNicks ? "✅ OK" : "⛔ **MISSING** — enable in bot role!"),',
-'        "• Invite Cache: " + (syncSt ? (syncSt.ok ? ("✅ **" + syncSt.count + "** invite(s) cached") : ("⚠️ Error: `" + syncSt.error + "`")) : "⏳ Not synced yet"),',
-'        "• Nickname Format: `" + (invCfg.nicknameFormat || "{name} | {invites} invites") + "` → Preview: **" + nickPreview + "**",',
-'        "• Show `0` Invites: **" + (invCfg.nicknameShowZero !== false ? "YES" : "NO (Restore clean name at 0)") + "**"',
-'    ];',
-'    if (nickOn && !hasManageNicks) {',
-'        diagLines.push("> ⚠️ **Fix required:** Give my bot role **Manage Nicknames** and drag it **above** inviters\' roles.");',
-'    }',
-'    if (nickOn) {',
-'        diagLines.push("> ℹ️ *Discord always prevents bots from renaming the **Server Owner** or members with a higher/equal role.*");',
-'    }',
-'',
-'    const menu = new StringSelectMenuBuilder()',
-'        .setCustomId("invite_behavior_select_" + guild.id)',
-'        .setPlaceholder("Select one or more invitation behaviors (System is always active)")',
-'        .setMinValues(1)',
-'        .setMaxValues(3)',
-'        .addOptions(',
-'            new StringSelectMenuOptionBuilder()',
-'                .setLabel("Save Inside System (/invites) [Required]")',
-'                .setDescription("Always save invite counts inside the bot system")',
-'                .setValue("system")',
-'                .setEmoji("💾")',
-'                .setDefault(true),',
-'            new StringSelectMenuOptionBuilder()',
-'                .setLabel("Send Invite Embed in Invite Channel")',
-'                .setDescription("Post a user invite embed in the configured invite channel")',
-'                .setValue("channel_embed")',
-'                .setEmoji("📨")',
-'                .setDefault(selected.includes("channel_embed")),',
-'            new StringSelectMenuOptionBuilder()',
-'                .setLabel("Append | (invites) invites to Inviter Nickname")',
-'                .setDescription("Automatically show inviter count in their server nickname")',
-'                .setValue("nickname")',
-'                .setEmoji("🏷️")',
-'                .setDefault(nickOn)',
-'        );',
-'',
-'    const btnRow = new ActionRowBuilder().addComponents(',
-'        new ButtonBuilder()',
-'            .setCustomId("invite_sync_nicks_" + guild.id)',
-'            .setLabel("🔄 Sync All Nicknames Now")',
-'            .setStyle(ButtonStyle.Primary)',
-'            .setDisabled(!nickOn),',
-'        new ButtonBuilder()',
-'            .setCustomId("invite_restore_nicks_" + guild.id)',
-'            .setLabel("🧹 Restore Clean Nicknames")',
-'            .setStyle(ButtonStyle.Secondary),',
-'        new ButtonBuilder()',
-'            .setCustomId("invite_refresh_cfg_" + guild.id)',
-'            .setLabel("↻ Refresh Status")',
-'            .setStyle(ButtonStyle.Secondary)',
-'    );',
-'',
-'    const embed = new EmbedBuilder()',
-'        .setColor(nickOn && !hasManageNicks ? 0xf39c12 : 0x3cc9bd)',
-'        .setTitle("⚙️ Invite Tracker — Multi-Select Invitation Behavior")',
-'        .setDescription([',
-'            "Choose **one or multiple** actions when a member joins via an invite:",',
-'            "• 💾 **Save Inside System** — Always ON (`Required`)",',
-'            "• 📨 **Invite Channel Embed** — " + (selected.includes("channel_embed") ? "🟢 ON" : "🔴 OFF") + (invCfg.channelId ? (" (<#" + invCfg.channelId + ">)") : " *(Set channel with `/inviteconfig channel`)*"),',
-'            "• 🏷️ **Inviter Nickname (`" + formatInviterNickname("Name", 3, invCfg) + "`)** — " + (nickOn ? "🟢 ON" : "🔴 OFF"),',
-'            "",',
-'            "**Counting Rules:** Fake/Alt Counts: **" + (invCfg.countFake ? "YES" : "NO") + "** • Quit/Left Counts: **" + (invCfg.countQuit ? "YES" : "NO") + "** • Alt Account Threshold: **" + invCfg.fakeAccountAgeDays + " day(s)**"',
-'        ].join("\\n"))',
-'        .addFields({ name: "🩺 Permission & Nickname Diagnostics", value: diagLines.join("\\n").slice(0, 1024), inline: false })',
-'        .setFooter({ text: guild.name + " • Isolated per server • /inviteconfig nickname | /inviteconfig sync" })',
-'        .setTimestamp();',
-'',
-'    if (syncNote) {',
-'        embed.addFields({ name: "🏷️ Latest Nickname Sync", value: String(syncNote).slice(0, 1024), inline: false });',
-'    } else if (invCfg.lastNickSync) {',
-'        embed.addFields({ name: "🏷️ Last Nickname Sync", value: formatNickSyncSummary(invCfg.lastNickSync).slice(0, 1024), inline: false });',
-'    }',
-'',
-'    return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu), btnRow] };',
-'}'
-  ].join("\n");
-
-  const EXTRA_CMD_OPTIONS = [
-    '\n        .addSubcommand(s => s.setName("nickname").setDescription("Toggle & customize inviter nickname format (e.g. Name | 5 invites)")',
-    '            .addBooleanOption(o => o.setName("enabled").setDescription("Turn Inviter Nickname sync ON or OFF"))',
-    '            .addStringOption(o => o.setName("format").setDescription("Template using {name}, {invites}, {word}, {regular}, {bonus}").setMaxLength(40))',
-    '            .addBooleanOption(o => o.setName("show_zero").setDescription("Show 0 invites when count drops to 0? (Default: True)"))',
-    '            .addBooleanOption(o => o.setName("sync_now").setDescription("Immediately sync/restore inviter nicknames? (Default: True)")))',
-    '        .addSubcommand(s => s.setName("sync").setDescription("Force-sync or restore inviter nicknames & show permission diagnostics")',
-    '            .addBooleanOption(o => o.setName("restore").setDescription("Restore original clean nicknames instead of syncing? (Default: False)"))',
-    '            .addUserOption(o => o.setName("user").setDescription("Optional single member to sync or restore")))'
-  ].join("\n");
-
-  function buildNewSelectHandler(indent) {
-    const pad = indent || "                ";
-    const lines = [
-      'if (interaction.customId.startsWith("invite_behavior_select_")) {',
-      '    const targetGid = interaction.customId.slice("invite_behavior_select_".length);',
-      '    if (targetGid !== interaction.guild.id) return interaction.reply({ content: "❌ Server mismatch.", flags: MessageFlags.Ephemeral });',
-      '    if (!isMod(interaction.member)) return denyMissingPerm(interaction, "Manage Server / Moderate Members");',
-      '    const gDataInv = ensureGuild(interaction.guild.id);',
-      '    const invCfg = ensureGuildInvites(gDataInv);',
-      '    const wasNickOn = invCfg.behaviors.includes("nickname");',
-      '    const chosen = [...new Set(["system", ...interaction.values])];',
-      '    const nowNickOn = chosen.includes("nickname");',
-      '    invCfg.behaviors = chosen;',
-      '    saveDB(db);',
-      '    const pendingNote = wasNickOn !== nowNickOn ? (nowNickOn ? "🔄 Syncing all inviter nicknames..." : "🔄 Restoring original clean nicknames...") : null;',
-      '    await interaction.update(buildInviteBehaviorPayload(interaction.guild, invCfg, pendingNote));',
-      '    if (wasNickOn !== nowNickOn) {',
-      '        await resolveBotMember(interaction.guild);',
-      '        const sum = await syncAllInviterNicknames(interaction.guild, gDataInv, nowNickOn ? "sync" : "restore");',
-      '        await interaction.editReply(buildInviteBehaviorPayload(interaction.guild, invCfg, formatNickSyncSummary(sum))).catch(() => {});',
-      '    }',
-      '    return;',
-      '}'
-    ];
-    return lines.map((l, idx) => (idx === 0 ? l : pad + l)).join("\n");
-  }
-
-  function buildInviteButtonsHandler(indent) {
-    const pad = indent || "                ";
-    const lines = [
-      '// === PARLEY_INVITE_NICK_BUTTONS_V1 ===',
-      'if (interaction.customId.startsWith("invite_sync_nicks_") || interaction.customId.startsWith("invite_restore_nicks_") || interaction.customId.startsWith("invite_refresh_cfg_")) {',
-      '    const prefix = interaction.customId.startsWith("invite_sync_nicks_") ? "invite_sync_nicks_" : (interaction.customId.startsWith("invite_restore_nicks_") ? "invite_restore_nicks_" : "invite_refresh_cfg_");',
-      '    const targetGid = interaction.customId.slice(prefix.length);',
-      '    if (targetGid !== interaction.guild.id) return interaction.reply({ content: "❌ Server mismatch.", flags: MessageFlags.Ephemeral });',
-      '    if (!isMod(interaction.member)) return denyMissingPerm(interaction, "Manage Server / Moderate Members");',
-      '    const gDataInv = ensureGuild(interaction.guild.id);',
-      '    const invCfg = ensureGuildInvites(gDataInv);',
-      '    if (prefix === "invite_refresh_cfg_") {',
-      '        await interaction.deferUpdate();',
-      '        await resolveBotMember(interaction.guild);',
-      '        await syncGuildInvites(interaction.guild).catch(() => {});',
-      '        return interaction.editReply(buildInviteBehaviorPayload(interaction.guild, invCfg));',
-      '    }',
-      '    const mode = prefix === "invite_restore_nicks_" ? "restore" : "sync";',
-      '    await interaction.update(buildInviteBehaviorPayload(interaction.guild, invCfg, mode === "restore" ? "🔄 Restoring original clean nicknames..." : "🔄 Syncing all inviter nicknames..."));',
-      '    await resolveBotMember(interaction.guild);',
-      '    if (mode === "sync") await syncGuildInvites(interaction.guild).catch(() => {});',
-      '    const sum = await syncAllInviterNicknames(interaction.guild, gDataInv, mode);',
-      '    return interaction.editReply(buildInviteBehaviorPayload(interaction.guild, invCfg, formatNickSyncSummary(sum))).catch(() => {});',
-      '}',
-      '// === PARLEY_INVITE_NICK_BUTTONS_V1_END ===',
-      ''
-    ];
-    return lines.map(l => (l ? pad + l : "")).join("\n");
-  }
-
-  function buildNewInviteSubHandlers(subVar, guildVar, dataVar, invVar) {
-    return [
-      '                // === PARLEY_INVITE_NICK_SUBCMDS_V1 ===',
-      '                if (' + subVar + ' === "nickname") {',
-      '                    await interaction.deferReply({ flags: MessageFlags.Ephemeral });',
-      '                    const optEnabled = interaction.options.getBoolean("enabled");',
-      '                    const optFormat = interaction.options.getString("format");',
-      '                    const optShowZero = interaction.options.getBoolean("show_zero");',
-      '                    const optSyncNow = interaction.options.getBoolean("sync_now");',
-      '                    const wasOn = ' + invVar + '.behaviors.includes("nickname");',
-      '                    let shouldSync = false;',
-      '                    let syncMode = "sync";',
-      '                    if (typeof optFormat === "string" && optFormat.trim()) {',
-      '                        const cleanFmt = optFormat.trim().slice(0, 40);',
-      '                        if (!/{invites}/i.test(cleanFmt)) {',
-      '                            return interaction.editReply({ content: "❌ Format must include `{invites}` (e.g. `{name} | {invites} invites` or `[{invites}] {name}`)." });',
-      '                        }',
-      '                        ' + invVar + '.nicknameFormat = cleanFmt;',
-      '                        shouldSync = true;',
-      '                    }',
-      '                    if (typeof optShowZero === "boolean") {',
-      '                        ' + invVar + '.nicknameShowZero = optShowZero;',
-      '                        shouldSync = true;',
-      '                    }',
-      '                    if (typeof optEnabled === "boolean") {',
-      '                        if (optEnabled && !wasOn) {',
-      '                            ' + invVar + '.behaviors = [...new Set(["system", ...' + invVar + '.behaviors, "nickname"])];',
-      '                            shouldSync = true;',
-      '                            syncMode = "sync";',
-      '                        } else if (!optEnabled && wasOn) {',
-      '                            ' + invVar + '.behaviors = ' + invVar + '.behaviors.filter(b => b !== "nickname");',
-      '                            if (!' + invVar + '.behaviors.includes("system")) ' + invVar + '.behaviors.unshift("system");',
-      '                            shouldSync = true;',
-      '                            syncMode = "restore";',
-      '                        }',
-      '                    }',
-      '                    saveDB(db);',
-      '                    await resolveBotMember(' + guildVar + ');',
-      '                    let note = null;',
-      '                    if (shouldSync && optSyncNow !== false && (syncMode === "restore" || ' + invVar + '.behaviors.includes("nickname"))) {',
-      '                        const sum = await syncAllInviterNicknames(' + guildVar + ', ' + dataVar + ', syncMode);',
-      '                        note = formatNickSyncSummary(sum);',
-      '                    }',
-      '                    return interaction.editReply(buildInviteBehaviorPayload(' + guildVar + ', ' + invVar + ', note));',
-      '                }',
-      '                if (' + subVar + ' === "sync") {',
-      '                    await interaction.deferReply({ flags: MessageFlags.Ephemeral });',
-      '                    const restoreOnly = Boolean(interaction.options.getBoolean("restore"));',
-      '                    const singleUser = interaction.options.getUser("user");',
-      '                    await resolveBotMember(' + guildVar + ');',
-      '                    await syncGuildInvites(' + guildVar + ').catch(() => {});',
-      '                    if (singleUser) {',
-      '                        const res = restoreOnly',
-      '                            ? await restoreInviterNickname(' + guildVar + ', singleUser.id, ' + dataVar + ', { forceStrip: true, clearSaved: true })',
-      '                            : await updateInviterNickname(' + guildVar + ', singleUser.id, ' + dataVar + ', { force: true });',
-      '                        const msg = res.ok',
-      '                            ? (res.changed ? ("✅ <@" + singleUser.id + "> nickname " + (restoreOnly ? "restored" : "updated") + " to `" + (res.nickname || singleUser.username) + "`.") : ("ℹ️ <@" + singleUser.id + "> nickname is already up-to-date (`" + (res.nickname || singleUser.username) + "`)."))',
-      '                            : ("⚠️ Could not update <@" + singleUser.id + ">: " + _formatNickErrorShort(res));',
-      '                        return interaction.editReply({ content: msg });',
-      '                    }',
-      '                    const sum = await syncAllInviterNicknames(' + guildVar + ', ' + dataVar + ', restoreOnly ? "restore" : "sync");',
-      '                    return interaction.editReply(buildInviteBehaviorPayload(' + guildVar + ', ' + invVar + ', formatNickSyncSummary(sum)));',
-      '                }',
-      '                // === PARLEY_INVITE_NICK_SUBCMDS_V1_END ==='
-    ].join("\n");
-  }
-
-  function buildExtraEventsBlock(clientVar) {
-    return [
-      '',
-      '    // === PARLEY_INVITE_NICK_EXTRA_EVENTS_V1 ===',
-      '    ' + clientVar + '.once(Events.ClientReady, (readyClient) => {',
-      '        const t = setTimeout(async () => {',
-      '            for (const g of readyClient.guilds.cache.values()) {',
-      '                const gData = db.guilds?.[g.id];',
-      '                if (!gData?.invites || gData.invites.enabled === false) continue;',
-      '                if (!Array.isArray(gData.invites.behaviors) || !gData.invites.behaviors.includes("nickname")) continue;',
-      '                if (!Object.keys(gData.invites.users || {}).length) continue;',
-      '                await syncAllInviterNicknames(g, gData, "sync").catch(() => {});',
-      '            }',
-      '        }, 4000);',
-      '        t.unref?.();',
-      '    });',
-      '    ' + clientVar + '.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {',
-      '        try {',
-      '            if (!newMember?.guild) return;',
-      '            const gData = db.guilds?.[newMember.guild.id];',
-      '            if (!gData?.invites || gData.invites.enabled === false) return;',
-      '            if (!Array.isArray(gData.invites.behaviors) || !gData.invites.behaviors.includes("nickname")) return;',
-      '            if (newMember.id === ' + clientVar + '.user?.id) {',
-      '                const oldPos = oldMember?.roles?.highest?.position ?? -1;',
-      '                const newPos = newMember?.roles?.highest?.position ?? -1;',
-      '                if (newPos > oldPos && Object.keys(gData.invites.users || {}).length) {',
-      '                    syncAllInviterNicknames(newMember.guild, gData, "sync").catch(() => {});',
-      '                }',
-      '                return;',
-      '            }',
-      '            if (newMember.user?.bot) return;',
-      '            if (!gData.invites.users?.[newMember.id]) return;',
-      '            const key = newMember.guild.id + ":" + newMember.id;',
-      '            const now = Date.now();',
-      '            if (oldMember.nickname !== newMember.nickname) {',
-      '                const echo = guildInviteNickBotEcho.get(key);',
-      '                if (echo && echo.nick === (newMember.nickname ?? null) && now - echo.at < 15000) return;',
-      '                const last = guildInviteNickCooldown.get(key) || 0;',
-      '                if (now - last < 15000) return;',
-      '                if (guildInviteNickCooldown.size > 500) {',
-      '                    for (const [k, ts] of guildInviteNickCooldown) { if (now - ts > 60000) guildInviteNickCooldown.delete(k); }',
-      '                }',
-      '                guildInviteNickCooldown.set(key, now);',
-      '                const invCfg = ensureGuildInvites(gData);',
-      '                const curNick = newMember.nickname || null;',
-      '                const stripped = curNick ? stripInviteSuffix(curNick, invCfg.nicknameFormat) : null;',
-      '                invCfg.savedNicknames[newMember.id] = {',
-      '                    hadCustomNick: Boolean(curNick && stripped),',
-      '                    origNick: (curNick && stripped) ? stripped : null,',
-      '                    lastApplied: null,',
-      '                    updatedAt: now',
-      '                };',
-      '                saveDB(db);',
-      '                await updateInviterNickname(newMember.guild, newMember.id, gData);',
-      '                return;',
-      '            }',
-      '            if (oldMember?.roles?.highest?.id !== newMember?.roles?.highest?.id) {',
-      '                const last = guildInviteNickCooldown.get(key) || 0;',
-      '                if (now - last < 30000) return;',
-      '                guildInviteNickCooldown.set(key, now);',
-      '                await updateInviterNickname(newMember.guild, newMember.id, gData);',
-      '            }',
-      '        } catch (e) {',
-      '            console.warn("[INVITE-NICK] GuildMemberUpdate err:", e?.message || e);',
-      '        }',
-      '    });',
-      '    // === PARLEY_INVITE_NICK_EXTRA_EVENTS_V1_END ==='
-    ].join("\n");
-  }
-
-  // -------- Core Surgical Patcher --------
-  async function runPatch(rawSource) {
-    const steps = [];
-    const diffNotes = [];
-    let code = rawSource.replace(/\r\n/g, "\n");
-    const wantCommands = $("optCommands").checked;
-    const wantExtraEvents = $("optExtraEvents").checked;
-    const wantSubHandlers = $("optSubHandlers").checked;
-
-    const addStep = (kind, title, detail) => steps.push({ kind, title, detail });
-
-    if (code.includes(MARKER)) {
-      addStep("warn", "Already patched", "This file already contains " + MARKER + ". Upload the original unpatched file to avoid double-patching.");
-      return { aborted: true, code, steps, diffNotes };
-    }
-
-    // 1. State maps
-    {
-      const exact = "const guildInviteCache = new Map();\nconst guildInviteJoinLocks = new Map();";
-      if (code.includes(exact) && code.indexOf(exact) === code.lastIndexOf(exact)) {
-        code = code.replace(exact, NEW_INVITE_MAPS);
-        addStep("ok", "Patch 1 — Invite nickname state maps", "Added sync status, lock, echo-guard, and cooldown maps.");
-        diffNotes.push("[Patch 1] Expanded guildInviteCache/guildInviteJoinLocks with 4 nickname tracking maps.");
-      } else {
-        const hits = findUniqueRegex(code, /const\s+guildInviteCache\s*=\s*new\s+Map\(\)\s*;\s*\n\s*const\s+guildInviteJoinLocks\s*=\s*new\s+Map\(\)\s*;/);
-        if (hits.length === 1) {
-          code = code.slice(0, hits[0].index) + NEW_INVITE_MAPS + code.slice(hits[0].index + hits[0].length);
-          addStep("ok", "Patch 1 — Invite nickname state maps (regex match)", "Added sync status, lock, echo-guard, and cooldown maps.");
-          diffNotes.push("[Patch 1] Expanded invite maps via whitespace-tolerant match.");
-        } else {
-          addStep("err", "Patch 1 — Invite state maps not found", "Expected unique `guildInviteCache` + `guildInviteJoinLocks`. Aborted safely without touching file.");
-          return { aborted: true, code: rawSource.replace(/\r\n/g, "\n"), steps, diffNotes };
-        }
-      }
-    }
-
-    // 2. Invite Tracker Engine block (exact start & end markers from source)
-    {
-      const startM = "// ==========================================\n// 100% REALTIME INVITE TRACKER ENGINE\n// ==========================================";
-      const endM = "// ==========================================\n// PARLEY AI AUTOMOD & SAFE MODE CONFIRMATION ENGINE\n// ==========================================";
-      const a = code.indexOf(startM);
-      const b = a !== -1 ? code.indexOf(endM, a + startM.length) : -1;
-      if (a !== -1 && b !== -1 && code.indexOf(startM, a + 1) === -1) {
-        const oldEngine = code.slice(a, b);
-        if (oldEngine.includes("formatInviterNickname") && oldEngine.includes("updateInviterNickname") && oldEngine.includes("buildInviteBehaviorPayload")) {
-          code = code.slice(0, a) + NEW_INVITE_ENGINE + "\n\n" + code.slice(b);
-          addStep("ok", "Patch 2 — Realtime Invite Tracker & Nickname Engine", "Fixed uncached bot member, silent failures, owner/hierarchy errors, single-use InviteDelete race, Unicode-safe 32-char truncation, original nickname save/restore, custom templates, batch sync lock, and live permission diagnostics + buttons.");
-          diffNotes.push("[Patch 2] Replaced Invite Tracker Engine (" + oldEngine.split("\n").length + " lines -> " + NEW_INVITE_ENGINE.split("\n").length + " lines).");
-        } else {
-          addStep("err", "Patch 2 — Engine contents mismatch", "Invite tracker markers found, but expected functions were missing. Aborted safely.");
-          return { aborted: true, code: rawSource.replace(/\r\n/g, "\n"), steps, diffNotes };
-        }
-      } else {
-        addStep("err", "Patch 2 — Engine markers not found", "Could not uniquely locate the Realtime Invite Tracker Engine section. Aborted safely.");
-        return { aborted: true, code: rawSource.replace(/\r\n/g, "\n"), steps, diffNotes };
-      }
-    }
-
-    // 3. Help embed line (optional safe cosmetic update)
-    {
-      const oldLine = "'/inviteconfig  setup | behavior | counting | channel | message | bonus | reset | status',";
-      const newLine = "'/inviteconfig  setup | behavior | nickname | sync | counting | channel | message | bonus | reset | status',";
-      if (wantCommands && code.includes(oldLine)) {
-        code = code.replace(oldLine, newLine);
-        addStep("ok", "Patch 3 — /help command entry", "Updated `/inviteconfig` line to list `nickname` and `sync`.");
-        diffNotes.push("[Patch 3] Updated /inviteconfig line inside buildHelpEmbed().");
-      } else if (!wantCommands) {
-        addStep("info", "Patch 3 — /help command entry skipped", "Disabled by option.");
-      } else {
-        addStep("warn", "Patch 3 — /help line skipped", "Exact line not found (non-critical).");
-      }
-    }
-
-    // 4. InviteDelete single-use race fix + optional ClientReady/GuildMemberUpdate hooks
-    {
-      const delHits = findUniqueRegex(code, /(\w+)\.on\(\s*Events\.InviteDelete\s*,/);
-      if (delHits.length === 1) {
-        const clientVar = delHits[0].match[1];
-        const openParen = code.indexOf("(", delHits[0].index);
-        const closeParen = findMatchingClose(code, openParen, "(", ")");
-        if (closeParen !== -1) {
-          let stmtEnd = closeParen + 1;
-          while (stmtEnd < code.length && /[ \t]/.test(code[stmtEnd])) stmtEnd++;
-          if (code[stmtEnd] === ";") stmtEnd++;
-          const oldStmt = code.slice(delHits[0].index, stmtEnd);
-          if (oldStmt.includes("guildInviteCache") && oldStmt.includes("delete")) {
-            const newStmt = [
-              clientVar + '.on(Events.InviteDelete, (inv) => {',
-              '        if (!inv?.guild || !inv.code) return;',
-              '        const snap = guildInviteCache.get(inv.guild.id);',
-              '        if (!snap) return;',
-              '        const prev = snap.invites.get(inv.code);',
-              '        if (prev) {',
-              '            snap.recentlyDeleted = pruneInviteDeletedMap(snap.recentlyDeleted);',
-              '            snap.recentlyDeleted.set(inv.code, Object.assign({}, prev, { deletedAt: Date.now() }));',
-              '        }',
-              '        snap.invites.delete(inv.code);',
-              '    });'
-            ].join("\n");
-            code = code.slice(0, delHits[0].index) + newStmt + code.slice(stmtEnd);
-            addStep("ok", "Patch 4a — InviteDelete race fix", "Caches deleted single-use/expiring invites for 60s so `GuildMemberAdd` never misses the inviter & nickname update.");
-            diffNotes.push("[Patch 4a] Updated " + clientVar + ".on(Events.InviteDelete) to retain deleted invites for 60s.");
-          } else {
-            addStep("warn", "Patch 4a — InviteDelete format unexpected", "Skipped (existing listener preserved).");
-          }
-        }
-      } else {
-        addStep("warn", "Patch 4a — InviteDelete listener not uniquely found", "Skipped (non-fatal, main engine still upgraded).");
-      }
-
-      if (wantExtraEvents) {
-        const endMarker = "// === PARLEY_ULTIMATE_PATCH_EVENTS_END ===";
-        const remHits = findUniqueRegex(code, /(\w+)\.on\(\s*Events\.GuildMemberRemove\s*,[\s\S]{0,180}handleMemberLeaveInviteTracking/);
-        const clientVar = remHits.length === 1 ? remHits[0].match[1] : (delHits.length === 1 ? delHits[0].match[1] : null);
-        if (clientVar && code.includes(endMarker) && code.indexOf(endMarker) === code.lastIndexOf(endMarker)) {
-          const eIdx = code.indexOf(endMarker);
-          const block = buildExtraEventsBlock(clientVar);
-          code = code.slice(0, eIdx) + block.trimStart() + "\n    " + code.slice(eIdx);
-          addStep("ok", "Patch 4b — Extra nickname sync events", "Added 4s post-boot catch-up sync, bot role-promotion auto-sync, and manual nickname edit / role-change handling.");
-          diffNotes.push("[Patch 4b] Added ClientReady + GuildMemberUpdate hooks inside PARLEY_ULTIMATE_PATCH_EVENTS.");
-        } else if (remHits.length === 1) {
-          const openP = code.indexOf("(", remHits[0].index);
-          const closeP = findMatchingClose(code, openP, "(", ")");
-          if (closeP !== -1) {
-            let sEnd = closeP + 1;
-            while (sEnd < code.length && /[ \t]/.test(code[sEnd])) sEnd++;
-            if (code[sEnd] === ";") sEnd++;
-            code = code.slice(0, sEnd) + "\n" + buildExtraEventsBlock(remHits[0].match[1]) + code.slice(sEnd);
-            addStep("ok", "Patch 4b — Extra nickname sync events", "Inserted after invite GuildMemberRemove listener.");
-            diffNotes.push("[Patch 4b] Inserted ClientReady + GuildMemberUpdate hooks after GuildMemberRemove.");
-          }
-        } else {
-          addStep("warn", "Patch 4b — Extra event hook anchor not found", "Skipped cleanly (existing events untouched).");
-        }
-      } else {
-        addStep("info", "Patch 4b — Extra events skipped", "Disabled by option.");
-      }
-    }
-
-    // 5. invite_behavior_select_ StringSelectMenu handler + quick-action buttons
-    {
-      const selHits = findUniqueRegex(code, /([ \t]*)if\s*\(\s*interaction\.customId\.startsWith\(\s*["'`]invite_behavior_select_["'`]\s*\)\s*\)\s*\{/);
-      if (selHits.length === 1) {
-        const indent = selHits[0].match[1] || "                ";
-        const braceIdx = code.indexOf("{", selHits[0].index);
-        const closeBrace = findMatchingClose(code, braceIdx, "{", "}");
-        if (closeBrace !== -1) {
-          const replacement = indent + buildNewSelectHandler(indent);
-          code = code.slice(0, selHits[0].index) + replacement + code.slice(closeBrace + 1);
-          addStep("ok", "Patch 5a — Multi-select dropdown live nickname sync", "Toggling Inviter Nickname ON/OFF now updates immediately and syncs/restores all inviter nicknames in the background with zero 3s timeout.");
-          diffNotes.push("[Patch 5a] Upgraded invite_behavior_select_ handler to trigger async nickname sync/restore + editReply diagnostics.");
-        }
-      } else {
-        addStep("warn", "Patch 5a — invite_behavior_select_ not uniquely found", "Skipped cleanly (existing dropdown handler preserved).");
-      }
-
-      const btnAnchorHits = findUniqueRegex(code, /([ \t]*)if\s*\(\s*interaction\.guild\s*&&\s*interaction\.isButton\(\)\s*\)\s*\{/);
-      if (btnAnchorHits.length === 1) {
-        const braceIdx = code.indexOf("{", btnAnchorHits[0].index);
-        const innerIndent = (btnAnchorHits[0].match[1] || "            ") + "    ";
-        code = code.slice(0, braceIdx + 1) + "\n" + buildInviteButtonsHandler(innerIndent) + code.slice(braceIdx + 1);
-        addStep("ok", "Patch 5b — Quick-action panel buttons", "Wired `Sync All Nicknames Now`, `Restore Clean Nicknames`, and `Refresh Status` buttons.");
-        diffNotes.push("[Patch 5b] Added invite_sync_nicks_, invite_restore_nicks_, and invite_refresh_cfg_ button handlers.");
-      } else {
-        const fallbackBtn = findUniqueRegex(code, /([ \t]*)if\s*\(\s*interaction\.isButton\(\)\s*\)\s*\{/);
-        if (fallbackBtn.length === 1) {
-          const braceIdx = code.indexOf("{", fallbackBtn[0].index);
-          const innerIndent = (fallbackBtn[0].match[1] || "            ") + "    ";
-          const wrapped = buildInviteButtonsHandler(innerIndent + "    ");
-          code = code.slice(0, braceIdx + 1) + "\n" + innerIndent + "if (interaction.guild) {\n" + wrapped + innerIndent + "}\n" + code.slice(braceIdx + 1);
-          addStep("ok", "Patch 5b — Quick-action panel buttons (fallback anchor)", "Wired all 3 invite nickname panel buttons.");
-          diffNotes.push("[Patch 5b] Added invite panel button handlers inside interaction.isButton().");
-        } else {
-          addStep("warn", "Patch 5b — isButton() handler not uniquely found", "Buttons skipped (slash commands still work).");
-        }
-      }
-    }
-
-    // 6. /inviteconfig slash command builder (adds nickname & sync subcommands)
-    if (wantCommands) {
-      const cmdHits = findUniqueRegex(code, /\.setName\(\s*["'`]inviteconfig["'`]\s*\)/);
-      if (cmdHits.length === 1) {
-        let i = cmdHits[0].index + cmdHits[0].length;
-        let depth = 0;
-        let chainEnd = -1;
-        while (i < code.length) {
-          const c = code[i];
-          const nxt = code[i + 1];
-          if (c === "/" && nxt === "/") { i = skipLineComment(code, i); continue; }
-          if (c === "/" && nxt === "*") { i = skipBlockComment(code, i); continue; }
-          if (c === "'" || c === '"' || c === "`") { i = skipString(code, i); continue; }
-          if (c === "/" && isRegexStart(code, i)) { i = skipRegex(code, i); continue; }
-          if (c === "(") depth++;
-          else if (c === ")") depth--;
-          else if (depth === 0 && (c === "," || c === "]")) {
-            chainEnd = i;
-            break;
-          }
-          i++;
-        }
-        if (chainEnd !== -1) {
-          const existingChain = code.slice(cmdHits[0].index, chainEnd);
-          if (!/\.setName\(\s*["'`]nickname["'`]\s*\)/.test(existingChain) && !/\.setName\(\s*["'`]sync["'`]\s*\)/.test(existingChain)) {
-            let insertAt = chainEnd;
-            while (insertAt > cmdHits[0].index && /\s/.test(code[insertAt - 1])) insertAt--;
-            code = code.slice(0, insertAt) + EXTRA_CMD_OPTIONS + code.slice(insertAt);
-            addStep("ok", "Patch 6 — /inviteconfig nickname & sync subcommands", "Registered new subcommands (auto-syncs on next bot restart).");
-            diffNotes.push("[Patch 6] Appended `nickname` and `sync` subcommands to /inviteconfig SlashCommandBuilder.");
-          } else {
-            addStep("info", "Patch 6 — Subcommands already present", "Skipped duplicate registration.");
-          }
-        } else {
-          addStep("warn", "Patch 6 — End of /inviteconfig builder not found", "Skipped adding subcommands (non-fatal).");
-        }
-      } else {
-        addStep("warn", "Patch 6 — /inviteconfig builder not uniquely found", "Skipped adding subcommands (non-fatal).");
-      }
-    } else {
-      addStep("info", "Patch 6 — Extra subcommands skipped", "Disabled by option.");
-    }
-
-    // 7. /inviteconfig interaction handler (new nickname/sync + bonus/reset/counting/setup/status hooks)
-    if (wantCommands || wantSubHandlers) {
-      const handlerHits = findUniqueRegex(code, /if\s*\(\s*(\w+)\s*===?\s*["'`]inviteconfig["'`]\s*\)\s*\{/);
-      if (handlerHits.length === 1) {
-        const openBrace = code.indexOf("{", handlerHits[0].index);
-        const closeBrace = findMatchingClose(code, openBrace, "{", "}");
-        if (closeBrace !== -1) {
-          let block = code.slice(openBrace + 1, closeBrace);
-          const subMatch = block.match(/const\s+(\w+)\s*=\s*interaction\.options\.getSubcommand\(/);
-          const invMatch = block.match(/const\s+(\w+)\s*=\s*ensureGuildInvites\(\s*(\w+)\s*\)\s*;/);
-          const buildMatch = block.match(/buildInviteBehaviorPayload\(\s*(\w+)\s*,/);
-
-          const subVar = subMatch ? subMatch[1] : "sub";
-          const invVar = invMatch ? invMatch[1] : "invCfg";
-          const dataVar = invMatch ? invMatch[2] : "pData";
-          const guildVar = buildMatch ? buildMatch[1] : "interaction.guild";
-
-          if (wantCommands && invMatch && subMatch) {
-            const anchorPos = invMatch.index + invMatch[0].length;
-            block = block.slice(0, anchorPos) + "\n" + buildNewInviteSubHandlers(subVar, guildVar, dataVar, invVar) + block.slice(anchorPos);
-            addStep("ok", "Patch 7a — /inviteconfig nickname & sync handlers", "Added handlers using `" + subVar + "`, `" + guildVar + "`, `" + dataVar + "`, `" + invVar + "`.");
-            diffNotes.push("[Patch 7a] Injected nickname & sync subcommand handlers into /inviteconfig.");
-          } else if (wantCommands) {
-            addStep("warn", "Patch 7a — Handler variables unmatched", "Skipped injecting nickname/sync handlers.");
-          }
-
-          if (wantSubHandlers) {
-            const statusRe = new RegExp('if\\s*\\(\\s*' + subVar + '\\s*===?\\s*["\'`]status["\'`]\\s*\\)\\s*\\{');
-            const stM = block.match(statusRe);
-            if (stM) {
-              const sOpen = block.indexOf("{", stM.index);
-              block = block.slice(0, sOpen + 1) + "\n                    await resolveBotMember(" + guildVar + ");" + block.slice(sOpen + 1);
-              addStep("ok", "Patch 7b — Live bot member fetch on status", "Ensures permission diagnostics are accurate even when uncached.");
-              diffNotes.push("[Patch 7b] Added resolveBotMember() inside /inviteconfig status.");
-            }
-            const behRe = new RegExp('if\\s*\\(\\s*' + subVar + '\\s*===?\\s*["\'`]behavior["\'`]\\s*\\)\\s*\\{');
-            const bhM = block.match(behRe);
-            if (bhM) {
-              const bOpen = block.indexOf("{", bhM.index);
-              block = block.slice(0, bOpen + 1) + "\n                    await resolveBotMember(" + guildVar + ");" + block.slice(bOpen + 1);
-            }
-
-            const bonusNickRe = /await\s+updateInviterNickname\(([^;]+)\)\s*;/;
-            const bnM = block.match(bonusNickRe);
-            if (bnM) {
-              const afterIdx = bnM.index + bnM[0].length;
-              const nextSlice = block.slice(afterIdx, afterIdx + 450);
-              const repM = nextSlice.match(/return\s+interaction\.reply\(\s*\{[\s\S]*?\}\s*\)\s*;/);
-              if (repM && /\bcontent\s*:/.test(repM[0])) {
-                const updatedReply = repM[0].replace(/(\bcontent\s*:\s*)([\s\S]+?)(\s*(?:,\s*(?:flags|ephemeral)|\}))/, '$1($2) + _nickNoteBonus$3');
-                if (updatedReply !== repM[0]) {
-                  const fullNew =
-                    'const _nickResBonus = await updateInviterNickname(' + bnM[1] + ');\n' +
-                    '                    const _nickNoteBonus = !' + invVar + '.behaviors.includes("nickname") ? "" : (_nickResBonus?.ok ? (_nickResBonus.changed ? ("\\n🏷️ Nickname updated to `" + _nickResBonus.nickname + "`.") : (_nickResBonus.reason === "zero_hidden" ? "\\n🏷️ Nickname restored (0 invites hidden)." : "")) : ("\\n⚠️ Nickname skipped: " + _formatNickErrorShort(_nickResBonus)));\n' +
-                    nextSlice.slice(0, repM.index) + updatedReply;
-                  block = block.slice(0, bnM.index) + fullNew + block.slice(afterIdx + repM.index + repM[0].length);
-                  addStep("ok", "Patch 7c — /inviteconfig bonus nickname feedback", "Shows exact nickname update or skip reason right in the reply.");
-                  diffNotes.push("[Patch 7c] Added nickname result feedback inside /inviteconfig bonus.");
-                }
-              }
-            }
-
-            const singleDelRe = new RegExp('delete\\s+' + invVar + '\\.users\\[([\\w.]+)\\]\\s*;');
-            const sdM = block.match(singleDelRe);
-            if (sdM) {
-              const uidExpr = sdM[1];
-              const insertCode =
-                'if (' + invVar + '.behaviors.includes("nickname") || ' + invVar + '.savedNicknames?.[' + uidExpr + ']) {\n' +
-                '                            await restoreInviterNickname(' + guildVar + ', ' + uidExpr + ', ' + dataVar + ', { forceStrip: true, clearSaved: true }).catch(() => {});\n' +
-                '                        }\n                        ';
-              block = block.slice(0, sdM.index) + insertCode + block.slice(sdM.index);
-              addStep("ok", "Patch 7d — /inviteconfig reset (single user) restore", "Restores original clean nickname when resetting a member's invites.");
-              diffNotes.push("[Patch 7d] Added restoreInviterNickname() before single-user reset deletion.");
-            }
-            const allResetRe = new RegExp(invVar + '\\.users\\s*=\\s*\\{\\s*\\}\\s*;');
-            const arM = block.match(allResetRe);
-            if (arM) {
-              const insertAll =
-                'if (' + invVar + '.behaviors.includes("nickname") || Object.keys(' + invVar + '.savedNicknames || {}).length) {\n' +
-                '                            syncAllInviterNicknames(' + guildVar + ', ' + dataVar + ', "restore", { extraIds: Object.keys(' + invVar + '.users || {}) }).catch(() => {});\n' +
-                '                        }\n                        ';
-              block = block.slice(0, arM.index) + insertAll + block.slice(arM.index);
-              addStep("ok", "Patch 7e — /inviteconfig reset (server-wide) restore", "Restores original clean nicknames in background when resetting all invites.");
-              diffNotes.push("[Patch 7e] Added background restore on server-wide /inviteconfig reset.");
-            }
-
-            for (const targetSub of ["counting", "setup"]) {
-              const sRe = new RegExp('if\\s*\\(\\s*' + subVar + '\\s*===?\\s*["\'`]' + targetSub + '["\'`]\\s*\\)\\s*\\{');
-              const sM = block.match(sRe);
-              if (sM) {
-                const subOpen = block.indexOf("{", sM.index);
-                const subClose = findMatchingClose(block, subOpen, "{", "}");
-                if (subClose !== -1) {
-                  let subBody = block.slice(subOpen + 1, subClose);
-                  const retPayloadRe = /return\s+interaction\.reply\(\s*\{\s*\.\.\.buildInviteBehaviorPayload\(([^)]+)\)\s*,\s*flags\s*:\s*MessageFlags\.Ephemeral\s*\}\s*\)\s*;/;
-                  const rpM = subBody.match(retPayloadRe);
-                  if (rpM) {
-                    const newRet =
-                      'if (' + invVar + '.behaviors.includes("nickname")) {\n' +
-                      '                        await interaction.reply({ ...buildInviteBehaviorPayload(' + rpM[1] + ', "🔄 Re-syncing inviter nicknames for updated rules..."), flags: MessageFlags.Ephemeral });\n' +
-                      '                        await resolveBotMember(' + guildVar + ');\n' +
-                      '                        const _syncSum = await syncAllInviterNicknames(' + guildVar + ', ' + dataVar + ', "sync");\n' +
-                      '                        return interaction.editReply(buildInviteBehaviorPayload(' + rpM[1] + ', formatNickSyncSummary(_syncSum))).catch(() => {});\n' +
-                      '                    }\n' +
-                      '                    ' + rpM[0];
-                    subBody = subBody.slice(0, rpM.index) + newRet + subBody.slice(rpM.index + rpM[0].length);
-                    block = block.slice(0, subOpen + 1) + subBody + block.slice(subClose);
-                    addStep("ok", "Patch 7f — /inviteconfig " + targetSub + " auto-resync", "Re-syncs all inviter nicknames whenever counting rules change.");
-                    diffNotes.push("[Patch 7f] Added auto-resync hook inside /inviteconfig " + targetSub + ".");
-                  }
-                }
-              }
-            }
-          }
-
-          code = code.slice(0, openBrace + 1) + block + code.slice(closeBrace);
-        }
-      } else {
-        addStep("warn", "Patch 7 — /inviteconfig handler not uniquely found", "Skipped sub-handlers (core engine & dropdown fixes still applied).");
-      }
-    }
-
-    return { aborted: false, code, steps, diffNotes };
-  }
-
-  // -------- UI Events --------
-  function loadFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      originalRaw = String(reader.result || "");
-      originalName = file.name || "index.js";
-      originalHadCRLF = originalRaw.includes("\r\n");
-      patchedOutput = "";
-
-      const lineCount = originalRaw.replace(/\r\n/g, "\n").split("\n").length;
-      const already = originalRaw.includes(MARKER);
-      const hasEngine = originalRaw.includes("100% REALTIME INVITE TRACKER ENGINE") && originalRaw.includes("updateInviterNickname");
-      fileMeta.innerHTML = [
-        '<span class="meta-chip">File: ' + escapeHtml(originalName) + '</span>',
-        '<span class="meta-chip">' + originalRaw.length.toLocaleString() + ' chars</span>',
-        '<span class="meta-chip">' + lineCount.toLocaleString() + ' lines</span>',
-        '<span class="meta-chip">' + (originalHadCRLF ? "CRLF" : "LF") + '</span>',
-        already
-          ? '<span class="meta-chip" style="color:var(--warn)">Already Patched (V1)</span>'
-          : (hasEngine
-            ? '<span class="meta-chip" style="color:var(--ok)">Invite Engine Detected</span>'
-            : '<span class="meta-chip" style="color:var(--err)">Invite Engine Missing</span>')
-      ].join("");
-      fileMeta.classList.remove("hidden");
-      btnPatch.disabled = !hasEngine;
-      btnDownload.disabled = true;
-      btnCopy.disabled = true;
-      btnReset.classList.remove("hidden");
-      reportCard.classList.add("hidden");
-      verifyCard.classList.add("hidden");
-    };
-    reader.readAsText(file, "utf-8");
+  function suggestOutputName(name) {
+    const clean = (name || "index.js").trim();
+    const dot = clean.lastIndexOf(".");
+    const base = dot > 0 ? clean.slice(0, dot) : clean;
+    const ext = dot > 0 ? clean.slice(dot) : ".js";
+    if (base.endsWith("-nicklockfix")) return `${base}${ext}`;
+    if (base.endsWith("-nickfix")) return `${base}2${ext}`;
+    return `${base}-nicklockfix${ext}`;
   }
 
   function escapeHtml(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  dropzone.addEventListener("click", () => fileInput.click());
-  dropzone.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
-  });
-  fileInput.addEventListener("change", () => loadFile(fileInput.files?.[0]));
-  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
-  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
-  dropzone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    dropzone.classList.remove("drag");
-    loadFile(e.dataTransfer?.files?.[0]);
-  });
+  function detectLineEnding(str) {
+    const crlf = (str.match(/\r\n/g) || []).length;
+    const lfOnly = (str.match(/(?<!\r)\n/g) || []).length;
+    return crlf > lfOnly ? "\r\n" : "\n";
+  }
 
-  btnReset.addEventListener("click", () => {
-    fileInput.value = "";
-    originalRaw = "";
-    patchedOutput = "";
-    fileMeta.classList.add("hidden");
-    reportCard.classList.add("hidden");
-    verifyCard.classList.add("hidden");
-    btnPatch.disabled = true;
-    btnDownload.disabled = true;
-    btnCopy.disabled = true;
-    btnReset.classList.add("hidden");
-  });
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
 
-  btnPatch.addEventListener("click", async () => {
-    if (!originalRaw) return;
-    btnPatch.disabled = true;
-    const result = await runPatch(originalRaw);
+  // Conservative strip of single-line and block comments while keeping line indices aligned
+  function maskCommentsPreserveLines(code) {
+    const lines = code.split(/\r?\n/);
+    let inBlock = false;
+    return lines.map((line) => {
+      let out = "";
+      let i = 0;
+      let quote = null;
+      while (i < line.length) {
+        const ch = line[i];
+        const next = line[i + 1];
+        if (inBlock) {
+          if (ch === "*" && next === "/") {
+            inBlock = false;
+            out += "  ";
+            i += 2;
+          } else {
+            out += " ";
+            i += 1;
+          }
+          continue;
+        }
+        if (quote) {
+          out += ch;
+          if (ch === "\\") {
+            out += next || "";
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+          i += 1;
+          continue;
+        }
+        if (ch === "/" && next === "/") break;
+        if (ch === "/" && next === "*") {
+          inBlock = true;
+          out += "  ";
+          i += 2;
+          continue;
+        }
+        if (ch === "'" || ch === '"' || ch === "`") {
+          quote = ch;
+        }
+        out += ch;
+        i += 1;
+      }
+      return out;
+    });
+  }
 
-    stepsList.innerHTML = result.steps.map(s =>
-      '<div class="step"><span class="tag ' + s.kind + '">' + s.kind.toUpperCase() + '</span><div><strong>' + escapeHtml(s.title) + '</strong><small>' + escapeHtml(s.detail) + '</small></div></div>'
-    ).join("");
-    reportCard.classList.remove("hidden");
+  function findVarMethodUsages(maskedLines, varName) {
+    const rx = new RegExp(`\\b${escapeRegExp(varName)}\\s*\\.\\s*(add|has|delete|get|set|clear|keys|values|entries|forEach)\\b`, "g");
+    const methods = {};
+    const refs = [];
+    maskedLines.forEach((line, idx) => {
+      let m;
+      rx.lastIndex = 0;
+      while ((m = rx.exec(line)) !== null) {
+        const method = m[1];
+        methods[method] = (methods[method] || 0) + 1;
+        refs.push({ line: idx + 1, method, text: line.trim().slice(0, 140) });
+      }
+    });
+    return { methods, refs };
+  }
 
-    if (result.aborted) {
-      summaryBanner.textContent = "Patch stopped safely — original file was NOT modified.";
-      verifyCard.classList.add("hidden");
-      btnPatch.disabled = false;
-      return;
-    }
+  function scanAllCollections(maskedLines) {
+    const declRx = /\b(const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*new\s+(Map|Set)\s*\(\s*\)\s*;?/g;
+    const found = [];
+    const seen = new Set();
+    maskedLines.forEach((line, idx) => {
+      declRx.lastIndex = 0;
+      let m;
+      while ((m = declRx.exec(line)) !== null) {
+        const [, kw, name, type] = m;
+        if (seen.has(name)) continue;
+        seen.add(name);
+        const usage = findVarMethodUsages(maskedLines, name);
+        found.push({ line: idx + 1, kw, name, type, usage });
+      }
+    });
+    return found;
+  }
 
-    const normOrig = originalRaw.replace(/\r\n/g, "\n");
-    const normNew = result.code;
-
-    // Syntax check (JS engine parse-only, zero execution!)
-    let syntaxRow;
+  function validateSyntax(code) {
+    let testCode = code.replace(/^#![^\r\n]*\r?\n/, "\n");
     try {
-      new Function(normNew);
-      syntaxRow = { name: "JS Engine Parse Check", cls: "ok-txt", status: "PASS", detail: "Valid JavaScript syntax (0 errors)" };
+      // Parses without executing code
+      new Function(testCode);
+      return { ok: true, label: "PASS", detail: "Valid JavaScript (parsed cleanly with new Function)." };
     } catch (err) {
-      syntaxRow = { name: "JS Engine Parse Check", cls: "err-txt", status: "FAIL", detail: String(err?.message || err) };
+      const msg = String(err && err.message || err);
+      if (/Cannot use import statement|Unexpected token 'export'|await is only valid/i.test(msg)) {
+        return { ok: null, label: "SKIP (ESM)", detail: "File uses ESM/top-level await syntax: " + msg };
+      }
+      return { ok: false, label: "FAIL", detail: msg };
     }
+  }
 
-    const bal = checkBalance(normNew);
-    const balRow = { name: "Bracket / String Balance", cls: bal.ok ? "ok-txt" : "err-txt", status: bal.ok ? "PASS" : "FAIL", detail: bal.msg };
+  function hasHardcodedBotToken(code) {
+    const m = code.match(/"botToken"\s*:\s*"([^"]*)"/);
+    if (!m) return false;
+    const val = m[1].trim();
+    return val.length > 25 && val !== "PASTE_YOUR_DISCORD_BOT_TOKEN_HERE";
+  }
 
-    // Byte-for-byte untouched section proof
-    const guards = [
-      ["PARLEY_CONFIG", "// === PARLEY_CONFIG_START ===", "// === PARLEY_CONFIG_END ==="],
-      ["PARLEY_DEV_GUARD_V1", "// === PARLEY_DEV_GUARD_V1", "// === PARLEY_DEV_GUARD_V1_END ==="],
-      ["PARLEY_503_SYNC_PATCH_V1", "/* === PARLEY_503_SYNC_PATCH_V1", "/* === PARLEY_503_SYNC_PATCH_V1_END === */"],
-      ["PARLEY_WEBHOOK_429_FIX_V2", "// === PARLEY_WEBHOOK_429_FIX_V2_START ===", "// === PARLEY_WEBHOOK_429_FIX_V2_END ==="],
-      ["buildMemberCardPNG", "async function buildMemberCardPNG(", "// ==========================================\n// 2B. PARLEY AI ENGINE"],
-      ["MUSIC_STYLES", "const MUSIC_STYLES = Object.freeze({", "// Active voice sessions per guildId"]
-    ];
-
-    const rows = [syntaxRow, balRow];
-    for (const [label, sM, eM] of guards) {
-      const a = extractSection(normOrig, sM, eM);
-      const b = extractSection(normNew, sM, eM);
-      if (a === null) {
-        rows.push({ name: label, cls: "warn-txt", status: "N/A", detail: "Section not present in file" });
-      } else if (a === b) {
-        const hash = await sha256Hex(a);
-        rows.push({ name: label, cls: "ok-txt", status: "IDENTICAL", detail: "SHA-256 prefix: " + hash + " (" + a.length + " chars untouched)" });
+  function buildLineDiffHunks(origLines, nextLines, context = 2) {
+    const maxLen = Math.max(origLines.length, nextLines.length);
+    const changed = [];
+    for (let i = 0; i < maxLen; i++) {
+      if (origLines[i] !== nextLines[i]) changed.push(i);
+    }
+    if (!changed.length) return [];
+    const hunks = [];
+    let start = Math.max(0, changed[0] - context);
+    let end = Math.min(maxLen - 1, changed[0] + context);
+    for (let k = 1; k < changed.length; k++) {
+      const idx = changed[k];
+      if (idx - context <= end + 1) {
+        end = Math.min(maxLen - 1, idx + context);
       } else {
-        rows.push({ name: label, cls: "err-txt", status: "CHANGED", detail: "Unexpected modification detected!" });
+        hunks.push({ start, end });
+        start = Math.max(0, idx - context);
+        end = Math.min(maxLen - 1, idx + context);
       }
     }
+    hunks.push({ start, end });
+    return hunks;
+  }
 
-    const allOk = syntaxRow.status === "PASS" && balRow.status === "PASS" && !rows.some(r => r.status === "CHANGED");
-    verifyBody.innerHTML = rows.map(r =>
-      '<tr><td>' + escapeHtml(r.name) + '</td><td class="' + r.cls + '">' + escapeHtml(r.status) + '</td><td>' + escapeHtml(r.detail) + '</td></tr>'
-    ).join("");
-    verifyCard.classList.remove("hidden");
+  function setLoadedSource(code, name) {
+    sourceCode = code;
+    sourceName = name || "index 25-patched-nickfix.js";
+    patchedCode = "";
+    reportText = "";
+    const lineCount = code.split(/\r?\n/).length;
+    const kb = (new Blob([code]).size / 1024).toFixed(1);
+    loadedMeta.innerHTML = `Loaded <strong>${escapeHtml(sourceName)}</strong> — ${lineCount.toLocaleString()} lines (${kb} KB)`;
+    outFileName.value = suggestOutputName(sourceName);
+    patchBtn.disabled = !code.trim();
+    downloadBtn.disabled = true;
+    copyBtn.disabled = true;
+    diffDownloadBtn.disabled = true;
+    if (code.trim()) runPatch();
+  }
 
-    if (result.diffNotes.length) {
-      diffOut.textContent = redactSecrets(result.diffNotes.join("\n"));
-      diffDetails.classList.remove("hidden");
-    }
+  function runPatch() {
+    if (!sourceCode.trim()) return;
+    const eol = detectLineEnding(sourceCode);
+    const origLines = sourceCode.split(/\r?\n/);
+    const nextLines = [...origLines];
+    const maskedLines = maskCommentsPreserveLines(sourceCode);
+    const optPrimary = $("optPrimary").checked;
+    const optAutoOther = $("optAutoOther").checked;
+    const optTag = $("optTag").checked;
+    const optSyntax = $("optSyntax").checked;
 
-    const okCount = result.steps.filter(s => s.kind === "ok").length;
-    const origLines = normOrig.split("\n").length;
-    const newLines = normNew.split("\n").length;
-    const delta = newLines - origLines;
+    const auditLogs = [];
+    const changeSummary = [];
+    let auditIssues = 0;
 
-    if (allOk) {
-      patchedOutput = originalHadCRLF ? normNew.replace(/\n/g, "\r\n") : normNew;
-      summaryBanner.innerHTML = '<span class="ok-txt">Ready!</span> Applied <strong>' + okCount + '</strong> patch step(s) • ' + origLines.toLocaleString() + ' → ' + newLines.toLocaleString() + ' lines (' + (delta >= 0 ? "+" : "") + delta + ') • 0 unrelated changes.';
-      btnDownload.disabled = false;
-      btnCopy.disabled = false;
+    // 1. Scan all Map/Set collections
+    const collections = scanAllCollections(maskedLines);
+    const targetUsage = findVarMethodUsages(maskedLines, "guildInviteNickSyncLocks");
+    const targetCol = collections.find((c) => c.name === "guildInviteNickSyncLocks");
+    const hasGetOrSetOnTarget = Boolean(targetUsage.methods.get || targetUsage.methods.set);
+
+    let targetStatus = "missing";
+    if (targetCol) {
+      if (targetCol.type === "Set") {
+        targetStatus = "already_set";
+        auditLogs.push(`✅ <code>guildInviteNickSyncLocks</code> (line ${targetCol.line}) is already declared as <code>new Set()</code>.`);
+      } else if (targetCol.type === "Map") {
+        auditIssues += 1;
+        if (!optPrimary) {
+          targetStatus = "found_unpatched";
+          auditLogs.push(`⚠️ Found bug: <code>guildInviteNickSyncLocks</code> (line ${targetCol.line}) is <code>new Map()</code> but primary patch is unchecked.`);
+        } else if (!hasGetOrSetOnTarget) {
+          // Exact minimal fix: Map -> Set (matches statsUpdateLocks = new Set())
+          const idx = targetCol.line - 1;
+          const markerTxt = optTag && !nextLines[idx].includes(MARKER) ? ` /* ${MARKER} */` : "";
+          const replaced = nextLines[idx].replace(
+            /(\b(?:const|let|var)\s+guildInviteNickSyncLocks\s*=\s*)new\s+Map\s*\(\s*\)(\s*;?)/,
+            `$1new Set()$2${markerTxt}`
+          );
+          if (replaced !== nextLines[idx]) {
+            nextLines[idx] = replaced;
+            targetStatus = "patched_set";
+            changeSummary.push(`Line ${targetCol.line}: guildInviteNickSyncLocks = new Map() → new Set()`);
+            auditLogs.push(`🛠️ Fixed <strong>guildInviteNickSyncLocks</strong> at line ${targetCol.line}: converted <code>new Map()</code> → <code>new Set()</code> (used methods: <code>${Object.keys(targetUsage.methods).join(", ") || "none"}</code>).`);
+          }
+        } else {
+          // Defensive compatibility: full file also uses .get() or .set(), so keep Map and convert .add(arg) -> .set(arg, true)
+          let addPatched = 0;
+          const addRx = /\bguildInviteNickSyncLocks\s*\.\s*add\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+          targetUsage.refs.filter((r) => r.method === "add").forEach((r) => {
+            const idx = r.line - 1;
+            const before = nextLines[idx];
+            const after = before.replace(addRx, (m, arg) => `guildInviteNickSyncLocks.set(${arg.trim()}, true)`);
+            if (after !== before) {
+              nextLines[idx] = optTag && !after.includes(MARKER) ? after.replace(/(;?)(\s*(?:\/\/.*)?)$/, `$1 /* ${MARKER} */$2`) : after;
+              addPatched += 1;
+              changeSummary.push(`Line ${r.line}: guildInviteNickSyncLocks.add(...) → .set(..., true)`);
+            }
+          });
+          targetStatus = addPatched > 0 ? "patched_map_calls" : "found_unpatched";
+          auditLogs.push(`🛡️ Detected <code>.get()</code>/<code>.set()</code> on <code>guildInviteNickSyncLocks</code> in your file — kept <code>new Map()</code> and converted ${addPatched} <code>.add()</code> call(s) to <code>.set(..., true)</code>.`);
+        }
+      }
+    } else if (targetUsage.refs.length > 0) {
+      auditIssues += 1;
+      auditLogs.push(`⚠️ Found ${targetUsage.refs.length} usage(s) of <code>guildInviteNickSyncLocks</code>, but no standard declaration line matched <code>const/let/var guildInviteNickSyncLocks = new Map();</code>.`);
+      if (optPrimary && targetUsage.methods.add) {
+        let fallbackCount = 0;
+        const addRx = /\bguildInviteNickSyncLocks\s*\.\s*add\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+        targetUsage.refs.filter((r) => r.method === "add").forEach((r) => {
+          const idx = r.line - 1;
+          const before = nextLines[idx];
+          const after = before.replace(addRx, (m, arg) => `guildInviteNickSyncLocks.set(${arg.trim()}, true)`);
+          if (after !== before) {
+            nextLines[idx] = optTag && !after.includes(MARKER) ? after.replace(/(;?)(\s*(?:\/\/.*)?)$/, `$1 /* ${MARKER} */$2`) : after;
+            fallbackCount += 1;
+            changeSummary.push(`Line ${r.line}: fallback guildInviteNickSyncLocks.add(...) → .set(..., true)`);
+          }
+        });
+        if (fallbackCount > 0) {
+          targetStatus = "patched_map_calls";
+          auditLogs.push(`🛠️ Applied fallback fix: converted ${fallbackCount} <code>guildInviteNickSyncLocks.add(...)</code> call(s) to <code>.set(..., true)</code>.`);
+        }
+      }
     } else {
-      summaryBanner.innerHTML = '<span class="err-txt">Verification failed!</span> Download blocked for safety — check the table below.';
-      btnDownload.disabled = true;
-      btnCopy.disabled = true;
+      auditLogs.push(`ℹ️ <code>guildInviteNickSyncLocks</code> was not found in this file. Make sure you loaded the full <code>index 25-patched-nickfix.js</code>.`);
     }
-    btnPatch.disabled = false;
-  });
 
-  btnDownload.addEventListener("click", () => {
-    if (!patchedOutput) return;
-    let outName = originalName;
-    if (!$("optKeepFilename").checked) {
-      outName = originalName.replace(/(\.[^.]+)$/, "-nickfix$1");
-      if (outName === originalName) outName += "-nickfix.js";
+    // 2. Audit ALL other Map / Set variables across the full file
+    collections.forEach((c) => {
+      if (c.name === "guildInviteNickSyncLocks") return;
+      const m = c.usage.methods;
+      if (c.type === "Map" && m.add) {
+        auditIssues += 1;
+        const canConvertToSet = !m.get && !m.set && !m.entries;
+        if (optAutoOther && canConvertToSet) {
+          const idx = c.line - 1;
+          const markerTxt = optTag && !nextLines[idx].includes(MARKER) ? ` /* ${MARKER} */` : "";
+          const replaced = nextLines[idx].replace(
+            new RegExp(`(\\b(?:const|let|var)\\s+${escapeRegExp(c.name)}\\s*=\\s*)new\\s+Map\\s*\\(\\s*\\)(\\s*;?)`),
+            `$1new Set()$2${markerTxt}`
+          );
+          if (replaced !== nextLines[idx]) {
+            nextLines[idx] = replaced;
+            changeSummary.push(`Line ${c.line}: ${c.name} = new Map() → new Set()`);
+            auditLogs.push(`🛠️ Auto-fixed extra mismatch <code>${escapeHtml(c.name)}</code> (line ${c.line}): <code>new Map()</code> → <code>new Set()</code>.`);
+            return;
+          }
+        }
+        auditLogs.push(`⚠️ Extra mismatch detected: <code>${escapeHtml(c.name)}</code> (line ${c.line}) is a <code>Map</code> calling <code>.add()</code> (${m.add}x).`);
+      } else if (c.type === "Set" && (m.get || m.set)) {
+        auditIssues += 1;
+        const canConvertToMap = !m.add;
+        if (optAutoOther && canConvertToMap) {
+          const idx = c.line - 1;
+          const markerTxt = optTag && !nextLines[idx].includes(MARKER) ? ` /* ${MARKER} */` : "";
+          const replaced = nextLines[idx].replace(
+            new RegExp(`(\\b(?:const|let|var)\\s+${escapeRegExp(c.name)}\\s*=\\s*)new\\s+Set\\s*\\(\\s*\\)(\\s*;?)`),
+            `$1new Map()$2${markerTxt}`
+          );
+          if (replaced !== nextLines[idx]) {
+            nextLines[idx] = replaced;
+            changeSummary.push(`Line ${c.line}: ${c.name} = new Set() → new Map()`);
+            auditLogs.push(`🛠️ Auto-fixed extra mismatch <code>${escapeHtml(c.name)}</code> (line ${c.line}): <code>new Set()</code> → <code>new Map()</code>.`);
+            return;
+          }
+        }
+        auditLogs.push(`⚠️ Extra mismatch detected: <code>${escapeHtml(c.name)}</code> (line ${c.line}) is a <code>Set</code> calling <code>.get()</code>/<code>.set()</code>.`);
+      }
+    });
+
+    if (collections.length > 0) {
+      auditLogs.push(`🔎 Audited <strong>${collections.length}</strong> <code>Map</code>/<code>Set</code> declaration(s) across the entire file.`);
     }
-    const blob = new Blob([patchedOutput], { type: "text/javascript;charset=utf-8" });
+
+    // Check target reference lines for user clarity
+    if (targetUsage.refs.length > 0) {
+      const refSummary = targetUsage.refs.map((r) => `L${r.line}:.${r.method}()`).join(", ");
+      auditLogs.push(`📍 <code>guildInviteNickSyncLocks</code> method calls: <code>${escapeHtml(refSummary)}</code>.`);
+    }
+
+    // Check presence of syncAllInviterNicknames try/finally lock release
+    const syncFnIdx = maskedLines.findIndex((l) => /async\s+function\s+syncAllInviterNicknames\s*\(/.test(l));
+    if (syncFnIdx >= 0) {
+      const tailSlice = maskedLines.slice(syncFnIdx, syncFnIdx + 95).join("\n");
+      const hasFinallyDel = /finally\s*\{[\s\S]*?guildInviteNickSyncLocks\s*\.\s*delete\s*\(/.test(tailSlice);
+      auditLogs.push(hasFinallyDel
+        ? `✅ <code>syncAllInviterNicknames()</code> (line ${syncFnIdx + 1}) already releases the lock safely inside <code>finally { ... }</code>.`
+        : `ℹ️ Check that <code>syncAllInviterNicknames()</code> (line ${syncFnIdx + 1}) releases <code>guildInviteNickSyncLocks.delete(guild.id)</code> inside a <code>finally</code> block.`
+      );
+    }
+
+    // Check invite_sync_nicks_ button handler
+    const btnLineIdx = maskedLines.findIndex((l) => l.includes('"invite_sync_nicks_"') || l.includes("'invite_sync_nicks_'"));
+    if (btnLineIdx >= 0) {
+      auditLogs.push(`✅ Located button handler <code>invite_sync_nicks_*</code> at line ${btnLineIdx + 1} (calls <code>syncAllInviterNicknames()</code>).`);
+    }
+
+    patchedCode = nextLines.join(eol);
+
+    // 3. Syntax check
+    const syn = optSyntax ? validateSyntax(patchedCode) : { ok: null, label: "SKIPPED", detail: "Disabled by user option." };
+    auditLogs.push(
+      syn.ok === true
+        ? `✅ Syntax verification passed: ${escapeHtml(syn.detail)}`
+        : syn.ok === false
+          ? `❌ Syntax verification error: ${escapeHtml(syn.detail)}`
+          : `ℹ️ Syntax verification: ${escapeHtml(syn.detail)}`
+    );
+
+    // 4. Token warning check (never reveals token)
+    tokenWarning.classList.toggle("hidden", !hasHardcodedBotToken(sourceCode));
+
+    // 5. Status Banner & KPIs
+    resultSection.classList.remove("hidden");
+    $("kpiChanges").textContent = String(changeSummary.length);
+    $("kpiRefs").textContent = String(targetUsage.refs.length);
+    $("kpiAudit").textContent = String(auditIssues);
+    $("kpiSyntax").textContent = syn.label;
+    $("kpiSyntax").style.color = syn.ok === true ? "var(--green)" : syn.ok === false ? "var(--red)" : "var(--amber)";
+
+    if (syn.ok === false) {
+      statusBanner.className = "status-banner status-err";
+      statusBanner.innerHTML = `<strong>Syntax check failed!</strong> Review the error below before deploying.`;
+    } else if (changeSummary.length > 0) {
+      statusBanner.className = "status-banner status-ok";
+      statusBanner.innerHTML = `<strong>Patch applied cleanly (${changeSummary.length} change${changeSummary.length === 1 ? "" : "s"}).</strong> Ready to download <code>${escapeHtml(outFileName.value)}</code> and upload to Wispbyte.`;
+    } else if (targetStatus === "already_set") {
+      statusBanner.className = "status-banner status-info";
+      statusBanner.innerHTML = `<strong>Already patched!</strong> <code>guildInviteNickSyncLocks</code> is already a <code>Set</code> — no changes needed.`;
+    } else {
+      statusBanner.className = "status-banner status-warn";
+      statusBanner.innerHTML = `<strong>No changes made.</strong> Check the Full-File Audit Log below for details.`;
+    }
+
+    // 6. Diff preview
+    const hunks = buildLineDiffHunks(origLines, nextLines, 2);
+    if (!hunks.length) {
+      diffContainer.innerHTML = `<div class="diff-hdr">No line differences</div><div class="diff-line diff-ctx"><span class="ln">—</span><span>Source and output are identical.</span></div>`;
+    } else {
+      let html = "";
+      const plainDiff = [`Patch Report — ${sourceName} -> ${outFileName.value}`, `Marker: ${MARKER}`, ""];
+      hunks.forEach((h) => {
+        html += `<div class="diff-hdr">@@ Lines ${h.start + 1}–${h.end + 1} @@</div>`;
+        plainDiff.push(`@@ Lines ${h.start + 1}-${h.end + 1} @@`);
+        for (let i = h.start; i <= h.end; i++) {
+          const o = origLines[i];
+          const n = nextLines[i];
+          if (o === n) {
+            html += `<div class="diff-line diff-ctx"><span class="ln">${i + 1}</span><span>  ${escapeHtml(o ?? "")}</span></div>`;
+            plainDiff.push(`  ${i + 1}: ${o ?? ""}`);
+          } else {
+            if (o !== undefined) {
+              html += `<div class="diff-line diff-del"><span class="ln">${i + 1}</span><span>- ${escapeHtml(o)}</span></div>`;
+              plainDiff.push(`- ${i + 1}: ${o}`);
+            }
+            if (n !== undefined) {
+              html += `<div class="diff-line diff-add"><span class="ln">${i + 1}</span><span>+ ${escapeHtml(n)}</span></div>`;
+              plainDiff.push(`+ ${i + 1}: ${n}`);
+            }
+          }
+        }
+        plainDiff.push("");
+      });
+      diffContainer.innerHTML = html;
+      reportText = [
+        ...plainDiff,
+        "Changes Summary:",
+        ...changeSummary.map((c) => "  * " + c),
+        "",
+        `Syntax Check: ${syn.label} — ${syn.detail}`,
+        `Total Map/Set declarations audited: ${collections.length}`
+      ].join("\n");
+    }
+    if (!reportText) {
+      reportText = `Patch Report — ${sourceName}\nChanges: 0\nStatus: ${targetStatus}\nSyntax Check: ${syn.label} — ${syn.detail}\n`;
+    }
+
+    auditList.innerHTML = auditLogs.map((item) => `<li>${item}</li>`).join("");
+
+    const canExport = syn.ok !== false && patchedCode.length > 0;
+    downloadBtn.disabled = !canExport;
+    copyBtn.disabled = !canExport;
+    diffDownloadBtn.disabled = !reportText;
+  }
+
+  function downloadText(content, filename, mime = "text/javascript;charset=utf-8") {
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = outName;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Wire UI events
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  ["dragenter", "dragover"].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
+  });
+  ["dragleave", "drop"].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); });
+  });
+  dropzone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    file.text().then((txt) => setLoadedSource(txt, file.name));
+  });
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    file.text().then((txt) => setLoadedSource(txt, file.name));
+    fileInput.value = "";
   });
 
-  btnCopy.addEventListener("click", async () => {
-    if (!patchedOutput) return;
+  $("togglePasteBtn").addEventListener("click", () => pasteAreaWrap.classList.toggle("hidden"));
+  $("applyPasteBtn").addEventListener("click", () => {
+    if (pasteInput.value.trim()) setLoadedSource(pasteInput.value, "index 25-patched-nickfix.js");
+  });
+  $("loadDemoBtn").addEventListener("click", () => {
+    const sample = [
+      "const guildInviteCache = new Map();",
+      "const guildInviteNickSyncLocks = new Map();",
+      "",
+      "async function syncAllInviterNicknames(guild, gData, mode = 'sync') {",
+      "    if (guildInviteNickSyncLocks.has(guild.id)) return { skipped: true };",
+      "    guildInviteNickSyncLocks.add(guild.id);",
+      "    try {",
+      "        return { ok: true, mode };",
+      "    } finally {",
+      "        guildInviteNickSyncLocks.delete(guild.id);",
+      "    }",
+      "}",
+      ""
+    ].join("\n");
+    pasteAreaWrap.classList.remove("hidden");
+    pasteInput.value = sample;
+    setLoadedSource(sample, "demo-nickfix-snippet.js");
+  });
+
+  ["optPrimary", "optAutoOther", "optTag", "optSyntax"].forEach((id) => {
+    $(id).addEventListener("change", () => { if (sourceCode.trim()) runPatch(); });
+  });
+
+  patchBtn.addEventListener("click", runPatch);
+  downloadBtn.addEventListener("click", () => downloadText(patchedCode, (outFileName.value || "index-patched.js").trim()));
+  diffDownloadBtn.addEventListener("click", () => downloadText(reportText, (outFileName.value || "index-patched").replace(/\.[^.]+$/, "") + "-report.txt", "text/plain;charset=utf-8"));
+  copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(patchedOutput);
-      const old = btnCopy.textContent;
-      btnCopy.textContent = "Copied!";
-      setTimeout(() => { btnCopy.textContent = old; }, 1400);
+      await navigator.clipboard.writeText(patchedCode);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = "✅ Copied!";
+      setTimeout(() => { copyBtn.textContent = old; }, 1400);
     } catch {
-      btnCopy.textContent = "Copy blocked by browser — use Download";
+      const ta = document.createElement("textarea");
+      ta.value = patchedCode;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
     }
   });
 })();
