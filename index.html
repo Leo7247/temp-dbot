@@ -1,1209 +1,2234 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Parley Bot v27.3 — Custom Button Panel 10–25x + Smart Role Buttons Patcher</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            slatebg: '#0b1020',
-            cardbg: '#121a2e',
-            cardborder: '#1e2b4a',
-            accentcyan: '#00d4ff',
-            accentemerald: '#22c55e',
-          }
-        }
-      }
-    };
-  </script>
   <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #0f1623;
+      --border: #1f2a3d;
+      --border-hi: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --info: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background-color: #0b1020;
-      color: #e2e8f0;
-      font-family: 'Inter', system-ui, sans-serif;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(0, 212, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(34, 197, 94, 0.07) 0%, transparent 40%);
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: radial-gradient(circle at top right, #162038 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
       min-height: 100vh;
     }
-    .glass-card {
-      background: rgba(18, 26, 46, 0.92);
-      border: 1px solid #1e2b4a;
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
     }
-    .drop-zone-active {
-      border-color: #00d4ff !important;
-      background: rgba(0, 212, 255, 0.08) !important;
-      box-shadow: 0 0 24px rgba(0, 212, 255, 0.18);
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
-    .log-scroll::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      font-weight: 700;
     }
-    .log-scroll::-webkit-scrollbar-track {
-      background: #080c18;
-      border-radius: 6px;
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
     }
-    .log-scroll::-webkit-scrollbar-thumb {
-      background: #1e2b4a;
-      border-radius: 6px;
+
+    .version-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
-    .log-scroll::-webkit-scrollbar-thumb:hover {
-      background: #2f4370;
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      margin-bottom: 16px;
     }
-    /* Custom toggle switch */
-    .toggle-checkbox:checked {
-      right: 0;
-      border-color: #00d4ff;
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
     }
-    .toggle-checkbox:checked + .toggle-label {
-      background-color: #00d4ff;
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 650;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-hi);
+      border-radius: 10px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--panel-2);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .drop-zone input { display: none; }
+
+    .drop-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .drop-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .file-pill {
+      display: none;
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.09);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #bbf7d0;
+      word-break: break-all;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    label.opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.87rem;
+      color: #dbeafe;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    label.opt input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .opt-note {
+      display: block;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .field-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field-row label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-width: 128px;
+    }
+
+    .field-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .anchor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .anchor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .anchor-name {
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .anchor-detail {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .b-wait { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border-color: rgba(148, 163, 184, 0.25); }
+    .b-ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    .b-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .b-err { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .b-info { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid var(--border-hi);
+      background: #1a2436;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #24324a;
+      border-color: #475569;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .console {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      max-height: 310px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-line { margin: 0 0 3px; }
+    .l-ts { color: #64748b; }
+    .l-ok { color: #4ade80; }
+    .l-warn { color: #fbbf24; }
+    .l-err { color: #f87171; }
+    .l-info { color: #7dd3fc; }
+
+    .preview-box {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .preview-box.open { display: block; }
+
+    pre.code-view {
+      margin: 0;
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.48;
+      overflow-x: auto;
+      max-height: 360px;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .safety-warn {
+      color: #fbbf24;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
-
-    <!-- Header -->
-    <header class="glass-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00d4ff] via-blue-500 to-[#22c55e]"></div>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide bg-cyan-500/15 text-[#00d4ff] border border-cyan-500/30">
-              PARLEY BOT v27.3
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide bg-emerald-500/15 text-[#22c55e] border border-emerald-500/30">
-              DISCORD.JS v14 PATCHER
-            </span>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-            Custom Button Panel 10–25x + Smart Role Buttons Patcher
-          </h1>
-          <p class="text-sm text-slate-400">
-            Safely upgrades <code class="font-mono text-cyan-300 bg-slate-900/80 px-1.5 py-0.5 rounded">index 27_2.js</code> with up to 25-button multi-row panels, automatic <code class="font-mono text-emerald-300">@Role</code> toggle buttons, V27 bug fixes, and optional 10-role <code class="font-mono text-slate-300">/rolemenu</code>.
-          </p>
-        </div>
-        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-          <button id="btnSaveHtml" type="button"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700 transition cursor-pointer">
-            <span>💾</span> Save Patcher HTML
-          </button>
-          <span class="text-[11px] font-mono text-slate-500">100% Client-Side • Zero Uploads</span>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Parley Bot v27.3 Patcher</h1>
+        <p class="subtitle">Custom Button Panel 10–25x + Smart Role Button Safety + Tokenizer-Aware Syntax Verifier</p>
       </div>
+      <span class="version-pill">PARLEY_V27_3_PANEL25_PATCH · r2</span>
     </header>
 
-    <!-- Main Grid: Upload + Scanner -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Left Column: File Upload & Idempotency Banner -->
-      <section class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[#00d4ff]"></span>
-              1. Load Bot Source File
-            </h2>
-            <button id="btnClearFile" type="button" class="hidden text-xs text-slate-400 hover:text-rose-400 transition cursor-pointer">
-              Clear File ✕
-            </button>
-          </div>
-
-          <!-- Drag & Drop Zone -->
-          <div id="dropZone"
-            class="relative border-2 border-dashed border-slate-700 hover:border-cyan-500/60 rounded-xl p-6 sm:p-8 text-center transition-all cursor-pointer bg-[#0b1020]/60 group">
-            <input id="fileInput" type="file" accept=".js,text/javascript,application/javascript" class="hidden" />
-            <div class="flex flex-col items-center justify-center space-y-2.5 pointer-events-none">
-              <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">
-                📄
-              </div>
-              <div class="text-sm font-semibold text-slate-200">
-                Drag &amp; drop <span class="text-[#00d4ff] font-mono">index 27_2.js</span> here
-              </div>
-              <p class="text-xs text-slate-400">
-                or click to browse your local <code class="font-mono text-slate-300">.js</code> file
-              </p>
-            </div>
-          </div>
-
-          <!-- Loaded File Info Bar -->
-          <div id="fileInfoBar" class="hidden rounded-xl bg-[#0b1020] border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-emerald-400 text-lg">✓</span>
-              <div class="min-w-0">
-                <div id="fileNameDisplay" class="text-sm font-mono font-semibold text-white truncate">index 27_2.js</div>
-                <div id="fileMetaDisplay" class="text-xs font-mono text-slate-400">0 KB • 0 lines</div>
-              </div>
-            </div>
-            <span id="filePatchedBadge" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              ALREADY PATCHED
-            </span>
-          </div>
-
-          <!-- Already Patched Warning Banner -->
-          <div id="alreadyPatchedBanner" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 space-y-2">
-            <div class="flex items-start gap-2.5">
-              <span class="text-amber-400 text-base mt-0.5">⚠️</span>
-              <div class="text-xs text-amber-200/90 leading-relaxed">
-                Marker <code class="font-mono text-amber-300">PARLEY_V27_3_PANEL25_PATCH</code> was detected in this file. It appears to be already patched.
-              </div>
-            </div>
-            <label class="inline-flex items-center gap-2 text-xs text-amber-200 cursor-pointer pl-6">
-              <input id="chkForceRepatch" type="checkbox" class="rounded border-amber-500/50 bg-slate-900 text-amber-500 focus:ring-amber-500" />
-              <span>Force re-download / attempt re-patch anyway</span>
-            </label>
-          </div>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Upload Bot Script (.js)</h2>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept=".js,.cjs,.mjs,text/javascript" />
+          <div class="drop-title">Drop your Parley Bot <code>.js</code> file here or click to browse</div>
+          <div class="drop-meta">Runs 100% locally in your browser · Never uploads your file</div>
+          <div class="file-pill" id="filePill"></div>
         </div>
 
-        <!-- Syntax & Delta Stats -->
-        <div id="postPatchStats" class="hidden grid grid-cols-3 gap-2 pt-2">
-          <div class="rounded-xl bg-[#0b1020] border border-slate-800 p-2.5 text-center">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Line Delta</div>
-            <div id="statLineDelta" class="text-sm font-mono font-bold text-[#00d4ff] mt-0.5">+0</div>
-          </div>
-          <div class="rounded-xl bg-[#0b1020] border border-slate-800 p-2.5 text-center">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Patched Size</div>
-            <div id="statFileSize" class="text-sm font-mono font-bold text-slate-200 mt-0.5">0 KB</div>
-          </div>
-          <div class="rounded-xl bg-[#0b1020] border border-slate-800 p-2.5 text-center">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Syntax Check</div>
-            <div id="statSyntax" class="text-sm font-mono font-bold text-[#22c55e] mt-0.5">PASS</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Column: Live File Scanner -->
-      <section class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#22c55e]"></span>
-            2. Live Anchor Scanner
-          </h2>
-          <span id="scannerSummary" class="text-xs font-mono text-slate-400">Waiting for file...</span>
+        <div class="field-row">
+          <label for="prefixInput">Button customId prefix</label>
+          <input type="text" id="prefixInput" value="v27_cb:" spellcheck="false" />
         </div>
 
-        <div class="space-y-2.5">
-          <!-- Anchor 1 -->
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-200">1. V27 Mega Patch Engine</div>
-              <div class="text-[11px] font-mono text-slate-500 truncate">PARLEY_V27_MEGA_PATCH_ENGINE_START</div>
-            </div>
-            <span id="badgeV27" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-              IDLE
+        <div class="options">
+          <label class="opt">
+            <input type="checkbox" id="optPanelBuilder" checked />
+            <span>Upgrade <code>/custombutton panel</code> SlashCommandBuilder
+              <span class="opt-note">Adds missing <code>button6</code>–<code>button10</code>, <code>more_buttons</code>, <code>button_style</code>, <code>buttons_per_row</code>, <code>footer</code>, <code>thumbnail</code> (enforces Discord's 25-option cap).</span>
             </span>
-          </div>
+          </label>
+          <label class="opt">
+            <input type="checkbox" id="optPanelHandler" checked />
+            <span>Upgrade <code>/custombutton panel</code> handler (10–25 buttons)
+              <span class="opt-note">Supports <code>button1..10</code>, <code>more_buttons</code> (ID or <code>Label|ID|Style|Emoji</code>), row clamping (max 5 rows), footer, thumbnail, and safe error replies.</span>
+            </span>
+          </label>
+          <label class="opt">
+            <input type="checkbox" id="optBtnFix" checked />
+            <span>Apply <code>v27ExecuteCustomButton</code> safety fixes
+              <span class="opt-note">Injects double-ack-safe reply wrapper (<code>__v27SafeReply</code>) without breaking delimiter balance.</span>
+            </span>
+          </label>
+          <label class="opt">
+            <input type="checkbox" id="optRoleMenu" />
+            <span>Optional: Upgrade <code>/rolemenu</code> to 10 roles
+              <span class="opt-note">Adds missing <code>role6</code>–<code>role10</code> options and bumps matching role-option loop bounds inside <code>rolemenu</code>.</span>
+            </span>
+          </label>
+          <label class="opt">
+            <input type="checkbox" id="optForceBypass" />
+            <span class="safety-warn">Allow download even if syntax check fails (not recommended)
+              <span class="opt-note">Use only when manually inspecting a flagged line in your editor.</span>
+            </span>
+          </label>
+        </div>
 
-          <!-- Anchor 2 -->
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-200">2. /custombutton panel Handler</div>
-              <div class="text-[11px] font-mono text-slate-500 truncate">if (sub === 'panel') + button1..button5</div>
-            </div>
-            <span id="badgePanelHandler" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-              IDLE
-            </span>
-          </div>
+        <div class="actions">
+          <button class="primary" id="btnPatch" disabled>Patch &amp; Download</button>
+          <button id="btnPreview" disabled>Preview Changes / Context</button>
+          <button id="btnCopySummary">Copy Patch Summary</button>
+          <button id="btnSaveHtml">Save Patcher HTML</button>
+          <button id="btnReset">Reset</button>
+        </div>
+      </div>
 
-          <!-- Anchor 3 -->
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-200">3. /custombutton Slash Definition</div>
-              <div class="text-[11px] font-mono text-slate-500 truncate">setName('custombutton') + setName('panel')</div>
-            </div>
-            <span id="badgeSlashDef" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-              IDLE
-            </span>
+      <div class="card">
+        <h2>2. Live Anchor &amp; Syntax Scanner</h2>
+        <div class="anchor-list" id="anchorList">
+          <div class="anchor-row">
+            <div><span class="anchor-name">Idempotency Marker</span><span class="anchor-detail" id="detMarker">Waiting for file...</span></div>
+            <span class="badge b-wait" id="bdgMarker">WAIT</span>
           </div>
-
-          <!-- Anchor 4 -->
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-200">4. V27 Execution Handler</div>
-              <div class="text-[11px] font-mono text-slate-500 truncate">v27ExecuteCustomButton</div>
-            </div>
-            <span id="badgeExecHandler" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-              IDLE
-            </span>
+          <div class="anchor-row">
+            <div><span class="anchor-name">Original JS Syntax Balance</span><span class="anchor-detail" id="detSyntax">Tokenizer-aware (regex + nested template literals)</span></div>
+            <span class="badge b-wait" id="bdgSyntax">WAIT</span>
           </div>
-
-          <!-- Anchor 5 -->
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-200">5. /rolemenu Command &amp; Handler <span class="text-slate-500 font-normal">(Bonus)</span></div>
-              <div class="text-[11px] font-mono text-slate-500 truncate">setName('rolemenu') + role1..role5</div>
-            </div>
-            <span id="badgeRoleMenu" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-              IDLE
-            </span>
+          <div class="anchor-row">
+            <div><span class="anchor-name">V27 Engine (v27ExecuteCustomButton)</span><span class="anchor-detail" id="detV27">Waiting for file...</span></div>
+            <span class="badge b-wait" id="bdgV27">WAIT</span>
+          </div>
+          <div class="anchor-row">
+            <div><span class="anchor-name">SlashCommandBuilder (panel subcommand)</span><span class="anchor-detail" id="detBuilder">Waiting for file...</span></div>
+            <span class="badge b-wait" id="bdgBuilder">WAIT</span>
+          </div>
+          <div class="anchor-row">
+            <div><span class="anchor-name">/custombutton panel Handler</span><span class="anchor-detail" id="detHandler">Waiting for file...</span></div>
+            <span class="badge b-wait" id="bdgHandler">WAIT</span>
+          </div>
+          <div class="anchor-row">
+            <div><span class="anchor-name">Optional /rolemenu</span><span class="anchor-detail" id="detRoleMenu">Waiting for file...</span></div>
+            <span class="badge b-wait" id="bdgRoleMenu">WAIT</span>
           </div>
         </div>
-      </section>
+      </div>
     </div>
 
-    <!-- Feature Toggles -->
-    <section class="glass-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#00d4ff]"></span>
-          3. Patch Modules &amp; Feature Toggles
-        </h2>
-        <span class="text-xs text-slate-400">All modules enabled by default</span>
-      </div>
+    <div class="card">
+      <h2>3. Patch Log &amp; Verification Console</h2>
+      <div class="console" id="console"></div>
+    </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <!-- Toggle 1 -->
-        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
-          <input id="optPanel25" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
-          <div class="space-y-0.5">
-            <div class="text-xs sm:text-sm font-semibold text-white">10 Direct Button Slots + Up to 25 Buttons (<code class="font-mono text-cyan-300">more_buttons</code>)</div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Adds <code class="font-mono text-slate-300">button6</code>–<code class="font-mono text-slate-300">button10</code>, <code class="font-mono text-slate-300">more_buttons</code>, <code class="font-mono text-slate-300">button_style</code>, <code class="font-mono text-slate-300">buttons_per_row</code> (1–5), <code class="font-mono text-slate-300">footer</code>, and <code class="font-mono text-slate-300">thumbnail</code> to <code class="font-mono text-slate-300">/custombutton panel</code>.
-            </p>
-          </div>
-        </label>
-
-        <!-- Toggle 2 -->
-        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
-          <input id="optSmartRole" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
-          <div class="space-y-0.5">
-            <div class="text-xs sm:text-sm font-semibold text-white">Smart <code class="font-mono text-emerald-300">@Role</code> Auto-Conversion</div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Accepts <code class="font-mono text-slate-300">&lt;@&amp;roleId&gt;</code>, raw role IDs, <code class="font-mono text-slate-300">btn_...</code> IDs, or exact labels. Auto-creates/reuses persistent <code class="font-mono text-slate-300">toggle_roles</code> buttons in <code class="font-mono text-slate-300">g.customButtons</code> with leading emoji extraction.
-            </p>
-          </div>
-        </label>
-
-        <!-- Toggle 3 -->
-        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
-          <input id="optMultiRow" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
-          <div class="space-y-0.5">
-            <div class="text-xs sm:text-sm font-semibold text-white">Multi-Row ActionRow Grid &amp; Clear Diagnostics</div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Chunks up to 25 buttons into up to 5 <code class="font-mono text-slate-300">ActionRowBuilder</code> rows (respecting <code class="font-mono text-slate-300">buttons_per_row</code> 1–5) and reports skipped/invalid entries clearly in the ephemeral reply.
-            </p>
-          </div>
-        </label>
-
-        <!-- Toggle 4 -->
-        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
-          <input id="optBugFixes" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
-          <div class="space-y-0.5">
-            <div class="text-xs sm:text-sm font-semibold text-white">V27 Button Bug Fixes (<code class="font-mono text-cyan-300">v27ExecuteCustomButton</code>)</div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Fixes <code class="font-mono text-slate-300">checkRoleAssignable(interaction.guild, null, role)</code> with <code class="font-mono text-slate-300">.ok</code> hierarchy reporting, and fixes <code class="font-mono text-slate-300">ensureUserXP(g, userId)</code> guildData argument.
-            </p>
-          </div>
-        </label>
-
-        <!-- Toggle 5 -->
-        <label class="md:col-span-2 flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer">
-          <input id="optRoleMenu10" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#22c55e] focus:ring-[#22c55e]" />
-          <div class="space-y-0.5">
-            <div class="text-xs sm:text-sm font-semibold text-white">Bonus: Upgrade <code class="font-mono text-emerald-300">/rolemenu</code> to 10 Roles (2 Rows)</div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Expands <code class="font-mono text-slate-300">/rolemenu</code> from <code class="font-mono text-slate-300">role1</code>–<code class="font-mono text-slate-300">role5</code> to <code class="font-mono text-slate-300">role1</code>–<code class="font-mono text-slate-300">role10</code> across up to 2 <code class="font-mono text-slate-300">ActionRowBuilder</code> rows (5 buttons per row) when detected.
-            </p>
-          </div>
-        </label>
-      </div>
-    </section>
-
-    <!-- Action Buttons -->
-    <section class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-      <button id="btnApplyPatch" type="button" disabled
-        class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-[#00d4ff] to-[#22c55e] hover:brightness-110 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition shadow-lg shadow-cyan-500/15 cursor-pointer">
-        <span>⚡</span> Apply Patch &amp; Download Patched JS
-      </button>
-
-      <button id="btnCopySummary" type="button" disabled
-        class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-200 bg-[#121a2e] hover:bg-slate-800 border border-[#1e2b4a] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
-        <span>📋</span> Copy Patch Summary
-      </button>
-    </section>
-
-    <!-- Detailed Patch Log -->
-    <section class="glass-card rounded-2xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-          4. Patch Diagnostics &amp; Execution Log
-        </h2>
-        <button id="btnClearLog" type="button" class="text-xs font-mono text-slate-400 hover:text-slate-200 transition cursor-pointer">
-          Clear Log
-        </button>
-      </div>
-      <div id="logBox"
-        class="log-scroll h-64 sm:h-72 overflow-y-auto rounded-xl bg-[#070b15] border border-slate-800/90 p-4 font-mono text-xs leading-relaxed space-y-1.5 text-slate-300">
-        <div class="text-slate-500">[READY] Parley Bot v27.3 Patcher initialized. Drop your index 27_2.js file above to begin scanning.</div>
-      </div>
-    </section>
-
+    <div class="card preview-box" id="previewBox">
+      <h2>
+        <span id="previewTitle">Patch Change Summary &amp; Diagnostic Context</span>
+        <span class="badge b-info" id="previewBadge">READY</span>
+      </h2>
+      <pre class="code-view" id="previewCode"></pre>
+    </div>
   </div>
 
   <script>
-    // =========================================================================
-    // STATE & DOM REFERENCES
-    // =========================================================================
-    const state = {
-      fileName: '',
-      originalContent: '',
-      patchedContent: '',
-      lastSummary: '',
-      anchors: {
-        v27Engine: false,
-        panelHandler: false,
-        slashDef: false,
-        execHandler: false,
-        roleMenu: false,
-        alreadyPatched: false
-      }
-    };
+    (function () {
+      'use strict';
 
-    const $ = (id) => document.getElementById(id);
-    const dropZone = $('dropZone');
-    const fileInput = $('fileInput');
-    const fileInfoBar = $('fileInfoBar');
-    const fileNameDisplay = $('fileNameDisplay');
-    const fileMetaDisplay = $('fileMetaDisplay');
-    const filePatchedBadge = $('filePatchedBadge');
-    const alreadyPatchedBanner = $('alreadyPatchedBanner');
-    const chkForceRepatch = $('chkForceRepatch');
-    const btnClearFile = $('btnClearFile');
-    const btnApplyPatch = $('btnApplyPatch');
-    const btnCopySummary = $('btnCopySummary');
-    const btnSaveHtml = $('btnSaveHtml');
-    const btnClearLog = $('btnClearLog');
-    const logBox = $('logBox');
-    const postPatchStats = $('postPatchStats');
+      const MARKER = 'PARLEY_V27_3_PANEL25_PATCH';
 
-    // =========================================================================
-    // UI HELPERS (TOASTS, LOGGING, BADGES, CLIPBOARD)
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+      const state = {
+        fileName: '',
+        originalCode: '',
+        patchedCode: '',
+        scan: null,
+        summaryLines: [],
+        lastContext: ''
       };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      $('toastContainer').appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3500);
-    }
 
-    function addLog(msg, level = 'INFO') {
-      const now = new Date().toTimeString().split(' ')[0];
-      const colors = {
-        OK: 'text-[#22c55e]',
-        INFO: 'text-[#00d4ff]',
-        WARN: 'text-amber-400',
-        ERR: 'text-rose-400',
-        SKIP: 'text-slate-400'
-      };
-      const row = document.createElement('div');
-      row.innerHTML = `<span class="text-slate-600">[${now}]</span> <span class="font-semibold ${colors[level] || 'text-slate-300'}">[${level}]</span> <span class="text-slate-200">${escapeHtml(msg)}</span>`;
-      logBox.appendChild(row);
-      logBox.scrollTop = logBox.scrollHeight;
-    }
+      const $ = (id) => document.getElementById(id);
+      const dropZone = $('dropZone');
+      const fileInput = $('fileInput');
+      const filePill = $('filePill');
+      const prefixInput = $('prefixInput');
+      const consoleEl = $('console');
+      const previewBox = $('previewBox');
+      const previewTitle = $('previewTitle');
+      const previewBadge = $('previewBadge');
+      const previewCode = $('previewCode');
+      const btnPatch = $('btnPatch');
+      const btnPreview = $('btnPreview');
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function setBadge(id, status, label) {
-      const el = $(id);
-      const styles = {
-        ok: 'bg-emerald-500/15 text-[#22c55e] border-emerald-500/35',
-        warn: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-        idle: 'bg-slate-800 text-slate-400 border-slate-700'
-      };
-      el.className = `shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border ${styles[status] || styles.idle}`;
-      el.textContent = label;
-    }
-
-    function copyTextToClipboard(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      let ok = false;
-      try {
-        ok = document.execCommand('copy');
-      } catch (e) {
-        ok = false;
+      function nowStamp() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
       }
-      document.body.removeChild(ta);
-      return ok;
-    }
 
-    function formatBytes(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
+      function log(level, msg) {
+        const cls = level === 'OK' ? 'l-ok' : level === 'WARN' ? 'l-warn' : level === 'ERR' ? 'l-err' : 'l-info';
+        const line = document.createElement('div');
+        line.className = 'log-line';
 
-    // =========================================================================
-    // STRING & COMMENT-AWARE JS PARSING HELPERS
-    // =========================================================================
-    /**
-     * Finds the matching closing delimiter (e.g. '}' for '{', ')' for '(')
-     * starting at openIdx, safely ignoring strings, template literals, and comments.
-     */
-    function findMatchingDelimiter(src, openIdx, openChar, closeChar) {
-      if (openIdx < 0 || src[openIdx] !== openChar) return -1;
-      let depth = 0;
-      const len = src.length;
-      let i = openIdx;
+        const ts = document.createElement('span');
+        ts.className = 'l-ts';
+        ts.textContent = '[' + nowStamp() + '] ';
 
-      while (i < len) {
-        const ch = src[i];
-        const next = src[i + 1];
+        const tag = document.createElement('span');
+        tag.className = cls;
+        tag.textContent = '[' + level + '] ';
 
-        // Single-line comment
-        if (ch === '/' && next === '/') {
-          i += 2;
-          while (i < len && src[i] !== '\n') i++;
-          continue;
-        }
-        // Multi-line comment
-        if (ch === '/' && next === '*') {
-          i += 2;
-          while (i < len && !(src[i] === '*' && src[i + 1] === '/')) i++;
-          i += 2;
-          continue;
-        }
-        // Single or double quoted string
-        if (ch === "'" || ch === '"') {
-          const quote = ch;
-          i++;
-          while (i < len) {
-            if (src[i] === '\\') { i += 2; continue; }
-            if (src[i] === quote) { i++; break; }
-            i++;
-          }
-          continue;
-        }
-        // Template literal
-        if (ch === '`') {
-          i++;
-          while (i < len) {
-            if (src[i] === '\\') { i += 2; continue; }
-            if (src[i] === '`') { i++; break; }
-            if (src[i] === '$' && src[i + 1] === '{') {
-              const endExpr = findMatchingDelimiter(src, i + 1, '{', '}');
-              if (endExpr === -1) return -1;
-              i = endExpr + 1;
-              continue;
-            }
-            i++;
-          }
-          continue;
-        }
+        const txt = document.createElement('span');
+        txt.textContent = msg;
 
-        if (ch === openChar) depth++;
-        else if (ch === closeChar) {
-          depth--;
-          if (depth === 0) return i;
-        }
-        i++;
+        line.appendChild(ts);
+        line.appendChild(tag);
+        line.appendChild(txt);
+        consoleEl.appendChild(line);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+
+        state.summaryLines.push('[' + nowStamp() + '] [' + level + '] ' + msg);
       }
-      return -1;
-    }
 
-    /**
-     * Lightweight bracket/brace/paren balance verifier (string & comment aware).
-     */
-    function verifySyntaxBalance(src) {
-      const stack = [];
-      const pairs = { '(': ')', '{': '}', '[': ']' };
-      const closers = { ')': '(', '}': '{', ']': '[' };
-      const len = src.length;
-      let line = 1;
-      let i = 0;
+      function setBadge(id, text, cls) {
+        const el = $(id);
+        el.textContent = text;
+        el.className = 'badge ' + cls;
+      }
 
-      while (i < len) {
-        const ch = src[i];
-        const next = src[i + 1];
-        if (ch === '\n') { line++; i++; continue; }
+      function detectEol(code) {
+        return code.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+      }
 
-        if (ch === '/' && next === '/') {
-          i += 2;
-          while (i < len && src[i] !== '\n') i++;
-          continue;
-        }
-        if (ch === '/' && next === '*') {
-          i += 2;
-          while (i < len && !(src[i] === '*' && src[i + 1] === '/')) {
-            if (src[i] === '\n') line++;
-            i++;
+      function getContextSnippet(code, errLine, errCol) {
+        const lines = code.split(/\r\n|\r|\n/);
+        const target = Math.max(1, Math.min(lines.length, errLine || 1));
+        const from = Math.max(1, target - 3);
+        const to = Math.min(lines.length, target + 3);
+        const width = String(to).length;
+        const out = [];
+        for (let ln = from; ln <= to; ln++) {
+          const isTarget = ln === target;
+          const prefix = (isTarget ? '>>> ' : '    ') + String(ln).padStart(width, ' ') + ' | ';
+          const text = lines[ln - 1].replace(/\t/g, ' ');
+          out.push(prefix + text);
+          if (isTarget && errCol && errCol >= 1) {
+            out.push(' '.repeat(prefix.length + Math.max(0, errCol - 1)) + '^');
           }
-          i += 2;
-          continue;
         }
-        if (ch === "'" || ch === '"') {
-          const q = ch;
-          i++;
-          while (i < len) {
-            if (src[i] === '\\') { i += 2; continue; }
-            if (src[i] === '\n') line++;
-            if (src[i] === q) { i++; break; }
-            i++;
-          }
-          continue;
+        return out.join('\n');
+      }
+
+      function unquoteLiteral(str) {
+        if (!str || str.length < 2) return '';
+        const q = str[0];
+        if (q === "'" || q === '"' || q === '`') {
+          return str.slice(1, -1);
         }
-        if (ch === '`') {
-          i++;
-          while (i < len) {
-            if (src[i] === '\\') { i += 2; continue; }
-            if (src[i] === '\n') line++;
-            if (src[i] === '`') { i++; break; }
-            if (src[i] === '$' && src[i + 1] === '{') {
-              stack.push({ ch: '{', line });
+        return str;
+      }
+
+      /* ------------------------------------------------------------------
+         Full tokenizer-aware JS scanner & delimiter balance checker.
+         Handles:
+           - #! hashbang
+           - // and /* *\/ comments
+           - 'single' and "double" quoted strings with escapes
+           - `template` literals with arbitrarily nested ${ ... } blocks
+           - /regex/flags literals with [...] character classes and escapes
+           - regex-vs-division heuristic (incl. if/while/for/with parens)
+      ------------------------------------------------------------------ */
+      const REGEX_KEYWORDS = new Set([
+        'return', 'case', 'default', 'throw', 'typeof', 'void', 'delete',
+        'in', 'instanceof', 'new', 'of', 'await', 'yield', 'else', 'do',
+        'export', 'extends'
+      ]);
+
+      const CONTROL_PAREN_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
+
+      const JS_KEYWORDS = new Set([
+        'await', 'break', 'case', 'catch', 'class', 'const', 'continue',
+        'debugger', 'default', 'delete', 'do', 'else', 'enum', 'export',
+        'extends', 'false', 'finally', 'for', 'function', 'if', 'import',
+        'in', 'instanceof', 'let', 'new', 'null', 'of', 'return', 'super',
+        'switch', 'this', 'throw', 'true', 'try', 'typeof', 'var', 'void',
+        'while', 'with', 'yield', 'async'
+      ]);
+
+      const MULTI_PUNCT = [
+        '>>>=', '===', '!==', '>>>', '<<=', '>>=', '**=', '&&=', '||=', '??=',
+        '...', '=>', '==', '!=', '<=', '>=', '<<', '>>', '&&', '||', '??',
+        '**', '++', '--', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^='
+      ];
+
+      function isIdentStart(c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_' || c === '$';
+      }
+
+      function isIdentPart(c) {
+        return isIdentStart(c) || (c >= '0' && c <= '9');
+      }
+
+      function isDigit(c) {
+        return c >= '0' && c <= '9';
+      }
+
+      function tokenizeJS(code) {
+        const len = code.length;
+        let i = 0;
+        let line = 1;
+        let col = 1;
+
+        const tokens = [];
+        const openToClose = new Map();
+        const delimStack = [];
+        const tplExprDepths = [];
+        let lastCloseParenWasControl = false;
+        let balanceError = null;
+
+        function prevTok() {
+          return tokens.length > 0 ? tokens[tokens.length - 1] : null;
+        }
+
+        function prevTokAt(offset) {
+          const idx = tokens.length - offset;
+          return idx >= 0 ? tokens[idx] : null;
+        }
+
+        function advanceChar() {
+          const c = code[i];
+          if (c === '\r') {
+            if (code[i + 1] === '\n') {
               i += 2;
+            } else {
+              i += 1;
+            }
+            line += 1;
+            col = 1;
+          } else if (c === '\n') {
+            i += 1;
+            line += 1;
+            col = 1;
+          } else {
+            i += 1;
+            col += 1;
+          }
+        }
+
+        function canStartRegex() {
+          const p = prevTok();
+          if (!p) return true;
+          if (p.type === 'keyword') return REGEX_KEYWORDS.has(p.value);
+          if (p.type === 'punct') {
+            if (p.value === ')') return lastCloseParenWasControl;
+            if (p.value === ']') return false;
+            if (p.value === '++' || p.value === '--') return false;
+            return true;
+          }
+          return false;
+        }
+
+        function recordError(msg, errLine, errCol, errIdx, openLine, openCol, expected, found) {
+          if (!balanceError) {
+            balanceError = {
+              ok: false,
+              message: msg,
+              line: errLine,
+              col: errCol,
+              index: errIdx,
+              openLine: openLine || null,
+              openCol: openCol || null,
+              expected: expected || null,
+              found: found || null
+            };
+          }
+        }
+
+        function matchClosingDelim(closeCh, closeIdx, closeLine, closeCol) {
+          const expectedOpen = closeCh === ')' ? '(' : closeCh === ']' ? '[' : '{';
+          if (delimStack.length === 0) {
+            recordError(
+              "Unexpected '" + closeCh + "' at line " + closeLine + ', col ' + closeCol,
+              closeLine, closeCol, closeIdx, null, null, null, closeCh
+            );
+            return false;
+          }
+          const top = delimStack[delimStack.length - 1];
+          if (top.ch !== expectedOpen) {
+            const expClose = top.ch === '(' ? ')' : top.ch === '[' ? ']' : '}';
+            recordError(
+              "Mismatched '" + closeCh + "' at line " + closeLine + ', col ' + closeCol +
+              " (expected '" + expClose + "' to close '" + top.ch + "' from line " + top.line + ', col ' + top.col + ')',
+              closeLine, closeCol, closeIdx, top.line, top.col, expClose, closeCh
+            );
+            return false;
+          }
+          delimStack.pop();
+          openToClose.set(top.openIdx, closeIdx);
+          if (closeCh === ')') {
+            lastCloseParenWasControl = !!top.isControlParen;
+          }
+          return true;
+        }
+
+        function scanTemplatePart(startIdx, startLine, startCol, isContinuation) {
+          while (i < len) {
+            const c = code[i];
+            if (c === '\\') {
+              advanceChar();
+              if (i < len) advanceChar();
               continue;
             }
-            i++;
+            if (c === '`') {
+              advanceChar();
+              tokens.push({
+                type: isContinuation ? 'template_end' : 'template',
+                value: code.slice(startIdx, i),
+                start: startIdx,
+                end: i,
+                line: startLine,
+                col: startCol
+              });
+              return;
+            }
+            if (c === '$' && code[i + 1] === '{') {
+              const exprBraceIdx = i + 1;
+              const exprLine = line;
+              const exprCol = col + 1;
+              advanceChar();
+              advanceChar();
+              tplExprDepths.push(0);
+              delimStack.push({ ch: '{', openIdx: exprBraceIdx, line: exprLine, col: exprCol, kind: 'tplExpr' });
+              tokens.push({
+                type: 'punct',
+                value: '${',
+                start: exprBraceIdx - 1,
+                end: i,
+                line: exprLine,
+                col: exprCol - 1
+              });
+              return;
+            }
+            advanceChar();
           }
-          continue;
+          recordError(
+            'Unclosed template literal starting at line ' + startLine + ', col ' + startCol,
+            startLine, startCol, startIdx, startLine, startCol, '`', 'EOF'
+          );
         }
 
-        if (pairs[ch]) {
-          stack.push({ ch, line });
-        } else if (closers[ch]) {
-          if (!stack.length || stack[stack.length - 1].ch !== closers[ch]) {
-            return { ok: false, error: `Unexpected '${ch}' at line ${line}` };
+        // Optional Unix hashbang on line 1
+        if (code[0] === '#' && code[1] === '!') {
+          while (i < len && code[i] !== '\n' && code[i] !== '\r') {
+            advanceChar();
           }
-          stack.pop();
         }
-        i++;
-      }
 
-      if (stack.length) {
-        const last = stack[stack.length - 1];
-        return { ok: false, error: `Unclosed '${last.ch}' opened at line ${last.line}` };
-      }
-      return { ok: true };
-    }
+        while (i < len) {
+          const c = code[i];
 
-    // =========================================================================
-    // ANCHOR FINDERS
-    // =========================================================================
-    function findPanelHandlerBlock(src) {
-      const regex = /if\s*\(\s*sub\s*===\s*['"]panel['"]\s*\)\s*\{/g;
-      let match;
-      while ((match = regex.exec(src)) !== null) {
-        const openBraceIdx = src.indexOf('{', match.index);
-        const closeBraceIdx = findMatchingDelimiter(src, openBraceIdx, '{', '}');
-        if (closeBraceIdx === -1) continue;
-        const block = src.slice(match.index, closeBraceIdx + 1);
-        const hasButtonsArr =
-          block.includes("'button1'") || block.includes('"button1"') ||
-          block.includes('PARLEY_V27_3_PANEL25_PATCH');
-        const hasErrorMsg =
-          block.includes('No valid custom button IDs') ||
-          block.includes('PARLEY_V27_3_PANEL25_PATCH');
-        if (hasButtonsArr && hasErrorMsg) {
-          return { start: match.index, end: closeBraceIdx + 1, block };
-        }
-      }
-      return null;
-    }
-
-    function findCustomButtonPanelSlash(src) {
-      const cbRegex = /\.setName\(\s*['"]custombutton['"]\s*\)/g;
-      let m;
-      while ((m = cbRegex.exec(src)) !== null) {
-        const windowStr = src.slice(m.index, m.index + 15000);
-        const panelMatch = /\.setName\(\s*['"]panel['"]\s*\)/.exec(windowStr);
-        if (panelMatch) {
-          const panelAbsIdx = m.index + panelMatch.index;
-          return { cbIdx: m.index, panelIdx: panelAbsIdx };
-        }
-      }
-      return null;
-    }
-
-    function findRoleMenuSlash(src) {
-      const rmRegex = /\.setName\(\s*['"]rolemenu['"]\s*\)/g;
-      let m;
-      while ((m = rmRegex.exec(src)) !== null) {
-        const windowStr = src.slice(m.index, m.index + 5000);
-        if (/\.setName\(\s*['"]role5['"]\s*\)/.test(windowStr)) {
-          return { rmIdx: m.index };
-        }
-      }
-      return null;
-    }
-
-    // =========================================================================
-    // LIVE FILE SCANNER
-    // =========================================================================
-    function scanFile(src) {
-      const a = state.anchors;
-      a.v27Engine = src.includes('PARLEY_V27_MEGA_PATCH_ENGINE_START');
-      a.panelHandler = !!findPanelHandlerBlock(src);
-      a.slashDef = !!findCustomButtonPanelSlash(src);
-      a.execHandler = src.includes('v27ExecuteCustomButton');
-      a.roleMenu = !!findRoleMenuSlash(src);
-      a.alreadyPatched = src.includes('PARLEY_V27_3_PANEL25_PATCH');
-
-      setBadge('badgeV27', a.v27Engine ? 'ok' : 'warn', a.v27Engine ? 'DETECTED' : 'NOT FOUND');
-      setBadge('badgePanelHandler', a.panelHandler ? 'ok' : 'warn', a.panelHandler ? 'DETECTED' : 'NOT FOUND');
-      setBadge('badgeSlashDef', a.slashDef ? 'ok' : 'warn', a.slashDef ? 'DETECTED' : 'NOT FOUND');
-      setBadge('badgeExecHandler', a.execHandler ? 'ok' : 'warn', a.execHandler ? 'DETECTED' : 'NOT FOUND');
-      setBadge('badgeRoleMenu', a.roleMenu ? 'ok' : 'warn', a.roleMenu ? 'DETECTED' : 'OPTIONAL');
-
-      const coreCount = [a.v27Engine, a.panelHandler, a.slashDef, a.execHandler].filter(Boolean).length;
-      $('scannerSummary').textContent = `${coreCount}/4 core anchors • ${a.roleMenu ? 'bonus ready' : 'no /rolemenu'}`;
-
-      if (a.alreadyPatched) {
-        filePatchedBadge.classList.remove('hidden');
-        alreadyPatchedBanner.classList.remove('hidden');
-        addLog('Detected existing PARLEY_V27_3_PANEL25_PATCH marker in file.', 'WARN');
-      } else {
-        filePatchedBadge.classList.add('hidden');
-        alreadyPatchedBanner.classList.add('hidden');
-      }
-
-      addLog(`Scan complete: V27=${a.v27Engine}, PanelHandler=${a.panelHandler}, SlashDef=${a.slashDef}, ExecHandler=${a.execHandler}, RoleMenu=${a.roleMenu}.`, 'INFO');
-    }
-
-    // =========================================================================
-    // PATCH GENERATION ENGINE
-    // =========================================================================
-    function buildPanelHandlerReplacement(opts) {
-      const smartRoleBlock = opts.smartRole ? `
-                // Smart @Role Auto-Conversion (<@&roleId> or raw 17-22 digit Role ID)
-                if (!cfg) {
-                    const roleMatch = token.match(/^<@&(\\d{17,22})>$/) || token.match(/^(\\d{17,22})$/);
-                    if (roleMatch) {
-                        const roleId = roleMatch[1];
-                        const role = interaction.guild.roles.cache.get(roleId);
-                        if (role) {
-                            const autoId = 'btn_role_' + role.id;
-                            const rawName = (role.name || 'Role').trim();
-                            const emojiMatch = rawName.match(/^(\\p{Extended_Pictographic}(?:\\uFE0F|\\u200D\\p{Extended_Pictographic})*)\\s*(.*)$/u);
-                            const extractedEmoji = emojiMatch ? emojiMatch[1] : null;
-                            const cleanLabel = (emojiMatch && emojiMatch[2] ? emojiMatch[2].trim() : rawName).slice(0, 80) || rawName.slice(0, 80);
-
-                            if (!g.customButtons[autoId]) {
-                                g.customButtons[autoId] = {
-                                    id: autoId,
-                                    creatorId: interaction.user.id,
-                                    label: cleanLabel,
-                                    emoji: extractedEmoji || undefined,
-                                    style: chosenStyle || 'Secondary',
-                                    functions: ['toggle_roles'],
-                                    targetRoles: [role.id],
-                                    ephemeralReply: true,
-                                    createdAt: Date.now()
-                                };
-                                autoCreatedRoles.push(role.name);
-                                dbDirty = true;
-                            } else {
-                                if (chosenStyle) {
-                                    g.customButtons[autoId].style = chosenStyle;
-                                    dbDirty = true;
-                                }
-                                if (!g.customButtons[autoId].targetRoles || !g.customButtons[autoId].targetRoles.length) {
-                                    g.customButtons[autoId].targetRoles = [role.id];
-                                    dbDirty = true;
-                                }
-                            }
-                            cfg = g.customButtons[autoId];
-                        }
-                    }
-                }` : '';
-
-      return `if (sub === 'panel') {
-            // === PARLEY_V27_3_PANEL25_PATCH ===
-            const title = interaction.options.getString('title');
-            const description = (interaction.options.getString('description') || '').replace(/\\\\n/g, '\\n');
-            const ch = interaction.options.getChannel('channel') || interaction.channel;
-            const color = interaction.options.getString('color') || '#5865F2';
-            const image = interaction.options.getString('image');
-            const thumbnail = interaction.options.getString('thumbnail');
-            const footer = interaction.options.getString('footer');
-            const chosenStyle = interaction.options.getString('button_style') || null;
-            const perRow = Math.min(5, Math.max(1, interaction.options.getInteger('buttons_per_row') || 5));
-
-            const rawTokens = [];
-            const slotNames = ['button1', 'button2', 'button3', 'button4', 'button5', 'button6', 'button7', 'button8', 'button9', 'button10'];
-            for (const slot of slotNames) {
-                const val = interaction.options.getString(slot);
-                if (val && val.trim()) rawTokens.push(val.trim());
-            }
-            const moreButtons = interaction.options.getString('more_buttons');
-            if (moreButtons && moreButtons.trim()) {
-                for (const part of moreButtons.split(/[\\s,;]+/)) {
-                    if (part && part.trim()) rawTokens.push(part.trim());
-                }
-            }
-
-            // Deduplicate tokens preserving order, cap at Discord's 25-button limit (5 rows x 5 buttons)
-            const uniqueTokens = [];
-            const seenTokens = new Set();
-            for (const t of rawTokens) {
-                const key = t.toLowerCase();
-                if (!seenTokens.has(key)) {
-                    seenTokens.add(key);
-                    uniqueTokens.push(t);
-                }
-                if (uniqueTokens.length >= 25) break;
-            }
-
-            const comps = [];
-            const skipped = [];
-            const autoCreatedRoles = [];
-            let dbDirty = false;
-            const allButtons = Object.values(g.customButtons || {});
-
-            for (const token of uniqueTokens) {
-                let cfg = g.customButtons ? g.customButtons[token] : null;
-                if (!cfg) {
-                    const lower = token.toLowerCase();
-                    cfg = allButtons.find(b => b && b.label && b.label.toLowerCase() === lower) || null;
-                }${smartRoleBlock}
-
-                if (!cfg) {
-                    skipped.push(token);
-                    continue;
-                }
-
-                const styleName = chosenStyle || cfg.style || 'Secondary';
-                const btnStyle = ButtonStyle[styleName] || ButtonStyle.Secondary;
-                const btn = new ButtonBuilder()
-                    .setCustomId('v27cb_' + cfg.id)
-                    .setLabel((cfg.label || cfg.id).slice(0, 80))
-                    .setStyle(btnStyle);
-                if (cfg.emoji) {
-                    try { btn.setEmoji(cfg.emoji); } catch {}
-                }
-                comps.push(btn);
-            }
-
-            if (dbDirty && typeof saveDB === 'function') {
-                saveDB(db);
-            }
-
-            if (!comps.length) {
-                await interaction.reply({
-                    content: '❌ No valid custom button IDs or Roles found.\\nTip: Pass **@Role** mentions (e.g. \`<@&roleId>\`) for instant toggle-role buttons, or **btn_...** IDs from \`/custombutton list\`.',
-                    ephemeral: true
-                });
-                return true;
-            }
-
-            const maxButtons = Math.min(25, perRow * 5);
-            const finalComps = comps.slice(0, maxButtons);
-            const rows = [];
-            for (let i = 0; i < finalComps.length && rows.length < 5; i += perRow) {
-                rows.push(new ActionRowBuilder().addComponents(finalComps.slice(i, i + perRow)));
-            }
-
-            const embed = new EmbedBuilder()
-                .setColor(color)
-                .setTitle(title)
-                .setDescription(description || '\\u200b');
-            if (image) embed.setImage(image);
-            if (thumbnail) embed.setThumbnail(thumbnail);
-            if (footer) embed.setFooter({ text: footer });
-
-            await ch.send({ embeds: [embed], components: rows });
-
-            const notes = [];
-            if (autoCreatedRoles.length) {
-                notes.push(\`✨ Auto-created \${autoCreatedRoles.length} role button(s): \${autoCreatedRoles.slice(0, 6).join(', ')}\${autoCreatedRoles.length > 6 ? '...' : ''}\`);
-            }
-            if (skipped.length) {
-                notes.push(\`⚠️ Skipped \${skipped.length} invalid entry(s): \${skipped.slice(0, 5).map(s => '\`' + s + '\`').join(', ')}\${skipped.length > 5 ? '...' : ''}\`);
-            }
-            await interaction.reply({
-                content: \`✅ Posted custom button panel to \${ch} with **\${finalComps.length}** button(s) across **\${rows.length}** row(s).\` + (notes.length ? '\\n' + notes.join('\\n') : ''),
-                ephemeral: true
-            });
-            return true;
-        }`;
-    }
-
-    function applyAllPatches() {
-      const opts = {
-        panel25: $('optPanel25').checked,
-        smartRole: $('optSmartRole').checked,
-        multiRow: $('optMultiRow').checked,
-        bugFixes: $('optBugFixes').checked,
-        roleMenu10: $('optRoleMenu10').checked,
-        force: chkForceRepatch.checked
-      };
-
-      let src = state.originalContent;
-      if (!src) return;
-
-      if (state.anchors.alreadyPatched && !opts.force) {
-        addLog('File is already patched (PARLEY_V27_3_PANEL25_PATCH found). Check "Force re-download / attempt re-patch anyway" to proceed.', 'WARN');
-        showToast('File is already patched! Enable Force option if needed.', 'warn');
-        return;
-      }
-
-      addLog('--- Starting Parley Bot v27.3 Patch Pipeline ---', 'INFO');
-      const appliedOps = [];
-      const warnings = [];
-
-      // -----------------------------------------------------------------------
-      // PATCH 1: Replace `if (sub === 'panel') { ... }` in /custombutton
-      // -----------------------------------------------------------------------
-      if (opts.panel25 || opts.smartRole || opts.multiRow) {
-        const panelBlock = findPanelHandlerBlock(src);
-        if (panelBlock) {
-          const replacement = buildPanelHandlerReplacement(opts);
-          src = src.slice(0, panelBlock.start) + replacement + src.slice(panelBlock.end);
-          appliedOps.push('Patch 1: Upgraded `/custombutton panel` handler (10–25 buttons, multi-row grid, smart @Role auto-conversion, diagnostics).');
-          addLog('Patch 1 applied: Replaced `if (sub === \'panel\') { ... }` block cleanly.', 'OK');
-        } else {
-          warnings.push('Patch 1 skipped: Could not locate `if (sub === \'panel\')` handler block.');
-          addLog('Patch 1 skipped: `if (sub === \'panel\')` block not found.', 'WARN');
-        }
-      }
-
-      // -----------------------------------------------------------------------
-      // PATCH 2: Upgrade /custombutton SlashCommandBuilder `panel` subcommand
-      // -----------------------------------------------------------------------
-      if (opts.panel25) {
-        const slashLoc = findCustomButtonPanelSlash(src);
-        if (slashLoc) {
-          // Work within the panel subcommand window (up to 6000 chars after panelIdx)
-          const subStart = slashLoc.panelIdx;
-          let subWindow = src.slice(subStart, subStart + 6000);
-
-          // Update button1..button5 descriptions if they only mention Button ID
-          for (let n = 1; n <= 5; n++) {
-            const descRe = new RegExp(`(\\.setName\\(\\s*['"]button${n}['"]\\s*\\)[\\s\\S]{0,160}?\\.setDescription\\(\\s*['"])([^'"]*Button ID[^'"]*)(['"]\\s*\\))`, 'i');
-            if (descRe.test(subWindow)) {
-              subWindow = subWindow.replace(descRe, `$1Custom Button ID (btn_...) or @Role mention #${n}$3`);
-            }
+          // Whitespace
+          if (c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\f' || c === '\v') {
+            advanceChar();
+            continue;
           }
 
-          // Re-apply updated descriptions before finding button5 end
-          src = src.slice(0, subStart) + subWindow + src.slice(subStart + 6000);
+          // Line comment
+          if (c === '/' && code[i + 1] === '/') {
+            while (i < len && code[i] !== '\n' && code[i] !== '\r') {
+              advanceChar();
+            }
+            continue;
+          }
 
-          // Find `.addStringOption(` for button5
-          const b5NameMatch = /\.setName\(\s*['"]button5['"]\s*\)/.exec(src.slice(subStart, subStart + 6000));
-          if (b5NameMatch) {
-            const b5NameAbs = subStart + b5NameMatch.index;
-            const addStrIdx = src.lastIndexOf('.addStringOption(', b5NameAbs);
-            if (addStrIdx !== -1 && addStrIdx >= subStart) {
-              const openParenIdx = src.indexOf('(', addStrIdx);
-              const closeParenIdx = findMatchingDelimiter(src, openParenIdx, '(', ')');
-              if (closeParenIdx !== -1) {
-                const alreadyHasB6 = src.slice(closeParenIdx, closeParenIdx + 1200).includes("'button6'") ||
-                                     src.slice(closeParenIdx, closeParenIdx + 1200).includes('"button6"');
-                if (!alreadyHasB6) {
-                  const injection = `
-                        .addStringOption(o => o.setName('button6').setDescription('Custom Button ID (btn_...) or @Role mention #6'))
-                        .addStringOption(o => o.setName('button7').setDescription('Custom Button ID (btn_...) or @Role mention #7'))
-                        .addStringOption(o => o.setName('button8').setDescription('Custom Button ID (btn_...) or @Role mention #8'))
-                        .addStringOption(o => o.setName('button9').setDescription('Custom Button ID (btn_...) or @Role mention #9'))
-                        .addStringOption(o => o.setName('button10').setDescription('Custom Button ID (btn_...) or @Role mention #10'))
-                        .addStringOption(o => o.setName('more_buttons').setDescription('Extra Button IDs or @Role mentions (space/comma separated, up to 25 total)'))
-                        .addStringOption(o => o.setName('button_style').setDescription('Button color style for auto @Role buttons').addChoices(
-                            { name: 'Blurple (Primary)', value: 'Primary' },
-                            { name: 'Grey (Secondary)', value: 'Secondary' },
-                            { name: 'Green (Success)', value: 'Success' },
-                            { name: 'Red (Danger)', value: 'Danger' }
-                        ))
-                        .addIntegerOption(o => o.setName('buttons_per_row').setDescription('Buttons per row (1-5, default 5)').setMinValue(1).setMaxValue(5))
-                        .addStringOption(o => o.setName('footer').setDescription('Optional embed footer text'))
-                        .addStringOption(o => o.setName('thumbnail').setDescription('Optional embed thumbnail URL'))`;
+          // Block comment
+          if (c === '/' && code[i + 1] === '*') {
+            const cStart = i;
+            const cLine = line;
+            const cCol = col;
+            advanceChar();
+            advanceChar();
+            let closed = false;
+            while (i < len) {
+              if (code[i] === '*' && code[i + 1] === '/') {
+                advanceChar();
+                advanceChar();
+                closed = true;
+                break;
+              }
+              advanceChar();
+            }
+            if (!closed) {
+              recordError(
+                'Unclosed block comment starting at line ' + cLine + ', col ' + cCol,
+                cLine, cCol, cStart, cLine, cCol, '*/', 'EOF'
+              );
+            }
+            continue;
+          }
 
-                  src = src.slice(0, closeParenIdx + 1) + injection + src.slice(closeParenIdx + 1);
-                  appliedOps.push('Patch 2: Added `button6`–`button10`, `more_buttons`, `button_style`, `buttons_per_row`, `footer`, and `thumbnail` to `/custombutton panel` SlashCommandBuilder.');
-                  addLog('Patch 2 applied: Injected 10 new slash options into `/custombutton panel`.', 'OK');
+          // Single or double quoted string
+          if (c === "'" || c === '"') {
+            const q = c;
+            const sStart = i;
+            const sLine = line;
+            const sCol = col;
+            advanceChar();
+            let closed = false;
+            while (i < len) {
+              const ch = code[i];
+              if (ch === '\\') {
+                advanceChar();
+                if (i < len) advanceChar();
+                continue;
+              }
+              if (ch === q) {
+                advanceChar();
+                closed = true;
+                break;
+              }
+              if (ch === '\n' || ch === '\r') {
+                break;
+              }
+              advanceChar();
+            }
+            if (!closed) {
+              recordError(
+                'Unclosed string literal starting at line ' + sLine + ', col ' + sCol,
+                sLine, sCol, sStart, sLine, sCol, q, 'EOL/EOF'
+              );
+            }
+            tokens.push({ type: 'string', value: code.slice(sStart, i), start: sStart, end: i, line: sLine, col: sCol });
+            continue;
+          }
+
+          // Template literal
+          if (c === '`') {
+            const tStart = i;
+            const tLine = line;
+            const tCol = col;
+            advanceChar();
+            scanTemplatePart(tStart, tLine, tCol, false);
+            continue;
+          }
+
+          // Regex literal (when context allows)
+          if (c === '/' && canStartRegex()) {
+            const rStart = i;
+            const rLine = line;
+            const rCol = col;
+            advanceChar();
+            let inCharClass = false;
+            let closed = false;
+            while (i < len) {
+              const rc = code[i];
+              if (rc === '\\') {
+                advanceChar();
+                if (i < len && code[i] !== '\n' && code[i] !== '\r') {
+                  advanceChar();
                 } else {
-                  addLog('Patch 2 skipped: `button6` already exists in `/custombutton panel` definition.', 'SKIP');
+                  break;
+                }
+                continue;
+              }
+              if (rc === '\n' || rc === '\r') {
+                break;
+              }
+              if (rc === '[') {
+                inCharClass = true;
+                advanceChar();
+                continue;
+              }
+              if (rc === ']') {
+                inCharClass = false;
+                advanceChar();
+                continue;
+              }
+              if (rc === '/' && !inCharClass) {
+                advanceChar();
+                closed = true;
+                break;
+              }
+              advanceChar();
+            }
+            if (closed) {
+              while (i < len && ((code[i] >= 'a' && code[i] <= 'z') || (code[i] >= 'A' && code[i] <= 'Z'))) {
+                advanceChar();
+              }
+              tokens.push({ type: 'regex', value: code.slice(rStart, i), start: rStart, end: i, line: rLine, col: rCol });
+              continue;
+            }
+            // Fallback to division operator if newline reached before closing slash
+            i = rStart;
+            line = rLine;
+            col = rCol;
+          }
+
+          // Numeric literal
+          if (isDigit(c) || (c === '.' && isDigit(code[i + 1] || ''))) {
+            const nStart = i;
+            const nLine = line;
+            const nCol = col;
+            advanceChar();
+            while (i < len && (isIdentPart(code[i]) || code[i] === '.')) {
+              if ((code[i] === 'e' || code[i] === 'E') && (code[i + 1] === '+' || code[i + 1] === '-')) {
+                advanceChar();
+              }
+              advanceChar();
+            }
+            tokens.push({ type: 'number', value: code.slice(nStart, i), start: nStart, end: i, line: nLine, col: nCol });
+            continue;
+          }
+
+          // Identifier or keyword
+          if (isIdentStart(c)) {
+            const idStart = i;
+            const idLine = line;
+            const idCol = col;
+            advanceChar();
+            while (i < len && isIdentPart(code[i])) {
+              advanceChar();
+            }
+            const word = code.slice(idStart, i);
+            const p = prevTok();
+            const isProp = p && p.type === 'punct' && (p.value === '.' || p.value === '?.');
+            const type = (!isProp && JS_KEYWORDS.has(word)) ? 'keyword' : 'ident';
+            tokens.push({ type: type, value: word, start: idStart, end: i, line: idLine, col: idCol });
+            continue;
+          }
+
+          // Opening delimiters
+          if (c === '(' || c === '[' || c === '{') {
+            const dStart = i;
+            const dLine = line;
+            const dCol = col;
+            let isControlParen = false;
+            if (c === '(') {
+              const p1 = prevTokAt(1);
+              isControlParen = !!(p1 && p1.type === 'keyword' && CONTROL_PAREN_KEYWORDS.has(p1.value));
+            }
+            if (c === '{' && tplExprDepths.length > 0) {
+              tplExprDepths[tplExprDepths.length - 1] += 1;
+            }
+            delimStack.push({ ch: c, openIdx: dStart, line: dLine, col: dCol, isControlParen: isControlParen, kind: 'std' });
+            tokens.push({ type: 'punct', value: c, start: dStart, end: dStart + 1, line: dLine, col: dCol });
+            advanceChar();
+            continue;
+          }
+
+          // Closing delimiters
+          if (c === ')' || c === ']' || c === '}') {
+            const dStart = i;
+            const dLine = line;
+            const dCol = col;
+            if (c === '}' && tplExprDepths.length > 0 && tplExprDepths[tplExprDepths.length - 1] === 0) {
+              tplExprDepths.pop();
+              matchClosingDelim('}', dStart, dLine, dCol);
+              advanceChar();
+              scanTemplatePart(dStart, dLine, dCol, true);
+              continue;
+            }
+            if (c === '}' && tplExprDepths.length > 0) {
+              tplExprDepths[tplExprDepths.length - 1] -= 1;
+            }
+            matchClosingDelim(c, dStart, dLine, dCol);
+            tokens.push({ type: 'punct', value: c, start: dStart, end: dStart + 1, line: dLine, col: dCol });
+            advanceChar();
+            continue;
+          }
+
+          // Optional chaining ?. (only when not followed by digit like cond?.5:1)
+          if (c === '?' && code[i + 1] === '.' && !isDigit(code[i + 2] || '')) {
+            const pStart = i;
+            const pLine = line;
+            const pCol = col;
+            advanceChar();
+            advanceChar();
+            tokens.push({ type: 'punct', value: '?.', start: pStart, end: i, line: pLine, col: pCol });
+            continue;
+          }
+
+          // Multi-char operators
+          let matched = null;
+          for (let k = 0; k < MULTI_PUNCT.length; k++) {
+            const op = MULTI_PUNCT[k];
+            if (code.startsWith(op, i)) {
+              matched = op;
+              break;
+            }
+          }
+          if (matched) {
+            const pStart = i;
+            const pLine = line;
+            const pCol = col;
+            for (let m = 0; m < matched.length; m++) advanceChar();
+            tokens.push({ type: 'punct', value: matched, start: pStart, end: i, line: pLine, col: pCol });
+            continue;
+          }
+
+          // Single-char punctuator
+          const pStart = i;
+          const pLine = line;
+          const pCol = col;
+          advanceChar();
+          tokens.push({ type: 'punct', value: c, start: pStart, end: i, line: pLine, col: pCol });
+        }
+
+        if (!balanceError && delimStack.length > 0) {
+          const top = delimStack[delimStack.length - 1];
+          const expClose = top.ch === '(' ? ')' : top.ch === '[' ? ']' : '}';
+          recordError(
+            "Unclosed '" + top.ch + "' opened at line " + top.line + ', col ' + top.col + " (expected '" + expClose + "' before EOF)",
+            top.line, top.col, top.openIdx, top.line, top.col, expClose, 'EOF'
+          );
+        }
+
+        return {
+          tokens: tokens,
+          openToClose: openToClose,
+          balance: balanceError || { ok: true, message: 'All delimiters balanced across ' + line + ' lines.', lineCount: line }
+        };
+      }
+
+      function hasTopLevelESM(tokens) {
+        let depth = 0;
+        for (let idx = 0; idx < tokens.length; idx++) {
+          const t = tokens[idx];
+          if (t.type === 'punct') {
+            if (t.value === '(' || t.value === '[' || t.value === '{' || t.value === '${') depth++;
+            else if (t.value === ')' || t.value === ']' || t.value === '}') depth = Math.max(0, depth - 1);
+            continue;
+          }
+          if (depth === 0 && t.type === 'keyword') {
+            if (t.value === 'export') return true;
+            if (t.value === 'import') {
+              const nxt = tokens[idx + 1];
+              if (nxt && !(nxt.type === 'punct' && (nxt.value === '(' || nxt.value === '.'))) {
+                return true;
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      function verifyCode(code, tokRes) {
+        const res = tokRes || tokenizeJS(code);
+        if (!res.balance.ok) {
+          return {
+            ok: false,
+            stage: 'balance',
+            message: res.balance.message,
+            line: res.balance.line,
+            col: res.balance.col,
+            context: getContextSnippet(code, res.balance.line, res.balance.col)
+          };
+        }
+
+        if (!hasTopLevelESM(res.tokens)) {
+          try {
+            // Parses without executing any code
+            new Function(code);
+          } catch (e) {
+            return {
+              ok: false,
+              stage: 'parser',
+              message: 'JS parser check failed: ' + (e && e.message ? e.message : String(e)),
+              line: null,
+              col: null,
+              context: ''
+            };
+          }
+        }
+
+        return { ok: true, stage: 'ok', message: res.balance.message, lineCount: res.balance.lineCount };
+      }
+
+      function findTokenIndexByStart(tokens, startPos) {
+        let lo = 0;
+        let hi = tokens.length - 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const v = tokens[mid].start;
+          if (v === startPos) return mid;
+          if (v < startPos) lo = mid + 1;
+          else hi = mid - 1;
+        }
+        return -1;
+      }
+
+      /* ------------------------------------------------------------------
+         Anchor Detection Helpers
+      ------------------------------------------------------------------ */
+      function findCommandScopeName(tokens, addSubTokIdx) {
+        // Walk backwards at depth 0 to collect enclosing SlashCommandBuilder .setName('...')
+        let depth = 0;
+        for (let j = addSubTokIdx - 1; j >= 0; j--) {
+          const t = tokens[j];
+          if (t.type === 'punct') {
+            if (t.value === ')' || t.value === ']' || t.value === '}') {
+              depth += 1;
+              continue;
+            }
+            if (t.value === '(' || t.value === '[' || t.value === '{' || t.value === '${') {
+              depth -= 1;
+              if (depth < 0) break;
+              continue;
+            }
+            if (depth === 0 && t.value === ';') break;
+          }
+          if (depth === 0 && t.type === 'ident' && t.value === 'setName') {
+            const pDot = tokens[j - 1];
+            const pOpen = tokens[j + 1];
+            const pArg = tokens[j + 2];
+            if (pDot && pDot.type === 'punct' && (pDot.value === '.' || pDot.value === '?.') &&
+                pOpen && pOpen.type === 'punct' && pOpen.value === '(' &&
+                pArg && (pArg.type === 'string' || pArg.type === 'template')) {
+              return unquoteLiteral(pArg.value);
+            }
+          }
+        }
+        return '';
+      }
+
+      function findSubcommandBuilders(tokRes, targetSubNames, preferCmdRegex) {
+        const tokens = tokRes.tokens;
+        const matches = [];
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t.type !== 'ident' || t.value !== 'addSubcommand') continue;
+          const prev = tokens[i - 1];
+          const openTok = tokens[i + 1];
+          if (!prev || prev.type !== 'punct' || (prev.value !== '.' && prev.value !== '?.')) continue;
+          if (!openTok || openTok.type !== 'punct' || openTok.value !== '(') continue;
+
+          const closeIdx = tokRes.openToClose.get(openTok.start);
+          if (closeIdx === undefined) continue;
+          const closeTokIdx = findTokenIndexByStart(tokens, closeIdx);
+          if (closeTokIdx === -1) continue;
+
+          // Inspect inside (openTok, closeTok) at subcommand depth
+          let arrowTokIdx = -1;
+          let depth = 0;
+          for (let j = i + 2; j < closeTokIdx; j++) {
+            const jt = tokens[j];
+            if (jt.type === 'punct') {
+              if (jt.value === '(' || jt.value === '[' || jt.value === '{' || jt.value === '${') depth++;
+              else if (jt.value === ')' || jt.value === ']' || jt.value === '}') depth--;
+              else if (depth === 0 && jt.value === '=>' && arrowTokIdx === -1) arrowTokIdx = j;
+            }
+          }
+          if (arrowTokIdx === -1) continue;
+
+          // Parameter name before =>
+          let paramName = '';
+          const beforeArrow = tokens[arrowTokIdx - 1];
+          if (beforeArrow && beforeArrow.type === 'ident') {
+            paramName = beforeArrow.value;
+          } else if (beforeArrow && beforeArrow.type === 'punct' && beforeArrow.value === ')') {
+            const inner = tokens[arrowTokIdx - 2];
+            if (inner && inner.type === 'ident') paramName = inner.value;
+          }
+          if (!paramName) continue;
+
+          // Determine if block body or implicit return
+          const afterArrow = tokens[arrowTokIdx + 1];
+          let bodyType = 'implicit';
+          let bodyOpenTokIdx = -1;
+          let bodyCloseTokIdx = -1;
+          if (afterArrow && afterArrow.type === 'punct' && afterArrow.value === '{') {
+            bodyType = 'block';
+            bodyOpenTokIdx = arrowTokIdx + 1;
+            const bClosePos = tokRes.openToClose.get(afterArrow.start);
+            if (bClosePos === undefined) continue;
+            bodyCloseTokIdx = findTokenIndexByStart(tokens, bClosePos);
+            if (bodyCloseTokIdx === -1) continue;
+          }
+
+          // Collect subcommand name & existing options (strictly at option-level depth!)
+          const scanStart = bodyType === 'block' ? bodyOpenTokIdx + 1 : arrowTokIdx + 1;
+          const scanEnd = bodyType === 'block' ? bodyCloseTokIdx : closeTokIdx;
+
+          let subName = '';
+          const existingOptions = new Set();
+          let optionCount = 0;
+          let subDepth = 0;
+
+          for (let j = scanStart; j < scanEnd; j++) {
+            const jt = tokens[j];
+            if (jt.type === 'punct') {
+              if (jt.value === '(' || jt.value === '[' || jt.value === '{' || jt.value === '${') subDepth++;
+              else if (jt.value === ')' || jt.value === ']' || jt.value === '}') subDepth--;
+              continue;
+            }
+            if (subDepth === 0 && jt.type === 'ident' && jt.value === 'setName') {
+              const pDot = tokens[j - 1];
+              const pOpen = tokens[j + 1];
+              const pArg = tokens[j + 2];
+              if (pDot && pDot.type === 'punct' && (pDot.value === '.' || pDot.value === '?.') &&
+                  pOpen && pOpen.type === 'punct' && pOpen.value === '(' &&
+                  pArg && (pArg.type === 'string' || pArg.type === 'template')) {
+                subName = unquoteLiteral(pArg.value);
+              }
+            }
+            if (subDepth === 0 && jt.type === 'ident' && /^add[A-Z][a-zA-Z]*Option$/.test(jt.value)) {
+              optionCount++;
+              const optOpen = tokens[j + 1];
+              if (optOpen && optOpen.type === 'punct' && optOpen.value === '(') {
+                const optClosePos = tokRes.openToClose.get(optOpen.start);
+                const optCloseIdx = optClosePos !== undefined ? findTokenIndexByStart(tokens, optClosePos) : -1;
+                if (optCloseIdx !== -1) {
+                  for (let k = j + 2; k < optCloseIdx - 2; k++) {
+                    if (tokens[k].type === 'ident' && tokens[k].value === 'setName' &&
+                        tokens[k + 1].type === 'punct' && tokens[k + 1].value === '(' &&
+                        (tokens[k + 2].type === 'string' || tokens[k + 2].type === 'template')) {
+                      existingOptions.add(unquoteLiteral(tokens[k + 2].value));
+                      break;
+                    }
+                  }
                 }
               }
             }
-          } else {
-            warnings.push('Patch 2 skipped: Could not locate `button5` inside `/custombutton panel` SlashCommandBuilder.');
-            addLog('Patch 2 skipped: `button5` option not found in panel subcommand.', 'WARN');
           }
-        } else {
-          warnings.push('Patch 2 skipped: Could not locate `/custombutton` `panel` SlashCommandBuilder.');
-          addLog('Patch 2 skipped: `/custombutton` `panel` SlashCommandBuilder not found.', 'WARN');
+
+          if (!targetSubNames.has(subName)) continue;
+
+          const parentCmd = findCommandScopeName(tokens, i);
+          matches.push({
+            subName: subName,
+            parentCmd: parentCmd,
+            preferred: preferCmdRegex ? preferCmdRegex.test(parentCmd) : false,
+            paramName: paramName,
+            bodyType: bodyType,
+            openPos: openTok.start,
+            closePos: closeIdx,
+            closeTokIdx: closeTokIdx,
+            bodyOpenTokIdx: bodyOpenTokIdx,
+            bodyCloseTokIdx: bodyCloseTokIdx,
+            scanStart: scanStart,
+            scanEnd: scanEnd,
+            existingOptions: existingOptions,
+            optionCount: optionCount,
+            line: t.line
+          });
         }
+
+        matches.sort((a, b) => (b.preferred ? 1 : 0) - (a.preferred ? 1 : 0));
+        return matches;
       }
 
-      // -----------------------------------------------------------------------
-      // PATCH 3: Fix V27 Button Execution Bugs (v27ExecuteCustomButton)
-      // -----------------------------------------------------------------------
-      if (opts.bugFixes) {
-        let bugFixCount = 0;
-        const execIdx = src.indexOf('v27ExecuteCustomButton');
-        if (execIdx !== -1) {
-          // 3a. checkRoleAssignable fix
-          const oldCheckRe = /if\s*\(\s*typeof\s+checkRoleAssignable\s*===\s*['"]function['"]\s*&&\s*!checkRoleAssignable\(\s*interaction\.guild\s*,\s*role\s*\)\s*\)\s*continue\s*;/g;
-          const newCheck = `if (typeof checkRoleAssignable === 'function') {
-              const chk = checkRoleAssignable(interaction.guild, null, role);
-              if (chk && chk.ok === false) { results.push(\`⚠️ Could not update <@&\${roleId}>: \${chk.error || 'Role hierarchy error'}\`); continue; }
-            }`;
-          if (oldCheckRe.test(src)) {
-            src = src.replace(oldCheckRe, newCheck);
-            bugFixCount++;
-            addLog('Patch 3a applied: Fixed `checkRoleAssignable(interaction.guild, null, role)` with `.ok` check.', 'OK');
-          } else {
-            addLog('Patch 3a: Old `checkRoleAssignable` pattern not found (may already be fixed).', 'SKIP');
-          }
+      function findHandlerIfBlocks(tokRes, targetSubNames, preferCmdRegex) {
+        const tokens = tokRes.tokens;
+        const results = [];
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t.type !== 'keyword' || t.value !== 'if') continue;
+          const openTok = tokens[i + 1];
+          if (!openTok || openTok.type !== 'punct' || openTok.value !== '(') continue;
+          const closePos = tokRes.openToClose.get(openTok.start);
+          if (closePos === undefined) continue;
+          const closeIdx = findTokenIndexByStart(tokens, closePos);
+          if (closeIdx === -1) continue;
 
-          // 3b. ensureUserXP(interaction.guildId, userId) -> ensureUserXP(g, userId)
-          const oldXpRe = /ensureUserXP\(\s*interaction\.guildId\s*,\s*userId\s*\)/g;
-          if (oldXpRe.test(src)) {
-            src = src.replace(oldXpRe, 'ensureUserXP(g, userId)');
-            bugFixCount++;
-            addLog('Patch 3b applied: Fixed `ensureUserXP(g, userId)` guildData argument.', 'OK');
-          } else {
-            addLog('Patch 3b: `ensureUserXP(interaction.guildId, userId)` not found (may already be fixed).', 'SKIP');
+          // Match simple === 'panel' / == 'panel' inside condition
+          let matchedSub = '';
+          for (let j = i + 2; j < closeIdx - 1; j++) {
+            const op = tokens[j];
+            const lit = tokens[j + 1];
+            if (op.type === 'punct' && (op.value === '===' || op.value === '==') &&
+                lit && (lit.type === 'string' || lit.type === 'template')) {
+              const val = unquoteLiteral(lit.value);
+              if (targetSubNames.has(val)) {
+                matchedSub = val;
+                break;
+              }
+            }
+            const prevLit = tokens[j];
+            const nextOp = tokens[j + 1];
+            const nextId = tokens[j + 2];
+            if (prevLit && (prevLit.type === 'string' || prevLit.type === 'template') &&
+                nextOp && nextOp.type === 'punct' && (nextOp.value === '===' || nextOp.value === '==') &&
+                nextId) {
+              const val = unquoteLiteral(prevLit.value);
+              if (targetSubNames.has(val)) {
+                matchedSub = val;
+                break;
+              }
+            }
           }
+          if (!matchedSub) continue;
 
-          if (bugFixCount > 0) {
-            appliedOps.push(`Patch 3: Applied ${bugFixCount} V27 execution bug fix(es) in \`v27ExecuteCustomButton\`.`);
-          }
-        } else {
-          warnings.push('Patch 3 skipped: `v27ExecuteCustomButton` not found.');
-          addLog('Patch 3 skipped: `v27ExecuteCustomButton` not found.', 'WARN');
-        }
-      }
+          const braceTok = tokens[closeIdx + 1];
+          if (!braceTok || braceTok.type !== 'punct' || braceTok.value !== '{') continue;
+          const braceClosePos = tokRes.openToClose.get(braceTok.start);
+          if (braceClosePos === undefined) continue;
 
-      // -----------------------------------------------------------------------
-      // PATCH 4 (Bonus): Upgrade /rolemenu to 10 roles (2 rows)
-      // -----------------------------------------------------------------------
-      if (opts.roleMenu10) {
-        const rmSlash = findRoleMenuSlash(src);
-        if (rmSlash) {
-          const rmWin = src.slice(rmSlash.rmIdx, rmSlash.rmIdx + 5000);
-          const r5Match = /\.setName\(\s*['"]role5['"]\s*\)/.exec(rmWin);
-          if (r5Match) {
-            const r5Abs = rmSlash.rmIdx + r5Match.index;
-            const addRoleIdx = src.lastIndexOf('.addRoleOption(', r5Abs);
-            if (addRoleIdx !== -1 && addRoleIdx >= rmSlash.rmIdx) {
-              const openP = src.indexOf('(', addRoleIdx);
-              const closeP = findMatchingDelimiter(src, openP, '(', ')');
-              if (closeP !== -1) {
-                const hasR6 = src.slice(closeP, closeP + 800).includes("'role6'") ||
-                              src.slice(closeP, closeP + 800).includes('"role6"');
-                if (!hasR6) {
-                  const r6to10 = `
-                        .addRoleOption(o => o.setName('role6').setDescription('Role #6 (optional)'))
-                        .addRoleOption(o => o.setName('role7').setDescription('Role #7 (optional)'))
-                        .addRoleOption(o => o.setName('role8').setDescription('Role #8 (optional)'))
-                        .addRoleOption(o => o.setName('role9').setDescription('Role #9 (optional)'))
-                        .addRoleOption(o => o.setName('role10').setDescription('Role #10 (optional)'))`;
-                  src = src.slice(0, closeP + 1) + r6to10 + src.slice(closeP + 1);
-                  appliedOps.push('Patch 4a: Expanded `/rolemenu` SlashCommandBuilder from `role5` to `role10`.');
-                  addLog('Patch 4a applied: Added `role6`–`role10` to `/rolemenu` command definition.', 'OK');
-                }
+          // Score proximity to preferred command name
+          const lookbackStart = Math.max(0, i - 140);
+          let preferred = false;
+          if (preferCmdRegex) {
+            for (let k = i - 1; k >= lookbackStart; k--) {
+              const kt = tokens[k];
+              if ((kt.type === 'string' || kt.type === 'template') && preferCmdRegex.test(unquoteLiteral(kt.value))) {
+                preferred = true;
+                break;
               }
             }
           }
 
-          // Upgrade /rolemenu handler if clean pattern is found
-          let handlerUpgraded = false;
-          const rmHandlerArrRe = /\[\s*['"]role1['"]\s*,\s*['"]role2['"]\s*,\s*['"]role3['"]\s*,\s*['"]role4['"]\s*,\s*['"]role5['"]\s*\]/g;
-          if (rmHandlerArrRe.test(src)) {
-            src = src.replace(rmHandlerArrRe, "['role1', 'role2', 'role3', 'role4', 'role5', 'role6', 'role7', 'role8', 'role9', 'role10']");
-            handlerUpgraded = true;
-            addLog('Patch 4b applied: Expanded `/rolemenu` role array to `role1`–`role10`.', 'OK');
-          } else {
-            addLog('Patch 4b: `/rolemenu` handler array pattern not matched cleanly — skipped handler edit safely.', 'SKIP');
+          results.push({
+            subName: matchedSub,
+            preferred: preferred,
+            ifLine: t.line,
+            bodyOpenPos: braceTok.start,
+            bodyClosePos: braceClosePos
+          });
+        }
+        results.sort((a, b) => (b.preferred ? 1 : 0) - (a.preferred ? 1 : 0));
+        return results;
+      }
+
+      function findFunctionDef(tokRes, fnName) {
+        const tokens = tokRes.tokens;
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t.type !== 'ident' || t.value !== fnName) continue;
+
+          // Case 1: [async] function v27ExecuteCustomButton(ix, ...) { ... }
+          const prev = tokens[i - 1];
+          if (prev && prev.type === 'keyword' && prev.value === 'function') {
+            const pOpen = tokens[i + 1];
+            if (!pOpen || pOpen.type !== 'punct' || pOpen.value !== '(') continue;
+            const pClosePos = tokRes.openToClose.get(pOpen.start);
+            if (pClosePos === undefined) continue;
+            const pCloseIdx = findTokenIndexByStart(tokens, pClosePos);
+            const bOpen = tokens[pCloseIdx + 1];
+            if (!bOpen || bOpen.type !== 'punct' || bOpen.value !== '{') continue;
+            const bClosePos = tokRes.openToClose.get(bOpen.start);
+            if (bClosePos === undefined) continue;
+            const isAsync = !!(tokens[i - 2] && tokens[i - 2].type === 'keyword' && tokens[i - 2].value === 'async');
+            const firstParam = (tokens[i + 2] && tokens[i + 2].type === 'ident') ? tokens[i + 2].value : '';
+            return {
+              line: t.line,
+              isAsync: isAsync,
+              firstParam: firstParam,
+              bodyOpenPos: bOpen.start,
+              bodyClosePos: bClosePos
+            };
           }
-          if (handlerUpgraded) {
-            appliedOps.push('Patch 4b: Upgraded `/rolemenu` handler to read `role1`–`role10`.');
+
+          // Case 2: const v27ExecuteCustomButton = [async] (ix, ...) => { ... }
+          const next = tokens[i + 1];
+          if (next && next.type === 'punct' && next.value === '=') {
+            let idx = i + 2;
+            let isAsync = false;
+            if (tokens[idx] && tokens[idx].type === 'keyword' && tokens[idx].value === 'async') {
+              isAsync = true;
+              idx++;
+            }
+            if (tokens[idx] && tokens[idx].type === 'keyword' && tokens[idx].value === 'function') {
+              idx++;
+              if (tokens[idx] && tokens[idx].type === 'ident') idx++;
+            }
+            let firstParam = '';
+            if (tokens[idx] && tokens[idx].type === 'punct' && tokens[idx].value === '(') {
+              const pClosePos = tokRes.openToClose.get(tokens[idx].start);
+              if (pClosePos === undefined) continue;
+              const pCloseIdx = findTokenIndexByStart(tokens, pClosePos);
+              if (tokens[idx + 1] && tokens[idx + 1].type === 'ident') firstParam = tokens[idx + 1].value;
+              idx = pCloseIdx + 1;
+            } else if (tokens[idx] && tokens[idx].type === 'ident') {
+              firstParam = tokens[idx].value;
+              idx++;
+            }
+            if (tokens[idx] && tokens[idx].type === 'punct' && tokens[idx].value === '=>') idx++;
+            const bOpen = tokens[idx];
+            if (!bOpen || bOpen.type !== 'punct' || bOpen.value !== '{') continue;
+            const bClosePos = tokRes.openToClose.get(bOpen.start);
+            if (bClosePos === undefined) continue;
+            return {
+              line: t.line,
+              isAsync: isAsync,
+              firstParam: firstParam,
+              bodyOpenPos: bOpen.start,
+              bodyClosePos: bClosePos
+            };
           }
+        }
+        return null;
+      }
+
+      function detectIdPrefix(code, tokRes) {
+        const patterns = [
+          /v27_?cb[:_]/,
+          /v27_?btn[:_]/,
+          /parley_?cb[:_]/,
+          /custom_?btn[:_]/,
+          /cbtn[:_]/,
+          /cb[:_]/
+        ];
+        const tokens = tokRes.tokens;
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t.type !== 'string' && t.type !== 'template') continue;
+          const val = unquoteLiteral(t.value);
+          for (let p = 0; p < patterns.length; p++) {
+            const m = val.match(patterns[p]);
+            if (m && val === m[0]) return m[0];
+          }
+        }
+        return 'v27_cb:';
+      }
+
+      function getLineIndentAt(code, pos) {
+        const lineStart = Math.max(code.lastIndexOf('\n', pos - 1), code.lastIndexOf('\r', pos - 1)) + 1;
+        const slice = code.slice(lineStart, pos);
+        const m = slice.match(/^[ \t]*/);
+        return m ? m[0] : '';
+      }
+
+      function scanFile(code) {
+        const tokRes = tokenizeJS(code);
+        const hasMarker = code.indexOf(MARKER) !== -1;
+        const v27Fn = findFunctionDef(tokRes, 'v27ExecuteCustomButton');
+        const panelBuilders = findSubcommandBuilders(tokRes, new Set(['panel']), /custom[-_]?button|cbutton|button/i);
+        const panelHandlers = findHandlerIfBlocks(tokRes, new Set(['panel']), /custom[-_]?button|cbutton|button/i);
+        const roleBuilders = findSubcommandBuilders(tokRes, new Set(['create', 'rolemenu', 'setup', 'panel']), /role[-_]?menu/i)
+          .filter((b) => /role[-_]?menu/i.test(b.parentCmd) || b.subName === 'rolemenu');
+        const roleHandlers = findHandlerIfBlocks(tokRes, new Set(['rolemenu', 'create', 'setup']), /role[-_]?menu/i)
+          .filter((h) => h.preferred || h.subName === 'rolemenu');
+        const detectedPrefix = detectIdPrefix(code, tokRes);
+        const verify = verifyCode(code, tokRes);
+
+        return {
+          tokRes: tokRes,
+          verify: verify,
+          hasMarker: hasMarker,
+          v27Fn: v27Fn,
+          panelBuilder: panelBuilders[0] || null,
+          panelBuilderCount: panelBuilders.length,
+          panelHandler: panelHandlers[0] || null,
+          panelHandlerCount: panelHandlers.length,
+          roleBuilder: roleBuilders[0] || null,
+          roleHandler: roleHandlers[0] || null,
+          detectedPrefix: detectedPrefix
+        };
+      }
+
+      function updateScannerUI(scan) {
+        if (scan.hasMarker) {
+          setBadge('bdgMarker', 'PATCHED', 'b-warn');
+          $('detMarker').textContent = MARKER + ' already present (idempotency guard active)';
         } else {
-          addLog('Patch 4 (Bonus) skipped: `/rolemenu` command not detected in file.', 'SKIP');
+          setBadge('bdgMarker', 'CLEAN', 'b-ok');
+          $('detMarker').textContent = 'Not yet patched with ' + MARKER;
+        }
+
+        if (scan.verify.ok) {
+          setBadge('bdgSyntax', 'PASS', 'b-ok');
+          $('detSyntax').textContent = scan.verify.message;
+        } else {
+          setBadge('bdgSyntax', 'FAIL', 'b-err');
+          $('detSyntax').textContent = scan.verify.message;
+        }
+
+        if (scan.v27Fn) {
+          setBadge('bdgV27', 'FOUND', 'b-ok');
+          $('detV27').textContent = 'Line ' + scan.v27Fn.line + ' · param: ' + (scan.v27Fn.firstParam || 'n/a');
+        } else {
+          setBadge('bdgV27', 'MISSING', 'b-warn');
+          $('detV27').textContent = 'v27ExecuteCustomButton not found (step will be skipped)';
+        }
+
+        if (scan.panelBuilder) {
+          setBadge('bdgBuilder', 'FOUND', 'b-ok');
+          $('detBuilder').textContent = 'Line ' + scan.panelBuilder.line +
+            ' · cmd: ' + (scan.panelBuilder.parentCmd || 'unknown') +
+            ' · style: ' + scan.panelBuilder.bodyType +
+            ' · options: ' + scan.panelBuilder.optionCount + '/25';
+        } else {
+          setBadge('bdgBuilder', 'MISSING', 'b-err');
+          $('detBuilder').textContent = 'No .addSubcommand(... .setName(\'panel\')) found';
+        }
+
+        if (scan.panelHandler) {
+          setBadge('bdgHandler', 'FOUND', 'b-ok');
+          $('detHandler').textContent = 'Line ' + scan.panelHandler.ifLine +
+            (scan.panelHandler.preferred ? ' (matched custombutton context)' : ' (fallback match)');
+        } else {
+          setBadge('bdgHandler', 'MISSING', 'b-err');
+          $('detHandler').textContent = 'No if (... === \'panel\') { ... } block found';
+        }
+
+        if (scan.roleBuilder || scan.roleHandler) {
+          setBadge('bdgRoleMenu', 'FOUND', 'b-info');
+          const parts = [];
+          if (scan.roleBuilder) parts.push('builder L' + scan.roleBuilder.line + ' (' + scan.roleBuilder.optionCount + '/25)');
+          if (scan.roleHandler) parts.push('handler L' + scan.roleHandler.ifLine);
+          $('detRoleMenu').textContent = parts.join(' · ');
+        } else {
+          setBadge('bdgRoleMenu', 'OPTIONAL', 'b-wait');
+          $('detRoleMenu').textContent = 'No /rolemenu anchor detected';
         }
       }
 
-      // -----------------------------------------------------------------------
-      // POST-PATCH VERIFICATION
-      // -----------------------------------------------------------------------
-      const syntaxRes = verifySyntaxBalance(src);
-      const origLines = state.originalContent.split('\n').length;
-      const newLines = src.split('\n').length;
-      const delta = newLines - origLines;
-
-      postPatchStats.classList.remove('hidden');
-      $('statLineDelta').textContent = (delta >= 0 ? '+' : '') + delta;
-      $('statFileSize').textContent = formatBytes(new Blob([src]).size);
-      $('statSyntax').textContent = syntaxRes.ok ? 'PASS' : 'FAIL';
-      $('statSyntax').className = `text-sm font-mono font-bold mt-0.5 ${syntaxRes.ok ? 'text-[#22c55e]' : 'text-rose-400'}`;
-
-      if (!syntaxRes.ok) {
-        addLog(`Syntax balance check FAILED: ${syntaxRes.error}. Download aborted for safety.`, 'ERR');
-        showToast('Syntax verification failed! Check log.', 'error');
-        return;
+      /* ------------------------------------------------------------------
+         Patch Step Builders (all lines verified for balanced delimiters)
+      ------------------------------------------------------------------ */
+      function buildCustomButtonOptionDefs() {
+        return [
+          {
+            name: 'button6',
+            code: ".addStringOption(o => o.setName('button6').setDescription('Button #6 (ID, or Label|ID|Style|Emoji)').setRequired(false))"
+          },
+          {
+            name: 'button7',
+            code: ".addStringOption(o => o.setName('button7').setDescription('Button #7 (ID, or Label|ID|Style|Emoji)').setRequired(false))"
+          },
+          {
+            name: 'button8',
+            code: ".addStringOption(o => o.setName('button8').setDescription('Button #8 (ID, or Label|ID|Style|Emoji)').setRequired(false))"
+          },
+          {
+            name: 'button9',
+            code: ".addStringOption(o => o.setName('button9').setDescription('Button #9 (ID, or Label|ID|Style|Emoji)').setRequired(false))"
+          },
+          {
+            name: 'button10',
+            code: ".addStringOption(o => o.setName('button10').setDescription('Button #10 (ID, or Label|ID|Style|Emoji)').setRequired(false))"
+          },
+          {
+            name: 'more_buttons',
+            code: ".addStringOption(o => o.setName('more_buttons').setDescription('Buttons #11-25 (comma/newline separated)').setRequired(false))"
+          },
+          {
+            name: 'button_style',
+            code: ".addStringOption(o => o.setName('button_style').setDescription('Override style for all panel buttons').setRequired(false).addChoices({ name: 'Primary (Blurple)', value: 'Primary' }, { name: 'Secondary (Grey)', value: 'Secondary' }, { name: 'Success (Green)', value: 'Success' }, { name: 'Danger (Red)', value: 'Danger' }))"
+          },
+          {
+            name: 'buttons_per_row',
+            code: ".addIntegerOption(o => o.setName('buttons_per_row').setDescription('Buttons per row (1-5, default 5)').setRequired(false).setMinValue(1).setMaxValue(5))"
+          },
+          {
+            name: 'footer',
+            code: ".addStringOption(o => o.setName('footer').setDescription('Embed footer text').setRequired(false))"
+          },
+          {
+            name: 'thumbnail',
+            code: ".addStringOption(o => o.setName('thumbnail').setDescription('Embed thumbnail image URL').setRequired(false))"
+          }
+        ];
       }
 
-      addLog(`Post-patch syntax balance check PASSED (${origLines} -> ${newLines} lines, ${delta >= 0 ? '+' : ''}${delta}).`, 'OK');
-
-      state.patchedContent = src;
-      state.lastSummary = [
-        `Parley Bot v27.3 Patch Summary`,
-        `Source File: ${state.fileName}`,
-        `Lines: ${origLines} -> ${newLines} (${delta >= 0 ? '+' : ''}${delta})`,
-        `Syntax Balance: PASS`,
-        `Applied Operations:`,
-        ...(appliedOps.length ? appliedOps.map(x => `- ${x}`) : ['- No changes applied']),
-        ...(warnings.length ? [`Warnings:`, ...warnings.map(w => `- ${w}`)] : [])
-      ].join('\n');
-
-      btnCopySummary.disabled = false;
-
-      // Trigger download
-      const outName = state.fileName.toLowerCase().includes('27_2')
-        ? 'index_v27_3_patched.js'
-        : state.fileName.replace(/\.js$/i, '') + '_patched.js';
-      downloadBlob(src, outName, 'application/javascript;charset=utf-8');
-      addLog(`Downloaded patched file as "${outName}".`, 'OK');
-      showToast(`Patched & downloaded ${outName}!`, 'success');
-    }
-
-    function downloadBlob(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    // =========================================================================
-    // FILE LOADING & EVENT LISTENERS
-    // =========================================================================
-    function handleFile(file) {
-      if (!file) return;
-      if (!file.name.toLowerCase().endsWith('.js')) {
-        showToast('Please select a valid .js file (e.g. index 27_2.js).', 'warn');
-        addLog(`Rejected non-JS file: ${file.name}`, 'WARN');
-        return;
+      function buildRoleMenuOptionDefs(existingSet) {
+        const useUnderscore = existingSet.has('role_1') || existingSet.has('role_5');
+        const defs = [];
+        for (let n = 6; n <= 10; n++) {
+          const name = useUnderscore ? ('role_' + n) : ('role' + n);
+          defs.push({
+            name: name,
+            code: ".addRoleOption(o => o.setName('" + name + "').setDescription('Role #" + n + "').setRequired(false))"
+          });
+        }
+        return defs;
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = e.target.result;
-        state.fileName = file.name;
-        state.originalContent = text;
-        state.patchedContent = '';
+      function injectOptionsIntoSubcommand(code, tokRes, sub, optionDefs, eol) {
+        const slotsLeft = Math.max(0, 25 - sub.optionCount);
+        const missing = optionDefs.filter((d) => !sub.existingOptions.has(d.name));
+        if (missing.length === 0) {
+          return { code: code, added: [], skippedCap: [], changed: false, note: 'All requested options already exist.' };
+        }
+        if (slotsLeft === 0) {
+          return { code: code, added: [], skippedCap: missing.map((d) => d.name), changed: false, note: 'Subcommand already has 25 options (Discord API max).' };
+        }
 
-        const lines = text.split('\n').length;
-        fileNameDisplay.textContent = file.name;
-        fileMetaDisplay.textContent = `${formatBytes(file.size)} • ${lines.toLocaleString()} lines`;
-        fileInfoBar.classList.remove('hidden');
-        btnClearFile.classList.remove('hidden');
-        btnApplyPatch.disabled = false;
-        postPatchStats.classList.add('hidden');
+        const toAdd = missing.slice(0, slotsLeft);
+        const skippedCap = missing.slice(slotsLeft).map((d) => d.name);
+        const tokens = tokRes.tokens;
+        const baseIndent = getLineIndentAt(code, sub.openPos) + '    ';
+        const linesText = toAdd.map((d) => baseIndent + d.code).join(eol);
 
-        addLog(`Loaded "${file.name}" (${formatBytes(file.size)}, ${lines.toLocaleString()} lines).`, 'OK');
-        scanFile(text);
-      };
-      reader.onerror = () => {
-        addLog('Failed to read file.', 'ERR');
-        showToast('Error reading file.', 'error');
-      };
-      reader.readAsText(file);
-    }
+        let insertPos = -1;
+        let snippet = '';
 
-    dropZone.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
-    });
+        if (sub.bodyType === 'implicit') {
+          const lastTok = tokens[sub.closeTokIdx - 1];
+          if (!lastTok) return { code: code, added: [], skippedCap: [], changed: false, note: 'Empty implicit subcommand body.' };
+          if (lastTok.type === 'punct' && lastTok.value === ',') {
+            // Insert BEFORE trailing comma in .addSubcommand(sub => ...,)
+            insertPos = lastTok.start;
+          } else {
+            insertPos = lastTok.end;
+          }
+          snippet = eol + linesText;
+        } else {
+          // Block body: find last top-level return statement
+          let depth = 0;
+          let returnTokIdx = -1;
+          for (let j = sub.bodyOpenTokIdx + 1; j < sub.bodyCloseTokIdx; j++) {
+            const jt = tokens[j];
+            if (jt.type === 'punct') {
+              if (jt.value === '(' || jt.value === '[' || jt.value === '{' || jt.value === '${') depth++;
+              else if (jt.value === ')' || jt.value === ']' || jt.value === '}') depth--;
+            } else if (depth === 0 && jt.type === 'keyword' && jt.value === 'return') {
+              returnTokIdx = j;
+            }
+          }
+          if (returnTokIdx === -1) {
+            return { code: code, added: [], skippedCap: [], changed: false, note: 'Block-body subcommand has no top-level return statement.' };
+          }
+          const afterRet1 = tokens[returnTokIdx + 1];
+          const afterRet2 = tokens[returnTokIdx + 2];
+          if (afterRet1 && afterRet1.type === 'ident' &&
+              (!afterRet2 || afterRet2.start >= tokens[sub.bodyCloseTokIdx].start ||
+               (afterRet2.type === 'punct' && afterRet2.value === ';'))) {
+            // return sub; -> insert chained statements right before return
+            insertPos = tokens[returnTokIdx].start;
+            snippet = afterRet1.value + eol + linesText + ';' + eol + getLineIndentAt(code, insertPos);
+          } else {
+            // return sub.setName('panel')...; -> insert before trailing semicolon or closing brace
+            const lastTok = tokens[sub.bodyCloseTokIdx - 1];
+            if (lastTok && lastTok.type === 'punct' && lastTok.value === ';') {
+              insertPos = lastTok.start;
+            } else if (lastTok) {
+              insertPos = lastTok.end;
+            } else {
+              return { code: code, added: [], skippedCap: [], changed: false, note: 'Could not locate return expression end.' };
+            }
+            snippet = eol + linesText;
+          }
+        }
 
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('drop-zone-active');
-    });
-    dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('drop-zone-active');
-    });
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('drop-zone-active');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFile(e.dataTransfer.files[0]);
+        const updated = code.slice(0, insertPos) + snippet + code.slice(insertPos);
+        return {
+          code: updated,
+          added: toAdd.map((d) => d.name),
+          skippedCap: skippedCap,
+          changed: true,
+          note: 'Injected ' + toAdd.length + ' option(s) (' + sub.bodyType + ' body).'
+        };
       }
-    });
 
-    btnClearFile.addEventListener('click', () => {
-      state.fileName = '';
-      state.originalContent = '';
-      state.patchedContent = '';
-      fileInput.value = '';
-      fileInfoBar.classList.add('hidden');
-      alreadyPatchedBanner.classList.add('hidden');
-      btnClearFile.classList.add('hidden');
-      postPatchStats.classList.add('hidden');
-      btnApplyPatch.disabled = true;
-      btnCopySummary.disabled = true;
-      ['badgeV27', 'badgePanelHandler', 'badgeSlashDef', 'badgeExecHandler', 'badgeRoleMenu'].forEach(id => setBadge(id, 'idle', 'IDLE'));
-      $('scannerSummary').textContent = 'Waiting for file...';
-      addLog('Cleared loaded file.', 'INFO');
-    });
+      function buildPanelHandlerBody(idPrefix, indent, eol) {
+        const prefixLiteral = JSON.stringify(idPrefix || 'v27_cb:');
+        const lines = [
+          '// ' + MARKER,
+          "if (!interaction.memberPermissions || !interaction.memberPermissions.has('ManageGuild')) {",
+          "  return interaction.reply({ content: 'You need Manage Server permission to post a custom button panel.', ephemeral: true });",
+          '}',
+          '',
+          "const panelTitle = interaction.options.getString('title', false) || 'Custom Button Panel';",
+          "const panelDesc = interaction.options.getString('description', false) || 'Click a button below.';",
+          "const panelColorRaw = interaction.options.getString('color', false) || '#5865F2';",
+          "const panelFooter = interaction.options.getString('footer', false);",
+          "const panelThumb = interaction.options.getString('thumbnail', false);",
+          "const panelImage = interaction.options.getString('image', false);",
+          "const targetChannel = interaction.options.getChannel('channel', false) || interaction.channel;",
+          "const styleOverrideRaw = (interaction.options.getString('button_style', false) || '').trim().toLowerCase();",
+          "const perRowOpt = interaction.options.getInteger('buttons_per_row', false);",
+          '',
+          'const styleMap = {',
+          '  primary: ButtonStyle.Primary,',
+          '  blurple: ButtonStyle.Primary,',
+          '  blue: ButtonStyle.Primary,',
+          '  secondary: ButtonStyle.Secondary,',
+          '  grey: ButtonStyle.Secondary,',
+          '  gray: ButtonStyle.Secondary,',
+          '  success: ButtonStyle.Success,',
+          '  green: ButtonStyle.Success,',
+          '  danger: ButtonStyle.Danger,',
+          '  red: ButtonStyle.Danger',
+          '};',
+          '',
+          'const resolveBtnStyle = (raw) => {',
+          "  const key = String(raw || '').trim().toLowerCase();",
+          '  if (styleOverrideRaw && styleMap[styleOverrideRaw]) return styleMap[styleOverrideRaw];',
+          '  return styleMap[key] || ButtonStyle.Primary;',
+          '};',
+          '',
+          'const parseBtnEntry = (rawEntry) => {',
+          "  const trimmed = String(rawEntry || '').trim();",
+          '  if (!trimmed) return null;',
+          "  const parts = trimmed.split('|').map(s => s.trim());",
+          '  if (parts.length >= 2) {',
+          '    return {',
+          '      label: parts[0].slice(0, 80) || parts[1].slice(0, 80),',
+          '      id: parts[1].slice(0, 80),',
+          '      style: parts[2] || null,',
+          '      emoji: parts[3] || null',
+          '    };',
+          '  }',
+          '  return {',
+          '    label: trimmed.slice(0, 80),',
+          '    id: trimmed.slice(0, 80),',
+          '    style: null,',
+          '    emoji: null',
+          '  };',
+          '};',
+          '',
+          'const entries = [];',
+          'for (let i = 1; i <= 10; i++) {',
+          "  const val = interaction.options.getString('button' + i, false) || interaction.options.getString('button_' + i, false);",
+          '  if (val && val.trim()) {',
+          '    const parsed = parseBtnEntry(val);',
+          '    if (parsed) entries.push(parsed);',
+          '  }',
+          '}',
+          '',
+          "const moreRaw = interaction.options.getString('more_buttons', false);",
+          'if (moreRaw && moreRaw.trim()) {',
+          '  const extraTokens = moreRaw.split(/[\\r\\n,;]+/).map(s => s.trim()).filter(Boolean);',
+          '  for (const tok of extraTokens) {',
+          '    if (entries.length >= 25) break;',
+          '    const parsed = parseBtnEntry(tok);',
+          '    if (parsed) entries.push(parsed);',
+          '  }',
+          '}',
+          '',
+          'if (entries.length === 0) {',
+          "  return interaction.reply({ content: 'Please provide at least one button (button1..button10 or more_buttons).', ephemeral: true });",
+          '}',
+          '',
+          'const finalEntries = entries.slice(0, 25);',
+          'const minPerRow = Math.ceil(finalEntries.length / 5);',
+          'const perRow = Math.max(minPerRow, Math.min(5, perRowOpt || 5));',
+          'const embedColor = /^#?[0-9a-f]{6}$/i.test(panelColorRaw.trim())',
+          "  ? parseInt(panelColorRaw.trim().replace('#', ''), 16)",
+          '  : 0x5865F2;',
+          '',
+          'const embed = new EmbedBuilder()',
+          '  .setTitle(panelTitle.slice(0, 256))',
+          '  .setDescription(panelDesc.slice(0, 4096))',
+          '  .setColor(embedColor);',
+          '',
+          'if (panelFooter && panelFooter.trim()) {',
+          '  embed.setFooter({ text: panelFooter.trim().slice(0, 2048) });',
+          '}',
+          'if (panelThumb && /^https?:\\/\\//i.test(panelThumb.trim())) {',
+          '  embed.setThumbnail(panelThumb.trim());',
+          '}',
+          'if (panelImage && /^https?:\\/\\//i.test(panelImage.trim())) {',
+          '  embed.setImage(panelImage.trim());',
+          '}',
+          '',
+          'const rows = [];',
+          'const seenIds = new Set();',
+          'const idPrefix = ' + prefixLiteral + ';',
+          '',
+          'for (let i = 0; i < finalEntries.length; i += perRow) {',
+          '  const slice = finalEntries.slice(i, i + perRow);',
+          '  const row = new ActionRowBuilder();',
+          '  for (let j = 0; j < slice.length; j++) {',
+          '    const entry = slice[j];',
+          '    const idx = i + j;',
+          '    let btnCustomId = (idPrefix + entry.id).slice(0, 100);',
+          '    if (seenIds.has(btnCustomId)) {',
+          "      btnCustomId = (btnCustomId.slice(0, 95) + '_' + idx).slice(0, 100);",
+          '    }',
+          '    seenIds.add(btnCustomId);',
+          '',
+          '    const btn = new ButtonBuilder()',
+          '      .setCustomId(btnCustomId)',
+          "      .setLabel(entry.label.slice(0, 80) || ('Button ' + (idx + 1)))",
+          '      .setStyle(resolveBtnStyle(entry.style));',
+          '',
+          '    if (entry.emoji) {',
+          '      try {',
+          '        btn.setEmoji(entry.emoji);',
+          '      } catch (_) {',
+          '        // Ignore invalid emoji',
+          '      }',
+          '    }',
+          '    row.addComponents(btn);',
+          '  }',
+          '  rows.push(row);',
+          '  if (rows.length >= 5) break;',
+          '}',
+          '',
+          "if (!targetChannel || typeof targetChannel.send !== 'function') {",
+          "  return interaction.reply({ content: 'Selected channel cannot receive messages.', ephemeral: true });",
+          '}',
+          '',
+          'try {',
+          '  await targetChannel.send({ embeds: [embed], components: rows });',
+          '  return interaction.reply({',
+          "    content: 'Posted custom button panel in <#' + targetChannel.id + '> with ' + finalEntries.length + ' button(s) across ' + rows.length + ' row(s).',",
+          '    ephemeral: true',
+          '  });',
+          '} catch (err) {',
+          "  console.error('[PARLEY v27.3] Panel send failed:', err);",
+          "  const errPayload = { content: 'Failed to send panel: ' + (err && err.message ? err.message : 'Unknown error'), ephemeral: true };",
+          '  if (interaction.deferred || interaction.replied) {',
+          '    return interaction.followUp(errPayload);',
+          '  }',
+          '  return interaction.reply(errPayload);',
+          '}'
+        ];
 
-    btnApplyPatch.addEventListener('click', applyAllPatches);
-
-    btnCopySummary.addEventListener('click', () => {
-      if (!state.lastSummary) return;
-      const ok = copyTextToClipboard(state.lastSummary);
-      if (ok) {
-        showToast('Patch summary copied to clipboard!', 'success');
-        addLog('Copied patch summary to clipboard.', 'INFO');
-      } else {
-        showToast('Could not copy to clipboard.', 'warn');
+        const innerIndent = indent + '  ';
+        return eol + lines.map((l) => (l ? innerIndent + l : '')).join(eol) + eol + indent;
       }
-    });
 
-    btnSaveHtml.addEventListener('click', () => {
-      const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      downloadBlob(htmlDoc, 'parley_v27_3_patcher.html', 'text/html;charset=utf-8');
-      showToast('Saved standalone parley_v27_3_patcher.html!', 'success');
-    });
+      function applyCustomButtonSafetyFix(code, tokRes, fnInfo, eol) {
+        if (!fnInfo || !fnInfo.firstParam) {
+          return { code: code, changed: false, wrappedCalls: 0, note: 'Missing function or parameter name.' };
+        }
+        const param = fnInfo.firstParam;
+        const tokens = tokRes.tokens;
+        const splices = [];
 
-    btnClearLog.addEventListener('click', () => {
-      logBox.innerHTML = '<div class="text-slate-500">[READY] Log cleared.</div>';
-    });
+        // Wrap token-verified `param.reply(arg...)` calls with __v27SafeReply(param, arg...)
+        for (let i = 0; i < tokens.length - 4; i++) {
+          const t = tokens[i];
+          if (t.start <= fnInfo.bodyOpenPos || t.end >= fnInfo.bodyClosePos) continue;
+          if (t.type === 'ident' && t.value === param &&
+              tokens[i + 1].type === 'punct' && tokens[i + 1].value === '.' &&
+              tokens[i + 2].type === 'ident' && tokens[i + 2].value === 'reply' &&
+              tokens[i + 3].type === 'punct' && tokens[i + 3].value === '(') {
+            const prev = tokens[i - 1];
+            if (prev && prev.type === 'punct' && (prev.value === '.' || prev.value === '?.')) continue;
+            // Skip empty reply()
+            if (tokens[i + 4].type === 'punct' && tokens[i + 4].value === ')') continue;
+            splices.push({
+              start: t.start,
+              end: tokens[i + 3].end,
+              replacement: '__v27SafeReply(' + param + ', '
+            });
+          }
+        }
+
+        if (splices.length === 0) {
+          return { code: code, changed: false, wrappedCalls: 0, note: 'No raw ' + param + '.reply(...) calls needed wrapping.' };
+        }
+
+        const indent = getLineIndentAt(code, fnInfo.bodyOpenPos) + '  ';
+        const helperLines = [
+          '// Safe reply guard (' + MARKER + ')',
+          'const __v27SafeReply = (targetIx, payload) => {',
+          '  if (!targetIx) return Promise.resolve(null);',
+          '  const call = (targetIx.deferred || targetIx.replied)',
+          '    ? targetIx.followUp(payload)',
+          '    : targetIx.reply(payload);',
+          '  return Promise.resolve(call).catch((err) => {',
+          "    console.error('[PARLEY v27.3] Safe reply error:', err && err.message ? err.message : err);",
+          '    return null;',
+          '  });',
+          '};'
+        ];
+        const helperText = eol + helperLines.map((l) => indent + l).join(eol) + eol;
+
+        splices.push({
+          start: fnInfo.bodyOpenPos + 1,
+          end: fnInfo.bodyOpenPos + 1,
+          replacement: helperText
+        });
+
+        splices.sort((a, b) => b.start - a.start);
+        let updated = code;
+        for (let k = 0; k < splices.length; k++) {
+          const sp = splices[k];
+          updated = updated.slice(0, sp.start) + sp.replacement + updated.slice(sp.end);
+        }
+
+        return {
+          code: updated,
+          changed: true,
+          wrappedCalls: splices.length - 1,
+          note: 'Wrapped ' + (splices.length - 1) + ' ' + param + '.reply(...) call(s) with __v27SafeReply.'
+        };
+      }
+
+      function applyRoleMenuLoopBump(code, tokRes, handlerInfo) {
+        if (!handlerInfo) return { code: code, changed: false, count: 0 };
+        const tokens = tokRes.tokens;
+        const splices = [];
+        for (let i = 0; i < tokens.length - 3; i++) {
+          const t = tokens[i];
+          if (t.start <= handlerInfo.bodyOpenPos || t.end >= handlerInfo.bodyClosePos) continue;
+          if (t.type !== 'keyword' || t.value !== 'for') continue;
+          const openTok = tokens[i + 1];
+          if (!openTok || openTok.type !== 'punct' || openTok.value !== '(') continue;
+          const closePos = tokRes.openToClose.get(openTok.start);
+          if (closePos === undefined) continue;
+          const closeIdx = findTokenIndexByStart(tokens, closePos);
+          const bodyBrace = tokens[closeIdx + 1];
+          const bodyEndPos = (bodyBrace && bodyBrace.type === 'punct' && bodyBrace.value === '{')
+            ? tokRes.openToClose.get(bodyBrace.start)
+            : undefined;
+          if (bodyEndPos === undefined) continue;
+          const bodyText = code.slice(bodyBrace.start, bodyEndPos);
+          if (bodyText.indexOf('role') === -1 || bodyText.indexOf('getRole') === -1) continue;
+
+          for (let j = i + 2; j < closeIdx - 1; j++) {
+            const op = tokens[j];
+            const num = tokens[j + 1];
+            if (op.type === 'punct' && num.type === 'number') {
+              if (op.value === '<=' && num.value === '5') {
+                splices.push({ start: num.start, end: num.end, replacement: '10' });
+              } else if (op.value === '<' && num.value === '6') {
+                splices.push({ start: num.start, end: num.end, replacement: '11' });
+              }
+            }
+          }
+        }
+        if (splices.length === 0) return { code: code, changed: false, count: 0 };
+        splices.sort((a, b) => b.start - a.start);
+        let updated = code;
+        for (let k = 0; k < splices.length; k++) {
+          const sp = splices[k];
+          updated = updated.slice(0, sp.start) + sp.replacement + updated.slice(sp.end);
+        }
+        return { code: updated, changed: true, count: splices.length };
+      }
+
+      /* ------------------------------------------------------------------
+         Patch Pipeline with Per-Step Syntax Verification & Rollback
+      ------------------------------------------------------------------ */
+      function downloadText(filename, text, mime) {
+        const blob = new Blob([text], { type: mime || 'text/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function showContext(title, badgeText, badgeCls, content) {
+        previewTitle.textContent = title;
+        previewBadge.textContent = badgeText;
+        previewBadge.className = 'badge ' + badgeCls;
+        previewCode.textContent = content;
+        previewBox.classList.add('open');
+      }
+
+      function buildSummaryDiff(origCode, patchedCode, notes) {
+        const oLines = origCode.split(/\r\n|\r|\n/).length;
+        const pLines = patchedCode.split(/\r\n|\r|\n/).length;
+        const header = [
+          'File: ' + state.fileName,
+          'Lines: ' + oLines + ' -> ' + pLines + ' (' + (pLines >= oLines ? '+' : '') + (pLines - oLines) + ')',
+          'Prefix: ' + (prefixInput.value.trim() || 'v27_cb:'),
+          'Marker: ' + MARKER,
+          '',
+          'Applied steps:'
+        ];
+        return header.concat(notes.map((n) => '  - ' + n)).join('\n');
+      }
+
+      function runPatch() {
+        if (!state.originalCode) return;
+
+        const orig = state.originalCode;
+        const eol = detectEol(orig);
+        const idPrefix = prefixInput.value.trim() || 'v27_cb:';
+        let working = orig;
+        const stepNotes = [];
+        let aborted = false;
+
+        log('INFO', 'Starting patch pipeline on "' + state.fileName + '"...');
+
+        if (orig.indexOf(MARKER) !== -1) {
+          log('WARN', 'File already contains ' + MARKER + '. Skipping re-patch to prevent duplication.');
+          return;
+        }
+
+        function checkStep(label, candidate, prevCode) {
+          const check = verifyCode(candidate);
+          if (!check.ok) {
+            log('ERR', label + ' caused syntax error: ' + check.message);
+            if (check.context) {
+              state.lastContext = 'STEP FAILED: ' + label + '\n' + check.message + '\n\n' + check.context;
+              showContext('Syntax Diagnostic Context — ' + label, 'ERR', 'b-err', state.lastContext);
+            }
+            if (!$('optForceBypass').checked) {
+              aborted = true;
+              return prevCode;
+            }
+            log('WARN', 'Safety bypass is enabled — keeping output for manual inspection.');
+            return candidate;
+          }
+          log('OK', label + ' verified PASS.');
+          return candidate;
+        }
+
+        // Step 1: SlashCommandBuilder /custombutton panel
+        if ($('optPanelBuilder').checked) {
+          const tokRes = tokenizeJS(working);
+          const builders = findSubcommandBuilders(tokRes, new Set(['panel']), /custom[-_]?button|cbutton|button/i);
+          if (!builders.length) {
+            log('WARN', 'Step 1 skipped: No /custombutton panel SlashCommandBuilder found.');
+          } else {
+            const res = injectOptionsIntoSubcommand(working, tokRes, builders[0], buildCustomButtonOptionDefs(), eol);
+            if (res.changed) {
+              working = checkStep('Step 1 (SlashCommandBuilder panel options)', res.code, working);
+              if (!aborted) {
+                stepNotes.push('SlashCommandBuilder panel: added [' + res.added.join(', ') + ']');
+                log('INFO', 'Added options: ' + res.added.join(', '));
+                if (res.skippedCap.length) {
+                  log('WARN', 'Skipped due to Discord 25-option cap: ' + res.skippedCap.join(', '));
+                }
+              }
+            } else {
+              log('INFO', 'Step 1: ' + res.note);
+            }
+          }
+        }
+
+        // Step 2: /custombutton panel handler
+        if (!aborted && $('optPanelHandler').checked) {
+          const tokRes = tokenizeJS(working);
+          const handlers = findHandlerIfBlocks(tokRes, new Set(['panel']), /custom[-_]?button|cbutton|button/i);
+          if (!handlers.length) {
+            log('WARN', 'Step 2 skipped: No if (... === \'panel\') { ... } handler found.');
+          } else {
+            const h = handlers[0];
+            const indent = getLineIndentAt(working, h.bodyOpenPos);
+            const newBody = buildPanelHandlerBody(idPrefix, indent, eol);
+            const candidate = working.slice(0, h.bodyOpenPos + 1) + newBody + working.slice(h.bodyClosePos);
+            working = checkStep('Step 2 (/custombutton panel handler 10–25x)', candidate, working);
+            if (!aborted) {
+              stepNotes.push('Panel handler L' + h.ifLine + ': upgraded to 10–25 buttons (prefix "' + idPrefix + '")');
+            }
+          }
+        }
+
+        // Step 3: v27ExecuteCustomButton safe reply fixes
+        if (!aborted && $('optBtnFix').checked) {
+          const tokRes = tokenizeJS(working);
+          const fnInfo = findFunctionDef(tokRes, 'v27ExecuteCustomButton');
+          if (!fnInfo) {
+            log('WARN', 'Step 3 skipped: v27ExecuteCustomButton not found.');
+          } else {
+            const res = applyCustomButtonSafetyFix(working, tokRes, fnInfo, eol);
+            if (res.changed) {
+              working = checkStep('Step 3 (v27ExecuteCustomButton safety fixes)', res.code, working);
+              if (!aborted) {
+                stepNotes.push('v27ExecuteCustomButton: ' + res.note);
+                log('INFO', res.note);
+              }
+            } else {
+              log('INFO', 'Step 3: ' + res.note);
+            }
+          }
+        }
+
+        // Step 4: Optional /rolemenu upgrade
+        if (!aborted && $('optRoleMenu').checked) {
+          const tokRes = tokenizeJS(working);
+          const rmBuilders = findSubcommandBuilders(tokRes, new Set(['create', 'rolemenu', 'setup', 'panel']), /role[-_]?menu/i)
+            .filter((b) => /role[-_]?menu/i.test(b.parentCmd) || b.subName === 'rolemenu');
+          if (rmBuilders.length) {
+            const rmRes = injectOptionsIntoSubcommand(
+              working,
+              tokRes,
+              rmBuilders[0],
+              buildRoleMenuOptionDefs(rmBuilders[0].existingOptions),
+              eol
+            );
+            if (rmRes.changed) {
+              working = checkStep('Step 4a (/rolemenu SlashCommandBuilder 10 roles)', rmRes.code, working);
+              if (!aborted) {
+                stepNotes.push('/rolemenu builder: added [' + rmRes.added.join(', ') + ']');
+              }
+            } else {
+              log('INFO', 'Step 4a: ' + rmRes.note);
+            }
+          } else {
+            log('WARN', 'Step 4a skipped: /rolemenu SlashCommandBuilder not found.');
+          }
+
+          if (!aborted) {
+            const tokRes2 = tokenizeJS(working);
+            const rmHandlers = findHandlerIfBlocks(tokRes2, new Set(['rolemenu', 'create', 'setup']), /role[-_]?menu/i)
+              .filter((h) => h.preferred || h.subName === 'rolemenu');
+            if (rmHandlers.length) {
+              const loopRes = applyRoleMenuLoopBump(working, tokRes2, rmHandlers[0]);
+              if (loopRes.changed) {
+                working = checkStep('Step 4b (/rolemenu loop bump to 10)', loopRes.code, working);
+                if (!aborted) {
+                  stepNotes.push('/rolemenu handler: bumped ' + loopRes.count + ' loop limit(s) to 10 roles');
+                }
+              } else {
+                log('INFO', 'Step 4b: No hardcoded <=5 / <6 role loop found.');
+              }
+            }
+          }
+        }
+
+        if (aborted) {
+          log('ERR', 'Patch aborted cleanly for safety. Original file was not modified.');
+          return;
+        }
+
+        if (working === orig) {
+          log('WARN', 'No changes were applied (nothing matched or all targets already patched).');
+          return;
+        }
+
+        // Ensure marker is present even if Step 2 was unchecked
+        if (working.indexOf(MARKER) === -1) {
+          working = '// ' + MARKER + eol + working;
+        }
+
+        // Final full balance + JS parser verification
+        const finalVerify = verifyCode(working);
+        if (!finalVerify.ok) {
+          log('ERR', 'Final syntax check FAILED: ' + finalVerify.message);
+          state.lastContext = 'FINAL CHECK FAILED\n' + finalVerify.message + '\n\n' + (finalVerify.context || '');
+          showContext('Final Syntax Failure Context', 'ERR', 'b-err', state.lastContext);
+          if (!$('optForceBypass').checked) {
+            log('ERR', 'Download aborted for safety.');
+            return;
+          }
+          log('WARN', 'Bypass enabled — downloading despite failed syntax check.');
+        } else {
+          log('OK', 'Final syntax check PASSED: ' + finalVerify.message);
+        }
+
+        state.patchedCode = working;
+        const summary = buildSummaryDiff(orig, working, stepNotes);
+        state.lastContext = summary;
+        showContext('Patch Summary (Ready to Download)', finalVerify.ok ? 'PASS' : 'WARN', finalVerify.ok ? 'b-ok' : 'b-warn', summary);
+        btnPreview.disabled = false;
+
+        const outName = state.fileName.replace(/\.(js|cjs|mjs)$/i, '.v27.3.patched.$1');
+        downloadText(outName === state.fileName ? state.fileName + '.patched.js' : outName, working, 'text/javascript;charset=utf-8');
+        log('OK', 'Downloaded "' + (outName === state.fileName ? state.fileName + '.patched.js' : outName) + '".');
+      }
+
+      /* ------------------------------------------------------------------
+         File Loading & UI Wiring
+      ------------------------------------------------------------------ */
+      function loadFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          state.fileName = file.name;
+          state.originalCode = String(reader.result || '');
+          state.patchedCode = '';
+          state.lastContext = '';
+
+          filePill.style.display = 'block';
+          filePill.textContent = file.name + ' (' + Math.round(file.size / 1024 * 10) / 10 + ' KB)';
+
+          log('INFO', 'Loaded "' + file.name + '". Scanning anchors & checking syntax balance...');
+          const scan = scanFile(state.originalCode);
+          state.scan = scan;
+          updateScannerUI(scan);
+
+          prefixInput.value = scan.detectedPrefix;
+          log('INFO', 'Auto-detected button customId prefix: "' + scan.detectedPrefix + '".');
+
+          if (!scan.verify.ok) {
+            log('ERR', 'Original file syntax check FAILED: ' + scan.verify.message);
+            state.lastContext = 'ORIGINAL FILE CHECK FAILED\n' + scan.verify.message + '\n\n' + (scan.verify.context || '');
+            showContext('Original File Syntax Context', 'ERR', 'b-err', state.lastContext);
+            btnPreview.disabled = false;
+          } else {
+            log('OK', 'Original file syntax check PASSED.');
+            previewBox.classList.remove('open');
+            btnPreview.disabled = false;
+          }
+
+          btnPatch.disabled = false;
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      btnPatch.addEventListener('click', runPatch);
+
+      btnPreview.addEventListener('click', () => {
+        if (previewBox.classList.contains('open')) {
+          previewBox.classList.remove('open');
+          return;
+        }
+        const text = state.lastContext || (state.scan && state.scan.verify.context) || 'No changes or diagnostics yet. Click "Patch & Download" to generate summary.';
+        showContext('Patch Summary / Diagnostic Context', state.scan && state.scan.verify.ok ? 'INFO' : 'WARN', state.scan && state.scan.verify.ok ? 'b-info' : 'b-warn', text);
+      });
+
+      $('btnCopySummary').addEventListener('click', async () => {
+        const text = state.summaryLines.join('\n') || 'No log output yet.';
+        try {
+          await navigator.clipboard.writeText(text);
+          log('OK', 'Copied patch log & summary to clipboard.');
+        } catch (_) {
+          showContext('Copy Patch Summary (manual copy)', 'INFO', 'b-info', text);
+        }
+      });
+
+      $('btnSaveHtml').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadText('parley_v27_3_patcher.html', html, 'text/html;charset=utf-8');
+        log('OK', 'Saved copy of parley_v27_3_patcher.html.');
+      });
+
+      $('btnReset').addEventListener('click', () => {
+        state.fileName = '';
+        state.originalCode = '';
+        state.patchedCode = '';
+        state.scan = null;
+        state.lastContext = '';
+        state.summaryLines = [];
+        fileInput.value = '';
+        filePill.style.display = 'none';
+        filePill.textContent = '';
+        consoleEl.innerHTML = '';
+        previewBox.classList.remove('open');
+        btnPatch.disabled = true;
+        btnPreview.disabled = true;
+        ['bdgMarker', 'bdgSyntax', 'bdgV27', 'bdgBuilder', 'bdgHandler', 'bdgRoleMenu'].forEach((id) => setBadge(id, 'WAIT', 'b-wait'));
+        $('detMarker').textContent = 'Waiting for file...';
+        $('detSyntax').textContent = 'Tokenizer-aware (regex + nested template literals)';
+        $('detV27').textContent = 'Waiting for file...';
+        $('detBuilder').textContent = 'Waiting for file...';
+        $('detHandler').textContent = 'Waiting for file...';
+        $('detRoleMenu').textContent = 'Waiting for file...';
+        log('INFO', 'Patcher reset. Ready for a .js file.');
+      });
+
+      log('INFO', 'Parley Bot v27.3 Patcher ready. Drop your .js file above to scan.');
+    })();
   </script>
 </body>
 </html>
