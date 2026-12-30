@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Parley Bot v27 Mega Patcher — 1-Shot Upload & Patch</title>
+  <title>Parley Bot v27.3 — Custom Button Panel 10–25x + Smart Role Buttons Patcher</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -15,17 +15,14 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            cyber: {
-              bg: '#070b14',
-              card: '#0f172a',
-              cyan: '#00d4ff',
-              sky: '#38bdf8',
-              ice: '#7dd3fc',
-              deep: '#06b6d4'
-            }
+            slatebg: '#0b1020',
+            cardbg: '#121a2e',
+            cardborder: '#1e2b4a',
+            accentcyan: '#00d4ff',
+            accentemerald: '#22c55e',
           }
         }
       }
@@ -33,2574 +30,1180 @@
   </script>
   <style>
     body {
-      background-color: #070b14;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(0, 212, 255, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.10), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.08), transparent 45%);
+      background-color: #0b1020;
       color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 212, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(34, 197, 94, 0.07) 0%, transparent 40%);
       min-height: 100vh;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      background: rgba(18, 26, 46, 0.92);
+      border: 1px solid #1e2b4a;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
     }
-    .cyber-gradient {
-      background: linear-gradient(135deg, #00d4ff 0%, #38bdf8 100%);
-    }
-    .cyber-gradient-text {
-      background: linear-gradient(135deg, #00d4ff 0%, #38bdf8 60%, #7dd3fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .drop-active {
+    .drop-zone-active {
       border-color: #00d4ff !important;
-      background: rgba(0, 212, 255, 0.09) !important;
-      box-shadow: 0 0 28px rgba(0, 212, 255, 0.25);
+      background: rgba(0, 212, 255, 0.08) !important;
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.18);
     }
-    ::-webkit-scrollbar {
+    .log-scroll::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
-    ::-webkit-scrollbar-track {
-      background: #070b14;
+    .log-scroll::-webkit-scrollbar-track {
+      background: #080c18;
+      border-radius: 6px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
+    .log-scroll::-webkit-scrollbar-thumb {
+      background: #1e2b4a;
+      border-radius: 6px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    .log-scroll::-webkit-scrollbar-thumb:hover {
+      background: #2f4370;
+    }
+    /* Custom toggle switch */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #00d4ff;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #00d4ff;
     }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Main Wrapper -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
 
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-      <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-3">
-          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-          Discord.js v14 • 1-Shot Idempotent Patcher
+    <header class="glass-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00d4ff] via-blue-500 to-[#22c55e]"></div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide bg-cyan-500/15 text-[#00d4ff] border border-cyan-500/30">
+              PARLEY BOT v27.3
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide bg-emerald-500/15 text-[#22c55e] border border-emerald-500/30">
+              DISCORD.JS v14 PATCHER
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Custom Button Panel 10–25x + Smart Role Buttons Patcher
+          </h1>
+          <p class="text-sm text-slate-400">
+            Safely upgrades <code class="font-mono text-cyan-300 bg-slate-900/80 px-1.5 py-0.5 rounded">index 27_2.js</code> with up to 25-button multi-row panels, automatic <code class="font-mono text-emerald-300">@Role</code> toggle buttons, V27 bug fixes, and optional 10-role <code class="font-mono text-slate-300">/rolemenu</code>.
+          </p>
         </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-          Parley Bot <span class="cyber-gradient-text">v27 Mega Patcher</span>
-        </h1>
-        <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-2xl">
-          Upload <code class="font-mono text-cyan-300 bg-slate-800/80 px-1.5 py-0.5 rounded">index 26.js</code>, inspect all 6 injection anchors live, validate syntax, and download your fully patched <code class="font-mono text-sky-300 bg-slate-800/80 px-1.5 py-0.5 rounded">index 27.js</code> in one click.
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="glass-card rounded-xl px-4 py-2.5 text-xs">
-          <div class="text-slate-400">Line Delta</div>
-          <div id="stat-delta" class="font-mono text-base font-bold text-cyan-300">+0 lines</div>
-        </div>
-        <div class="glass-card rounded-xl px-4 py-2.5 text-xs">
-          <div class="text-slate-400">Syntax Check</div>
-          <div id="stat-syntax" class="font-mono text-base font-bold text-slate-400">Pending</div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+          <button id="btnSaveHtml" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700 transition cursor-pointer">
+            <span>💾</span> Save Patcher HTML
+          </button>
+          <span class="text-[11px] font-mono text-slate-500">100% Client-Side • Zero Uploads</span>
         </div>
       </div>
     </header>
 
-    <!-- Main Grid -->
+    <!-- Main Grid: Upload + Scanner -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-      <!-- Left Column: Upload + Configuration + Actions -->
-      <div class="lg:col-span-7 flex flex-col gap-6">
-
-        <!-- Drag & Drop Upload Zone -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg cyber-gradient text-slate-950 flex items-center justify-center text-sm font-extrabold">1</span>
-              Upload Source Bot File
+      <!-- Left Column: File Upload & Idempotency Banner -->
+      <section class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#00d4ff]"></span>
+              1. Load Bot Source File
             </h2>
-            <button id="btn-clear-file" type="button" class="hidden text-xs font-medium text-slate-400 hover:text-rose-400 transition px-2.5 py-1 rounded-lg bg-slate-800/70 hover:bg-slate-800">
-              Clear File
+            <button id="btnClearFile" type="button" class="hidden text-xs text-slate-400 hover:text-rose-400 transition cursor-pointer">
+              Clear File ✕
             </button>
           </div>
 
-          <div id="drop-zone" class="relative border-2 border-dashed border-slate-700 hover:border-cyan-400/70 rounded-2xl p-6 sm:p-8 text-center transition-all cursor-pointer bg-slate-900/50">
-            <input id="file-input" type="file" accept=".js,text/javascript,application/javascript" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-            <div class="flex flex-col items-center justify-center gap-3 pointer-events-none">
-              <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-                </svg>
+          <!-- Drag & Drop Zone -->
+          <div id="dropZone"
+            class="relative border-2 border-dashed border-slate-700 hover:border-cyan-500/60 rounded-xl p-6 sm:p-8 text-center transition-all cursor-pointer bg-[#0b1020]/60 group">
+            <input id="fileInput" type="file" accept=".js,text/javascript,application/javascript" class="hidden" />
+            <div class="flex flex-col items-center justify-center space-y-2.5 pointer-events-none">
+              <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">
+                📄
               </div>
-              <div>
-                <p class="text-white font-semibold text-base">Drop <span class="text-cyan-300 font-mono">index 26.js</span> here or click to browse</p>
-                <p class="text-slate-400 text-xs mt-1">Accepts Discord.js v14 <code class="font-mono text-slate-300">.js</code> files • 100% client-side, never leaves your browser</p>
+              <div class="text-sm font-semibold text-slate-200">
+                Drag &amp; drop <span class="text-[#00d4ff] font-mono">index 27_2.js</span> here
               </div>
+              <p class="text-xs text-slate-400">
+                or click to browse your local <code class="font-mono text-slate-300">.js</code> file
+              </p>
             </div>
           </div>
 
-          <!-- Uploaded File Metadata Bar -->
-          <div id="file-meta" class="hidden mt-4 grid grid-cols-3 gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 text-xs">
-            <div>
-              <div class="text-slate-400">Filename</div>
-              <div id="meta-name" class="font-mono text-cyan-300 font-semibold truncate mt-0.5">—</div>
-            </div>
-            <div>
-              <div class="text-slate-400">File Size</div>
-              <div id="meta-size" class="font-mono text-white font-semibold mt-0.5">—</div>
-            </div>
-            <div>
-              <div class="text-slate-400">Line Count</div>
-              <div id="meta-lines" class="font-mono text-sky-300 font-semibold mt-0.5">—</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Configuration Bar -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6">
-          <h2 class="text-lg font-bold text-white flex items-center gap-2 mb-4">
-            <span class="w-7 h-7 rounded-lg cyber-gradient text-slate-950 flex items-center justify-center text-sm font-extrabold">2</span>
-            Patch Configuration
-          </h2>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Mine! Server ID -->
-            <div>
-              <label for="cfg-server-id" class="block text-xs font-semibold text-slate-300 mb-1.5">Mine! Server ID (Strict /botdm Gate)</label>
-              <input id="cfg-server-id" type="text" value="1360242735902363768" class="w-full font-mono text-sm bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white outline-none transition" />
-            </div>
-
-            <!-- Output Filename -->
-            <div>
-              <label for="cfg-filename" class="block text-xs font-semibold text-slate-300 mb-1.5">Output Filename</label>
-              <input id="cfg-filename" type="text" value="index 27.js" class="w-full font-mono text-sm bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white outline-none transition" />
-            </div>
-
-            <!-- Default Bot DM Embed Color -->
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Default Bot DM Embed Color</label>
-              <div class="flex flex-wrap items-center gap-2.5">
-                <input id="cfg-color-picker" type="color" value="#00D4FF" class="w-11 h-10 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer p-1" />
-                <input id="cfg-color-hex" type="text" value="#00D4FF" maxlength="7" class="w-28 font-mono text-sm uppercase bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-cyan-300 outline-none" />
-                <div class="flex flex-wrap items-center gap-1.5 ml-auto">
-                  <button type="button" data-swatch="#00D4FF" class="swatch-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-xs text-slate-200 transition">
-                    <span class="w-3 h-3 rounded-full" style="background:#00D4FF"></span> Cyan
-                  </button>
-                  <button type="button" data-swatch="#38BDF8" class="swatch-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-xs text-slate-200 transition">
-                    <span class="w-3 h-3 rounded-full" style="background:#38BDF8"></span> Sky Blue
-                  </button>
-                  <button type="button" data-swatch="#7DD3FC" class="swatch-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-300 text-xs text-slate-200 transition">
-                    <span class="w-3 h-3 rounded-full" style="background:#7DD3FC"></span> Ice Blue
-                  </button>
-                  <button type="button" data-swatch="#06B6D4" class="swatch-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-500 text-xs text-slate-200 transition">
-                    <span class="w-3 h-3 rounded-full" style="background:#06B6D4"></span> Deep Cyan
-                  </button>
-                </div>
+          <!-- Loaded File Info Bar -->
+          <div id="fileInfoBar" class="hidden rounded-xl bg-[#0b1020] border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-emerald-400 text-lg">✓</span>
+              <div class="min-w-0">
+                <div id="fileNameDisplay" class="text-sm font-mono font-semibold text-white truncate">index 27_2.js</div>
+                <div id="fileMetaDisplay" class="text-xs font-mono text-slate-400">0 KB • 0 lines</div>
               </div>
             </div>
-          </div>
-
-          <!-- Feature Module Toggles -->
-          <div class="mt-5 pt-4 border-t border-slate-800">
-            <div class="text-xs font-semibold text-slate-300 mb-3">V27 Feature Modules</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <div>
-                  <div class="text-sm font-semibold text-white">Custom Buttons Studio</div>
-                  <div class="text-[11px] text-slate-400 font-mono">/custombutton • 15 multi-actions</div>
-                </div>
-                <input id="mod-custombuttons" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
-              </label>
-
-              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <div>
-                  <div class="text-sm font-semibold text-white">Enchanted Ticket Management</div>
-                  <div class="text-[11px] text-slate-400 font-mono">/ticket • HTML transcripts & modals</div>
-                </div>
-                <input id="mod-tickets" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
-              </label>
-
-              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <div>
-                  <div class="text-sm font-semibold text-white">Mod DM Test</div>
-                  <div class="text-[11px] text-slate-400 font-mono">/moddmtest • Safe self-DM preview</div>
-                </div>
-                <input id="mod-moddmtest" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
-              </label>
-
-              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <div>
-                  <div class="text-sm font-semibold text-white">Mine! Server Bot DM</div>
-                  <div class="text-[11px] text-slate-400 font-mono">/botdm • Admin-locked rich DMs</div>
-                </div>
-                <input id="mod-botdm" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
-              </label>
-            </div>
-          </div>
-
-          <!-- Primary Action Buttons -->
-          <div class="mt-6 flex flex-col sm:flex-row gap-3">
-            <button id="btn-patch-download" type="button" disabled class="flex-1 cyber-gradient disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm sm:text-base py-3.5 px-5 rounded-xl shadow-lg shadow-cyan-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <span id="btn-patch-label">Patch &amp; Download index 27.js</span>
-            </button>
-            <button id="btn-copy-code" type="button" disabled class="sm:w-auto bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-cyan-300 border border-cyan-500/30 font-semibold text-sm py-3.5 px-5 rounded-xl transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              Copy Patched Code
-            </button>
-          </div>
-        </section>
-
-      </div>
-
-      <!-- Right Column: Live Anchor Diagnostics + Patch Log Console -->
-      <div class="lg:col-span-5 flex flex-col gap-6">
-
-        <!-- Live Anchor Diagnostics Panel -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg cyber-gradient text-slate-950 flex items-center justify-center text-sm font-extrabold">3</span>
-              Live Anchor Diagnostics
-            </h2>
-            <span id="anchor-summary-badge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-              Waiting for file
+            <span id="filePatchedBadge" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              ALREADY PATCHED
             </span>
           </div>
 
-          <div id="anchors-list" class="flex flex-col gap-2.5">
-            <!-- Populated dynamically -->
+          <!-- Already Patched Warning Banner -->
+          <div id="alreadyPatchedBanner" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <span class="text-amber-400 text-base mt-0.5">⚠️</span>
+              <div class="text-xs text-amber-200/90 leading-relaxed">
+                Marker <code class="font-mono text-amber-300">PARLEY_V27_3_PANEL25_PATCH</code> was detected in this file. It appears to be already patched.
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-amber-200 cursor-pointer pl-6">
+              <input id="chkForceRepatch" type="checkbox" class="rounded border-amber-500/50 bg-slate-900 text-amber-500 focus:ring-amber-500" />
+              <span>Force re-download / attempt re-patch anyway</span>
+            </label>
           </div>
-        </section>
+        </div>
 
-        <!-- Live Patch Log Console -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6 flex-1 flex flex-col min-h-[260px]">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-              Patch Log Console
-            </h2>
-            <button id="btn-clear-log" type="button" class="text-[11px] font-mono text-slate-400 hover:text-cyan-300 transition">Clear</button>
+        <!-- Syntax & Delta Stats -->
+        <div id="postPatchStats" class="hidden grid grid-cols-3 gap-2 pt-2">
+          <div class="rounded-xl bg-[#0b1020] border border-slate-800 p-2.5 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Line Delta</div>
+            <div id="statLineDelta" class="text-sm font-mono font-bold text-[#00d4ff] mt-0.5">+0</div>
           </div>
-          <div id="log-console" class="flex-1 bg-[#050810] border border-slate-800/90 rounded-xl p-3.5 font-mono text-xs text-slate-300 overflow-y-auto max-h-[320px] space-y-1.5">
-            <div class="text-slate-500">[READY] Parley Bot v27 Mega Patcher initialized. Drop index 26.js to inspect anchors.</div>
+          <div class="rounded-xl bg-[#0b1020] border border-slate-800 p-2.5 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Patched Size</div>
+            <div id="statFileSize" class="text-sm font-mono font-bold text-slate-200 mt-0.5">0 KB</div>
           </div>
-        </section>
+          <div class="rounded-xl bg-[#0b1020] border border-slate-800 p-2.5 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Syntax Check</div>
+            <div id="statSyntax" class="text-sm font-mono font-bold text-[#22c55e] mt-0.5">PASS</div>
+          </div>
+        </div>
+      </section>
 
-      </div>
+      <!-- Right Column: Live File Scanner -->
+      <section class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#22c55e]"></span>
+            2. Live Anchor Scanner
+          </h2>
+          <span id="scannerSummary" class="text-xs font-mono text-slate-400">Waiting for file...</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Anchor 1 -->
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">1. V27 Mega Patch Engine</div>
+              <div class="text-[11px] font-mono text-slate-500 truncate">PARLEY_V27_MEGA_PATCH_ENGINE_START</div>
+            </div>
+            <span id="badgeV27" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+              IDLE
+            </span>
+          </div>
+
+          <!-- Anchor 2 -->
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">2. /custombutton panel Handler</div>
+              <div class="text-[11px] font-mono text-slate-500 truncate">if (sub === 'panel') + button1..button5</div>
+            </div>
+            <span id="badgePanelHandler" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+              IDLE
+            </span>
+          </div>
+
+          <!-- Anchor 3 -->
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">3. /custombutton Slash Definition</div>
+              <div class="text-[11px] font-mono text-slate-500 truncate">setName('custombutton') + setName('panel')</div>
+            </div>
+            <span id="badgeSlashDef" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+              IDLE
+            </span>
+          </div>
+
+          <!-- Anchor 4 -->
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">4. V27 Execution Handler</div>
+              <div class="text-[11px] font-mono text-slate-500 truncate">v27ExecuteCustomButton</div>
+            </div>
+            <span id="badgeExecHandler" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+              IDLE
+            </span>
+          </div>
+
+          <!-- Anchor 5 -->
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1020]/80 border border-slate-800/90">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">5. /rolemenu Command &amp; Handler <span class="text-slate-500 font-normal">(Bonus)</span></div>
+              <div class="text-[11px] font-mono text-slate-500 truncate">setName('rolemenu') + role1..role5</div>
+            </div>
+            <span id="badgeRoleMenu" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+              IDLE
+            </span>
+          </div>
+        </div>
+      </section>
     </div>
+
+    <!-- Feature Toggles -->
+    <section class="glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#00d4ff]"></span>
+          3. Patch Modules &amp; Feature Toggles
+        </h2>
+        <span class="text-xs text-slate-400">All modules enabled by default</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Toggle 1 -->
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
+          <input id="optPanel25" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-semibold text-white">10 Direct Button Slots + Up to 25 Buttons (<code class="font-mono text-cyan-300">more_buttons</code>)</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Adds <code class="font-mono text-slate-300">button6</code>–<code class="font-mono text-slate-300">button10</code>, <code class="font-mono text-slate-300">more_buttons</code>, <code class="font-mono text-slate-300">button_style</code>, <code class="font-mono text-slate-300">buttons_per_row</code> (1–5), <code class="font-mono text-slate-300">footer</code>, and <code class="font-mono text-slate-300">thumbnail</code> to <code class="font-mono text-slate-300">/custombutton panel</code>.
+            </p>
+          </div>
+        </label>
+
+        <!-- Toggle 2 -->
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
+          <input id="optSmartRole" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-semibold text-white">Smart <code class="font-mono text-emerald-300">@Role</code> Auto-Conversion</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Accepts <code class="font-mono text-slate-300">&lt;@&amp;roleId&gt;</code>, raw role IDs, <code class="font-mono text-slate-300">btn_...</code> IDs, or exact labels. Auto-creates/reuses persistent <code class="font-mono text-slate-300">toggle_roles</code> buttons in <code class="font-mono text-slate-300">g.customButtons</code> with leading emoji extraction.
+            </p>
+          </div>
+        </label>
+
+        <!-- Toggle 3 -->
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
+          <input id="optMultiRow" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-semibold text-white">Multi-Row ActionRow Grid &amp; Clear Diagnostics</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Chunks up to 25 buttons into up to 5 <code class="font-mono text-slate-300">ActionRowBuilder</code> rows (respecting <code class="font-mono text-slate-300">buttons_per_row</code> 1–5) and reports skipped/invalid entries clearly in the ephemeral reply.
+            </p>
+          </div>
+        </label>
+
+        <!-- Toggle 4 -->
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
+          <input id="optBugFixes" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#00d4ff] focus:ring-[#00d4ff]" />
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-semibold text-white">V27 Button Bug Fixes (<code class="font-mono text-cyan-300">v27ExecuteCustomButton</code>)</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Fixes <code class="font-mono text-slate-300">checkRoleAssignable(interaction.guild, null, role)</code> with <code class="font-mono text-slate-300">.ok</code> hierarchy reporting, and fixes <code class="font-mono text-slate-300">ensureUserXP(g, userId)</code> guildData argument.
+            </p>
+          </div>
+        </label>
+
+        <!-- Toggle 5 -->
+        <label class="md:col-span-2 flex items-start gap-3 p-3.5 rounded-xl bg-[#0b1020]/70 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer">
+          <input id="optRoleMenu10" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-[#22c55e] focus:ring-[#22c55e]" />
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-semibold text-white">Bonus: Upgrade <code class="font-mono text-emerald-300">/rolemenu</code> to 10 Roles (2 Rows)</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Expands <code class="font-mono text-slate-300">/rolemenu</code> from <code class="font-mono text-slate-300">role1</code>–<code class="font-mono text-slate-300">role5</code> to <code class="font-mono text-slate-300">role1</code>–<code class="font-mono text-slate-300">role10</code> across up to 2 <code class="font-mono text-slate-300">ActionRowBuilder</code> rows (5 buttons per row) when detected.
+            </p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Action Buttons -->
+    <section class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <button id="btnApplyPatch" type="button" disabled
+        class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-[#00d4ff] to-[#22c55e] hover:brightness-110 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition shadow-lg shadow-cyan-500/15 cursor-pointer">
+        <span>⚡</span> Apply Patch &amp; Download Patched JS
+      </button>
+
+      <button id="btnCopySummary" type="button" disabled
+        class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-200 bg-[#121a2e] hover:bg-slate-800 border border-[#1e2b4a] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+        <span>📋</span> Copy Patch Summary
+      </button>
+    </section>
+
+    <!-- Detailed Patch Log -->
+    <section class="glass-card rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          4. Patch Diagnostics &amp; Execution Log
+        </h2>
+        <button id="btnClearLog" type="button" class="text-xs font-mono text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          Clear Log
+        </button>
+      </div>
+      <div id="logBox"
+        class="log-scroll h-64 sm:h-72 overflow-y-auto rounded-xl bg-[#070b15] border border-slate-800/90 p-4 font-mono text-xs leading-relaxed space-y-1.5 text-slate-300">
+        <div class="text-slate-500">[READY] Parley Bot v27.3 Patcher initialized. Drop your index 27_2.js file above to begin scanning.</div>
+      </div>
+    </section>
+
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- INJECTION TEMPLATE: V27 MEGA ENGINE (text/plain avoids JS escaping!)  -->
-  <!-- ===================================================================== -->
-  <script type="text/plain" id="tpl-v27-engine">
-// === PARLEY_V27_MEGA_PATCH_ENGINE_START ===
-// Parley Bot v27 Mega Engine — Custom Buttons Studio, Enchanted Tickets, Mod DM Test & Mine! Server Bot DM
-const PARLEY_V27_CONFIG = {
-  mineServerId: '__MINE_SERVER_ID__',
-  defaultBotDmColor: '__DEFAULT_BOTDM_COLOR__',
-  enableCustomButtons: __ENABLE_CUSTOM_BUTTONS__,
-  enableTickets: __ENABLE_TICKETS__,
-  enableModDmTest: __ENABLE_MODDMTEST__,
-  enableBotDm: __ENABLE_BOTDM__
-};
-
-const PARLEY_V27_COLOR_PRESETS = {
-  cyan: '#00D4FF',
-  lightblue: '#38BDF8',
-  sky: '#7DD3FC',
-  teal: '#06B6D4',
-  green: '#22C55E',
-  gold: '#F59E0B',
-  red: '#EF4444',
-  purple: '#A855F7',
-  blurple: '#5865F2'
-};
-
-function v27ResolveColor(input, fallback = PARLEY_V27_CONFIG.defaultBotDmColor) {
-  if (!input || typeof input !== 'string') return parseColor(fallback);
-  const key = input.trim().toLowerCase().replace(/[^a-z0-9#]/g, '');
-  if (PARLEY_V27_COLOR_PRESETS[key]) return parseColor(PARLEY_V27_COLOR_PRESETS[key]);
-  return parseColor(input.trim()) ?? parseColor(fallback);
-}
-
-function v27ResolveIconUrl(input, guild, targetUser) {
-  if (!input || typeof input !== 'string') return null;
-  const val = input.trim().toLowerCase();
-  if (val === 'server') return guild?.iconURL({ size: 256 }) || null;
-  if (val === 'bot') return client.user?.displayAvatarURL({ size: 256 }) || null;
-  if (val === 'target') return targetUser?.displayAvatarURL({ size: 256 }) || null;
-  if (/^https?:\/\//i.test(input.trim())) return input.trim();
-  return null;
-}
-
-function v27EscapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function v27EnsureData(guildId) {
-  const g = ensureGuild(guildId);
-  let dirty = false;
-  if (!g.customButtons || typeof g.customButtons !== 'object') {
-    g.customButtons = {};
-    dirty = true;
-  }
-  if (!g.tickets || typeof g.tickets !== 'object') {
-    g.tickets = {
-      config: {
-        categoryId: null,
-        staffRoleIds: [],
-        logChannelId: null,
-        transcriptChannelId: null,
-        maxOpen: 2,
-        namingFormat: 'ticket-{num}-{user}',
-        welcomeMessage: 'Welcome {user}! Staff will be with you shortly. Please describe your request clearly.'
-      },
-      counter: 0,
-      categories: [
-        { id: 'general', emoji: '🎫', label: 'General Support', description: 'Questions, help & general inquiries', pingRoleId: null },
-        { id: 'report', emoji: '🚨', label: 'Member Report', description: 'Report rule-breakers or issues', pingRoleId: null },
-        { id: 'appeal', emoji: '🔨', label: 'Ban / Mute Appeal', description: 'Appeal a moderation action', pingRoleId: null },
-        { id: 'partner', emoji: '🤝', label: 'Partnership', description: 'Server partnerships & collabs', pingRoleId: null },
-        { id: 'vip', emoji: '💎', label: 'VIP / Rewards', description: 'Claim perks, roles or rewards', pingRoleId: null }
-      ],
-      active: {},
-      closed: [],
-      staffStats: {}
-    };
-    dirty = true;
-  }
-  if (!Array.isArray(g.botDmLogs)) {
-    g.botDmLogs = [];
-    dirty = true;
-  }
-  if (dirty) saveDB(db);
-  return g;
-}
-
-function v27ApplyTemplate(tpl, ctx) {
-  return String(tpl || '')
-    .replace(/\\n/g, '\n')
-    .replace(/\{user\}/gi, ctx.userMention || '')
-    .replace(/\{username\}/gi, ctx.username || '')
-    .replace(/\{server\}/gi, ctx.serverName || '')
-    .replace(/\{channel\}/gi, ctx.channelMention || '')
-    .replace(/\{label\}/gi, ctx.label || '')
-    .replace(/\{uses\}/gi, String(ctx.uses ?? 0));
-}
-
-// =========================================================================
-// FEATURE 1: MULTIFUNCTIONAL CUSTOM BUTTONS STUDIO (/custombutton)
-// =========================================================================
-const V27_CB_FUNCTIONS = [
-  { value: 'give_roles', label: 'Give Selected Role(s)', emoji: '➕', desc: 'Assign target role(s) to clicker' },
-  { value: 'remove_roles', label: 'Remove Selected Role(s)', emoji: '➖', desc: 'Remove target role(s) from clicker' },
-  { value: 'toggle_roles', label: 'Toggle Selected Role(s)', emoji: '🔄', desc: 'Add if missing, remove if present' },
-  { value: 'nav_link', label: 'Navigate to External Link', emoji: '🔗', desc: 'Send clickable external URL button' },
-  { value: 'nav_channel', label: 'Navigate to Channel / Message', emoji: '📍', desc: 'Send jump URL & channel mention' },
-  { value: 'add_xp', label: 'Add XP (+ Level Up Check)', emoji: '✨', desc: 'Award XP via awardXP & sendEnhancedLevelUp' },
-  { value: 'add_coins', label: 'Add Economy Coins', emoji: '🪙', desc: 'Add coins to clicker economy balance' },
-  { value: 'add_rep', label: 'Add Reputation Points', emoji: '🌟', desc: 'Add reputation points to clicker' },
-  { value: 'dm_clicker', label: 'DM the Clicker', emoji: '📩', desc: 'Send DM template to user who clicked' },
-  { value: 'dm_sender', label: 'DM the Button Creator', emoji: '👤', desc: 'Notify button creator via DM' },
-  { value: 'dm_roles', label: 'DM Target Role Members (max 25)', emoji: '📣', desc: 'DM members with target role(s)' },
-  { value: 'dm_users', label: 'DM Specific Target User(s)', emoji: '🎯', desc: 'DM selected target user(s)' },
-  { value: 'send_channel_msg', label: 'Send Channel Log/Announcement', emoji: '📢', desc: 'Post message to target channel' },
-  { value: 'open_ticket', label: 'Open Enchanted Support Ticket', emoji: '🎫', desc: 'Create a ticket for the clicker' },
-  { value: 'custom_embed_reply', label: 'Custom Rich Embed Reply', emoji: '🎨', desc: 'Reply with styled custom embed' }
-];
-
-const V27_BUTTON_STYLE_MAP = {
-  Primary: ButtonStyle.Primary,
-  Secondary: ButtonStyle.Secondary,
-  Success: ButtonStyle.Success,
-  Danger: ButtonStyle.Danger,
-  Link: ButtonStyle.Link
-};
-
-function v27BuildCustomButtonComponent(btn) {
-  const b = new ButtonBuilder().setLabel((btn.label || 'Click Me').slice(0, 80));
-  if (btn.emoji) {
-    try { b.setEmoji(btn.emoji); } catch {}
-  }
-  const styleEnum = V27_BUTTON_STYLE_MAP[btn.style] || ButtonStyle.Primary;
-  if (styleEnum === ButtonStyle.Link && btn.url && /^https?:\/\//i.test(btn.url)) {
-    b.setStyle(ButtonStyle.Link).setURL(btn.url);
-  } else {
-    b.setStyle(styleEnum === ButtonStyle.Link ? ButtonStyle.Primary : styleEnum)
-     .setCustomId(`cb_exec_${btn.id}`);
-  }
-  return b;
-}
-
-function v27BuildStudioPayload(btn, tab = 'functions') {
-  const fnNames = (btn.functions || []).map(f => {
-    const found = V27_CB_FUNCTIONS.find(x => x.value === f);
-    return found ? `${found.emoji} ${found.label}` : f;
-  });
-
-  const embed = new EmbedBuilder()
-    .setColor(v27ResolveColor(btn.panelColor || '#00D4FF'))
-    .setTitle(`🎛️ Custom Button Studio — ${btn.label}`)
-    .setDescription(
-      `ID: \`${btn.id}\` • Style: **${btn.style}** • Tab: **${tab.toUpperCase()}**\n` +
-      `Configure 1 or multiple functions, access rules, targets, and values, then click **Publish / Attach Live**.`
-    )
-    .addFields(
-      { name: `⚡ Active Functions (${fnNames.length})`, value: fnNames.length ? fnNames.join('\n').slice(0, 1024) : '*None selected yet*', inline: false },
-      {
-        name: '🛡️ Access Control',
-        value:
-          `Req Roles (${btn.reqRoleMode || 'ANY'}): ${btn.reqRoles?.length ? btn.reqRoles.map(r => `<@&${r}>`).join(', ') : 'None'}\n` +
-          `Allowed Users: ${btn.allowedUsers?.length ? btn.allowedUsers.map(u => `<@${u}>`).join(', ') : 'Everyone'}\n` +
-          `Blacklisted Roles: ${btn.blacklistRoles?.length ? btn.blacklistRoles.map(r => `<@&${r}>`).join(', ') : 'None'}`,
-        inline: true
-      },
-      {
-        name: '🎯 Targets & Values',
-        value:
-          `Target Roles: ${btn.targetRoles?.length ? btn.targetRoles.map(r => `<@&${r}>`).join(', ') : 'None'}\n` +
-          `Target Users: ${btn.targetUsers?.length ? btn.targetUsers.map(u => `<@${u}>`).join(', ') : 'None'}\n` +
-          `Target Channel: ${btn.targetChannelId ? `<#${btn.targetChannelId}>` : 'None'}\n` +
-          `Rewards: XP \`${btn.xpAmount || 0}\` • Coins \`${btn.coinsAmount || 0}\` • Rep \`${btn.repAmount || 0}\`\n` +
-          `Cooldown: \`${btn.cooldownSeconds || 0}s\` • Max Uses: \`${btn.maxUsesPerUser || '∞'}\``,
-        inline: true
-      }
-    )
-    .setFooter({ text: 'Parley v27 Multifunctional Button Studio' });
-
-  const rows = [];
-
-  // Row 1: Navigation Tabs + Modal + Publish
-  rows.push(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`cb_studio_tab_${btn.id}_functions`).setLabel('⚡ Functions').setStyle(tab === 'functions' ? ButtonStyle.Primary : ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`cb_studio_tab_${btn.id}_access`).setLabel('🛡️ Access').setStyle(tab === 'access' ? ButtonStyle.Primary : ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`cb_studio_tab_${btn.id}_targets`).setLabel('🎯 Targets').setStyle(tab === 'targets' ? ButtonStyle.Primary : ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`cb_studio_modal_${btn.id}`).setLabel('📝 Values & Text').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`cb_studio_publish_${btn.id}`).setLabel('🚀 Publish / Attach').setStyle(ButtonStyle.Success)
-    )
-  );
-
-  if (tab === 'functions') {
-    const fnMenu = new StringSelectMenuBuilder()
-      .setCustomId(`cb_studio_fn_${btn.id}`)
-      .setPlaceholder('Select 1 or MULTIPLE functions to run on click...')
-      .setMinValues(1)
-      .setMaxValues(Math.min(12, V27_CB_FUNCTIONS.length))
-      .addOptions(
-        V27_CB_FUNCTIONS.map(f =>
-          new StringSelectMenuOptionBuilder()
-            .setLabel(f.label)
-            .setValue(f.value)
-            .setDescription(f.desc)
-            .setEmoji(f.emoji)
-            .setDefault((btn.functions || []).includes(f.value))
-        )
-      );
-    rows.push(new ActionRowBuilder().addComponents(fnMenu));
-  } else if (tab === 'access') {
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new RoleSelectMenuBuilder()
-          .setCustomId(`cb_studio_reqroles_${btn.id}`)
-          .setPlaceholder('Required Roles (1 or multiple)')
-          .setMinValues(1)
-          .setMaxValues(25)
-      )
-    );
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new UserSelectMenuBuilder()
-          .setCustomId(`cb_studio_allowusers_${btn.id}`)
-          .setPlaceholder('Allowed / Required Users (1 or multiple)')
-          .setMinValues(1)
-          .setMaxValues(25)
-      )
-    );
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new RoleSelectMenuBuilder()
-          .setCustomId(`cb_studio_blroles_${btn.id}`)
-          .setPlaceholder('Blacklisted Roles (blocks users with these roles)')
-          .setMinValues(1)
-          .setMaxValues(25)
-      )
-    );
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`cb_studio_reqmode_${btn.id}`)
-          .setLabel(`Req Role Mode: ${btn.reqRoleMode || 'ANY'}`)
-          .setStyle(ButtonStyle.Primary),
-        new ButtonBuilder()
-          .setCustomId(`cb_studio_clearreq_${btn.id}`)
-          .setLabel('🧹 Clear Requirements')
-          .setStyle(ButtonStyle.Danger)
-      )
-    );
-  } else if (tab === 'targets') {
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new RoleSelectMenuBuilder()
-          .setCustomId(`cb_studio_tgroles_${btn.id}`)
-          .setPlaceholder('Target Roles (Give / Remove / Toggle / DM)')
-          .setMinValues(1)
-          .setMaxValues(25)
-      )
-    );
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new UserSelectMenuBuilder()
-          .setCustomId(`cb_studio_tgusers_${btn.id}`)
-          .setPlaceholder('Target Users (for DM Target Users)')
-          .setMinValues(1)
-          .setMaxValues(25)
-      )
-    );
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new ChannelSelectMenuBuilder()
-          .setCustomId(`cb_studio_tgchan_${btn.id}`)
-          .setPlaceholder('Target Channel (Navigate / Send Log)')
-          .setMinValues(1)
-          .setMaxValues(1)
-      )
-    );
-  }
-
-  return { embeds: [embed], components: rows };
-}
-
-async function v27ExecuteCustomButton(interaction, btnId) {
-  const g = v27EnsureData(interaction.guildId);
-  const btn = g.customButtons[btnId];
-  if (!btn) {
-    return interaction.reply({ content: '❌ This custom button no longer exists.', flags: MessageFlags.Ephemeral });
-  }
-
-  const member = interaction.member;
-  const userId = interaction.user.id;
-  const now = Date.now();
-
-  // 1. Access Control Checks
-  if (btn.blacklistRoles?.length && member?.roles?.cache) {
-    const blocked = btn.blacklistRoles.find(r => member.roles.cache.has(r));
-    if (blocked) {
-      return interaction.reply({ content: `⛔ You are not allowed to use this button (blacklisted role <@&${blocked}>).`, flags: MessageFlags.Ephemeral });
-    }
-  }
-  if (btn.allowedUsers?.length && !btn.allowedUsers.includes(userId)) {
-    return interaction.reply({ content: '⛔ This button is restricted to specific authorized users.', flags: MessageFlags.Ephemeral });
-  }
-  if (btn.reqRoles?.length && member?.roles?.cache) {
-    const mode = btn.reqRoleMode || 'ANY';
-    const ok = mode === 'ALL'
-      ? btn.reqRoles.every(r => member.roles.cache.has(r))
-      : btn.reqRoles.some(r => member.roles.cache.has(r));
-    if (!ok) {
-      return interaction.reply({
-        content: `⛔ You need ${mode === 'ALL' ? 'ALL of' : 'at least ONE of'} these roles: ${btn.reqRoles.map(r => `<@&${r}>`).join(', ')}`,
-        flags: MessageFlags.Ephemeral
-      });
-    }
-  }
-
-  // 2. Cooldown & Max Uses
-  if (!btn.userUses) btn.userUses = {};
-  if (!btn.userCooldowns) btn.userCooldowns = {};
-  const usesSoFar = btn.userUses[userId] || 0;
-  if (btn.maxUsesPerUser > 0 && usesSoFar >= btn.maxUsesPerUser) {
-    return interaction.reply({ content: `⏳ You have reached the maximum uses (\`${btn.maxUsesPerUser}\`) for this button.`, flags: MessageFlags.Ephemeral });
-  }
-  if (btn.cooldownSeconds > 0 && btn.userCooldowns[userId]) {
-    const remMs = btn.userCooldowns[userId] + btn.cooldownSeconds * 1000 - now;
-    if (remMs > 0) {
-      return interaction.reply({ content: `⏳ Please wait **${Math.ceil(remMs / 1000)}s** before clicking this button again.`, flags: MessageFlags.Ephemeral });
-    }
-  }
-
-  await interaction.deferReply({ flags: btn.ephemeralReply === false ? undefined : MessageFlags.Ephemeral });
-
-  btn.userUses[userId] = usesSoFar + 1;
-  btn.userCooldowns[userId] = now;
-  btn.totalClicks = (btn.totalClicks || 0) + 1;
-  saveDB(db);
-
-  const tplCtx = {
-    userMention: `<@${userId}>`,
-    username: interaction.user.username,
-    serverName: interaction.guild?.name || 'Server',
-    channelMention: `<#${interaction.channelId}>`,
-    label: btn.label,
-    uses: btn.userUses[userId]
-  };
-
-  const results = [];
-  const extraComponents = [];
-  const fns = btn.functions || [];
-
-  // Role Actions
-  if ((fns.includes('give_roles') || fns.includes('remove_roles') || fns.includes('toggle_roles')) && btn.targetRoles?.length && member?.roles) {
-    const added = [];
-    const removed = [];
-    for (const roleId of btn.targetRoles) {
-      const role = interaction.guild.roles.cache.get(roleId);
-      if (!role) continue;
-      if (typeof checkRoleAssignable === 'function' && !checkRoleAssignable(interaction.guild, role)) continue;
-      const hasRole = member.roles.cache.has(roleId);
-      try {
-        if (fns.includes('toggle_roles')) {
-          if (hasRole) { await member.roles.remove(roleId); removed.push(`<@&${roleId}>`); }
-          else { await member.roles.add(roleId); added.push(`<@&${roleId}>`); }
-        } else {
-          if (fns.includes('give_roles') && !hasRole) { await member.roles.add(roleId); added.push(`<@&${roleId}>`); }
-          if (fns.includes('remove_roles') && hasRole) { await member.roles.remove(roleId); removed.push(`<@&${roleId}>`); }
-        }
-      } catch {}
-    }
-    if (added.length) results.push(`➕ Added roles: ${added.join(', ')}`);
-    if (removed.length) results.push(`➖ Removed roles: ${removed.join(', ')}`);
-  }
-
-  // Navigation Link
-  if (fns.includes('nav_link') && btn.url && /^https?:\/\//i.test(btn.url)) {
-    extraComponents.push(new ButtonBuilder().setLabel('🔗 Open Link').setStyle(ButtonStyle.Link).setURL(btn.url));
-    results.push(`🔗 Link ready below.`);
-  }
-
-  // Navigation Channel / Message
-  if (fns.includes('nav_channel')) {
-    const jumpUrl = btn.jumpUrl && /^https?:\/\//i.test(btn.jumpUrl)
-      ? btn.jumpUrl
-      : (btn.targetChannelId ? `https://discord.com/channels/${interaction.guildId}/${btn.targetChannelId}` : null);
-    if (jumpUrl) {
-      extraComponents.push(new ButtonBuilder().setLabel('📍 Go to Destination').setStyle(ButtonStyle.Link).setURL(jumpUrl));
-      results.push(`📍 Navigate to ${btn.targetChannelId ? `<#${btn.targetChannelId}>` : 'destination'} below.`);
-    }
-  }
-
-  // XP / Coins / Rep
-  if (fns.includes('add_xp') && (btn.xpAmount || 0) > 0) {
-    try {
-      const xpRes = awardXP(interaction.guildId, userId, btn.xpAmount);
-      results.push(`✨ Earned **+${btn.xpAmount} XP**!`);
-      if (xpRes?.leveledUp && typeof sendEnhancedLevelUp === 'function') {
-        await sendEnhancedLevelUp(interaction.channel, member, xpRes.newLevel, xpRes.oldLevel).catch(() => {});
-      }
-    } catch {}
-  }
-  if (fns.includes('add_coins') && (btn.coinsAmount || 0) > 0) {
-    const u = ensureUserXP(interaction.guildId, userId);
-    u.coins = (u.coins || 0) + btn.coinsAmount;
-    saveDB(db);
-    results.push(`🪙 Earned **+${btn.coinsAmount} Coins**!`);
-  }
-  if (fns.includes('add_rep') && (btn.repAmount || 0) > 0) {
-    const u = ensureUserXP(interaction.guildId, userId);
-    u.rep = (u.rep || 0) + btn.repAmount;
-    saveDB(db);
-    results.push(`🌟 Earned **+${btn.repAmount} Reputation**!`);
-  }
-
-  // DM Actions
-  const dmBody = v27ApplyTemplate(btn.dmTemplate || 'Hello {user}! You clicked **{label}** in **{server}**.', tplCtx);
-  if (fns.includes('dm_clicker')) {
-    try { await interaction.user.send(dmBody); results.push('📩 Sent you a DM!'); }
-    catch { results.push('⚠️ Could not DM you (DMs closed).'); }
-  }
-  if (fns.includes('dm_sender') && btn.creatorId) {
-    try {
-      const creator = await client.users.fetch(btn.creatorId);
-      await creator.send(`👤 **${interaction.user.tag}** clicked your button **${btn.label}** in **${interaction.guild.name}**.\n${dmBody}`);
-      results.push('👤 Notified button creator.');
-    } catch {}
-  }
-  if (fns.includes('dm_users') && btn.targetUsers?.length) {
-    let sent = 0;
-    for (const tid of btn.targetUsers.slice(0, 10)) {
-      try {
-        const u = await client.users.fetch(tid);
-        await u.send(dmBody);
-        sent++;
-      } catch {}
-    }
-    results.push(`🎯 Sent DM to ${sent} target user(s).`);
-  }
-  if (fns.includes('dm_roles') && btn.targetRoles?.length) {
-    const seen = new Set();
-    let sent = 0;
-    for (const rid of btn.targetRoles) {
-      const role = interaction.guild.roles.cache.get(rid);
-      if (!role) continue;
-      for (const [, m] of role.members) {
-        if (m.user.bot || seen.has(m.id) || seen.size >= 25) continue;
-        seen.add(m.id);
-        try { await m.send(dmBody); sent++; } catch {}
-      }
-    }
-    results.push(`📣 Sent DM to ${sent} role member(s) (max 25).`);
-  }
-
-  // Send Channel Log / Announcement
-  if (fns.includes('send_channel_msg') && btn.targetChannelId) {
-    const ch = interaction.guild.channels.cache.get(btn.targetChannelId);
-    if (ch?.isTextBased()) {
-      await ch.send({ content: v27ApplyTemplate(btn.customReply || '📢 {user} clicked **{label}** in {channel}!', tplCtx) }).catch(() => {});
-      results.push(`📢 Posted log to <#${btn.targetChannelId}>.`);
-    }
-  }
-
-  // Open Enchanted Ticket
-  if (fns.includes('open_ticket') && PARLEY_V27_CONFIG.enableTickets) {
-    const ticketRes = await v27CreateTicketChannel(interaction.guild, interaction.user, 'general', `Button: ${btn.label}`, `Opened via custom button **${btn.label}**`);
-    results.push(ticketRes.ok ? `🎫 Ticket created: <#${ticketRes.channel.id}>` : `⚠️ ${ticketRes.error}`);
-  }
-
-  const replyRows = extraComponents.length ? [new ActionRowBuilder().addComponents(extraComponents.slice(0, 5))] : [];
-
-  if (fns.includes('custom_embed_reply')) {
-    const customEmbed = new EmbedBuilder()
-      .setColor(v27ResolveColor(btn.panelColor || '#00D4FF'))
-      .setTitle(btn.panelTitle || btn.label)
-      .setDescription(v27ApplyTemplate(btn.customReply || results.join('\n') || '✅ Action completed!', tplCtx))
-      .setTimestamp();
-    if (results.length && btn.customReply) {
-      customEmbed.addFields({ name: 'Actions Executed', value: results.join('\n').slice(0, 1024) });
-    }
-    return interaction.editReply({ embeds: [customEmbed], components: replyRows });
-  }
-
-  return interaction.editReply({
-    content: results.length ? results.join('\n') : (btn.customReply ? v27ApplyTemplate(btn.customReply, tplCtx) : '✅ Button action completed!'),
-    components: replyRows
-  });
-}
-
-// =========================================================================
-// FEATURE 2: ENCHANTED TICKET MANAGEMENT (/ticket)
-// =========================================================================
-const V27_PRIORITY_META = {
-  low: { emoji: '🟢', label: 'Low', color: '#22C55E' },
-  medium: { emoji: '🟡', label: 'Medium', color: '#EAB308' },
-  high: { emoji: '🟠', label: 'High', color: '#F97316' },
-  urgent: { emoji: '🔴', label: 'Urgent', color: '#EF4444' }
-};
-
-function v27IsTicketStaff(member, g) {
-  if (!member) return false;
-  if (isMod(member)) return true;
-  const staffRoles = g.tickets?.config?.staffRoleIds || [];
-  return staffRoles.some(rid => member.roles.cache.has(rid));
-}
-
-async function v27GenerateHtmlTranscript(channel, ticketData) {
-  const fetched = await channel.messages.fetch({ limit: 100 }).catch(() => null);
-  const msgs = fetched ? Array.from(fetched.values()).reverse() : [];
-  if (msgs.length === 100) {
-    const older = await channel.messages.fetch({ limit: 100, before: msgs[0].id }).catch(() => null);
-    if (older) msgs.unshift(...Array.from(older.values()).reverse());
-  }
-
-  const rowsHtml = msgs.map(m => {
-    const time = new Date(m.createdTimestamp).toLocaleString();
-    const content = v27EscapeHtml(m.content || (m.embeds.length ? '[Embed Message]' : '[Attachment]')).replace(/\n/g, '<br>');
-    const att = m.attachments.size ? `<div style="margin-top:4px;font-size:12px;color:#38bdf8;">Attachments: ${Array.from(m.attachments.values()).map(a => v27EscapeHtml(a.url)).join(', ')}</div>` : '';
-    return `<div style="padding:10px 14px;border-bottom:1px solid #1e293b;">
-      <div style="font-size:13px;"><strong style="color:#00d4ff;">${v27EscapeHtml(m.author?.tag || 'Unknown')}</strong> <span style="color:#64748b;font-size:11px;margin-left:8px;">${v27EscapeHtml(time)}</span></div>
-      <div style="margin-top:4px;color:#e2e8f0;font-size:14px;line-height:1.45;">${content}${att}</div>
-    </div>`;
-  }).join('');
-
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ticket #${ticketData.num} Transcript</title></head>
-  <body style="margin:0;padding:24px;background:#070b14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
-    <div style="max-width:860px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:14px;overflow:hidden;">
-      <div style="padding:20px 24px;background:linear-gradient(135deg,#00d4ff,#38bdf8);color:#070b14;">
-        <h1 style="margin:0;font-size:20px;">🎫 Ticket #${ticketData.num} — ${v27EscapeHtml(ticketData.subject || 'Support Ticket')}</h1>
-        <div style="font-size:13px;margin-top:4px;">Owner: ${v27EscapeHtml(ticketData.ownerTag || ticketData.ownerId)} • Category: ${v27EscapeHtml(ticketData.categoryLabel || 'General')} • Messages: ${msgs.length}</div>
-      </div>
-      <div>${rowsHtml || '<div style="padding:20px;color:#64748b;">No messages recorded.</div>'}</div>
-    </div>
-  </body></html>`;
-
-  return new AttachmentBuilder(Buffer.from(html, 'utf8'), { name: `ticket-${ticketData.num}-transcript.html` });
-}
-
-async function v27CreateTicketChannel(guild, user, categoryId, subject, details) {
-  const g = v27EnsureData(guild.id);
-  const t = g.tickets;
-  const openForUser = Object.values(t.active).filter(x => x.ownerId === user.id && x.status === 'open');
-  if (openForUser.length >= (t.config.maxOpen || 2)) {
-    return { ok: false, error: `You already have **${openForUser.length}** open ticket(s). Maximum allowed is **${t.config.maxOpen || 2}**.` };
-  }
-
-  const cat = t.categories.find(c => c.id === categoryId) || t.categories[0] || { id: 'general', emoji: '🎫', label: 'General Support', pingRoleId: null };
-  t.counter = (t.counter || 0) + 1;
-  const num = String(t.counter).padStart(4, '0');
-  const safeUser = user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'user';
-  const chName = (t.config.namingFormat || 'ticket-{num}-{user}')
-    .replace(/\{num\}/gi, num)
-    .replace(/\{user\}/gi, safeUser)
-    .slice(0, 90);
-
-  const overwrites = [
-    { id: guild.roles.everyone.id, deny: [PermissionsBitField.Flags.ViewChannel] },
-    { id: user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory, PermissionsBitField.Flags.AttachFiles] },
-    { id: client.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ManageChannels, PermissionsBitField.Flags.ReadMessageHistory] }
-  ];
-
-  const pingMentions = [];
-  for (const rid of (t.config.staffRoleIds || [])) {
-    if (guild.roles.cache.has(rid)) {
-      overwrites.push({ id: rid, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory] });
-      pingMentions.push(`<@&${rid}>`);
-    }
-  }
-  if (cat.pingRoleId && guild.roles.cache.has(cat.pingRoleId)) {
-    overwrites.push({ id: cat.pingRoleId, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory] });
-    if (!pingMentions.includes(`<@&${cat.pingRoleId}>`)) pingMentions.push(`<@&${cat.pingRoleId}>`);
-  }
-
-  let channel;
-  try {
-    channel = await guild.channels.create({
-      name: chName,
-      type: ChannelType.GuildText,
-      parent: t.config.categoryId && guild.channels.cache.has(t.config.categoryId) ? t.config.categoryId : null,
-      topic: `Ticket #${num} | Owner: ${user.tag} (${user.id}) | Category: ${cat.label} | Priority: Medium`,
-      permissionOverwrites: overwrites
-    });
-  } catch (err) {
-    return { ok: false, error: `Failed to create ticket channel: ${err.message}` };
-  }
-
-  const ticketData = {
-    channelId: channel.id,
-    num,
-    ownerId: user.id,
-    ownerTag: user.tag,
-    categoryId: cat.id,
-    categoryLabel: `${cat.emoji} ${cat.label}`,
-    subject: subject || 'Support Request',
-    details: details || 'No additional details provided.',
-    priority: 'medium',
-    claimedBy: null,
-    status: 'open',
-    createdAt: Date.now()
-  };
-
-  t.active[channel.id] = ticketData;
-  saveDB(db);
-
-  const welcomeEmbed = new EmbedBuilder()
-    .setColor(parseColor('#00D4FF'))
-    .setTitle(`${cat.emoji} Ticket #${num} — ${ticketData.subject}`)
-    .setDescription(
-      (t.config.welcomeMessage || 'Welcome {user}! Staff will assist you shortly.').replace(/\{user\}/gi, `<@${user.id}>`) +
-      `\n\n**Details:**\n${ticketData.details}`
-    )
-    .addFields(
-      { name: '👤 Owner', value: `<@${user.id}>`, inline: true },
-      { name: '📂 Category', value: ticketData.categoryLabel, inline: true },
-      { name: '⚡ Priority', value: '🟡 Medium', inline: true },
-      { name: '✋ Claimed By', value: 'Unclaimed', inline: true }
-    )
-    .setTimestamp();
-
-  const controlRow = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`etk_claim_${channel.id}`).setLabel('✋ Claim').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId(`etk_priority_${channel.id}`).setLabel('⚡ Priority').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId(`etk_transcript_${channel.id}`).setLabel('📄 Transcript').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId(`etk_close_${channel.id}`).setLabel('🔒 Close').setStyle(ButtonStyle.Danger)
-  );
-
-  await channel.send({
-    content: `<@${user.id}> ${pingMentions.join(' ')}`.trim(),
-    embeds: [welcomeEmbed],
-    components: [controlRow]
-  });
-
-  return { ok: true, channel, ticketData };
-}
-
-async function v27CloseTicket(interaction, reason = 'No reason provided') {
-  const g = v27EnsureData(interaction.guildId);
-  const t = g.tickets;
-  const ticket = t.active[interaction.channelId];
-  if (!ticket) {
-    return interaction.reply({ content: '❌ This channel is not an active ticket.', flags: MessageFlags.Ephemeral });
-  }
-
-  await interaction.deferReply();
-  ticket.status = 'closed';
-  ticket.closedBy = interaction.user.id;
-  ticket.closedAt = Date.now();
-  ticket.closeReason = reason;
-  t.closed.unshift({ num: ticket.num, ownerId: ticket.ownerId, subject: ticket.subject, closedBy: interaction.user.id, closedAt: ticket.closedAt });
-  if (t.closed.length > 50) t.closed.pop();
-  saveDB(db);
-
-  await interaction.channel.permissionOverwrites.edit(ticket.ownerId, { SendMessages: false }).catch(() => {});
-  const transcriptFile = await v27GenerateHtmlTranscript(interaction.channel, ticket);
-
-  const logChId = t.config.transcriptChannelId || t.config.logChannelId;
-  if (logChId) {
-    const logCh = interaction.guild.channels.cache.get(logChId);
-    if (logCh?.isTextBased()) {
-      const logEmbed = new EmbedBuilder()
-        .setColor(parseColor('#38BDF8'))
-        .setTitle(`🔒 Ticket #${ticket.num} Closed`)
-        .addFields(
-          { name: 'Owner', value: `<@${ticket.ownerId}>`, inline: true },
-          { name: 'Closed By', value: `<@${interaction.user.id}>`, inline: true },
-          { name: 'Reason', value: reason, inline: false }
-        )
-        .setTimestamp();
-      await logCh.send({ embeds: [logEmbed], files: [transcriptFile] }).catch(() => {});
-    }
-  }
-
-  try {
-    const owner = await client.users.fetch(ticket.ownerId);
-    await owner.send({
-      content: `🔒 Your ticket **#${ticket.num}** in **${interaction.guild.name}** was closed by **${interaction.user.tag}**.\n**Reason:** ${reason}`,
-      files: [transcriptFile]
-    });
-  } catch {}
-
-  const closedEmbed = new EmbedBuilder()
-    .setColor(parseColor('#EF4444'))
-    .setTitle(`🔒 Ticket #${ticket.num} Closed`)
-    .setDescription(`Closed by <@${interaction.user.id}>\n**Reason:** ${reason}\nTranscript has been generated and archived.`)
-    .setTimestamp();
-
-  const postCloseRow = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`etk_reopen_${interaction.channelId}`).setLabel('🔓 Reopen').setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId(`etk_transcript_${interaction.channelId}`).setLabel('📄 Transcript').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId(`etk_delete_${interaction.channelId}`).setLabel('🗑️ Delete Ticket').setStyle(ButtonStyle.Danger)
-  );
-
-  return interaction.editReply({ embeds: [closedEmbed], components: [postCloseRow] });
-}
-
-// =========================================================================
-// FEATURE 3: MOD DM TEST (/moddmtest)
-// =========================================================================
-function v27BuildModDmTestPayload(guild, gData, action, reason, duration, warnings) {
-  const modDMs = gData.modDMs || {};
-  const mode = modDMs.mode || 'embed';
-  const appealLink = modDMs.appealLink || '';
-  const actionLabels = {
-    warn: { title: '⚠️ [TEST DM] Warning Notice', color: '#F59E0B', verb: 'warned' },
-    mute: { title: '🔇 [TEST DM] Mute / Timeout Notice', color: '#F97316', verb: 'muted' },
-    kick: { title: '👢 [TEST DM] Kick Notice', color: '#EF4444', verb: 'kicked' },
-    ban: { title: '🔨 [TEST DM] Ban Notice', color: '#DC2626', verb: 'banned' },
-    tempban: { title: '⏳ [TEST DM] Temporary Ban Notice', color: '#B91C1C', verb: 'temporarily banned' },
-    softban: { title: '🧹 [TEST DM] Softban Notice', color: '#E11D48', verb: 'softbanned' }
-  };
-  const meta = actionLabels[action] || actionLabels.warn;
-  const rawTpl = modDMs[action] || modDMs.templates?.[action] ||
-    `You have been **${meta.verb}** in **${guild.name}**.\n**Reason:** {reason}\n**Duration:** {duration}\n**Warnings:** {warnings}`;
-
-  const rendered = String(rawTpl)
-    .replace(/\{server\}/gi, guild.name)
-    .replace(/\{reason\}/gi, reason)
-    .replace(/\{duration\}/gi, duration)
-    .replace(/\{warnings\}/gi, String(warnings));
-
-  const components = [];
-  if (appealLink && /^https?:\/\//i.test(appealLink)) {
-    components.push(
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setLabel('📝 Appeal Moderation Action').setStyle(ButtonStyle.Link).setURL(appealLink)
-      )
-    );
-  }
-
-  if (mode === 'text') {
-    return { content: `**[TEST DM — ${action.toUpperCase()}]**\n${rendered}`, components };
-  }
-
-  const embed = new EmbedBuilder()
-    .setColor(parseColor(meta.color))
-    .setTitle(meta.title)
-    .setDescription(rendered)
-    .setFooter({ text: `[TEST DM] ${guild.name} Moderation System`, iconURL: guild.iconURL() || undefined })
-    .setTimestamp();
-
-  return { embeds: [embed], components };
-}
-
-// =========================================================================
-// FEATURE 4: MINE! SERVER BOT DM (/botdm — ADMINS ONLY)
-// =========================================================================
-const v27BotDmPending = new Map();
-
-function v27CheckMineServerAdmin(interaction) {
-  const isRightGuild = interaction.guildId === PARLEY_V27_CONFIG.mineServerId;
-  const isAdmin = interaction.member?.permissions?.has(PermissionsBitField.Flags.Administrator) ||
-    interaction.guild?.ownerId === interaction.user.id;
-  return isRightGuild && isAdmin;
-}
-
-function v27BuildBotDmPayload(cfg, guild, targetUser) {
-  const components = [];
-  if (cfg.buttonLabel && cfg.buttonUrl && /^https?:\/\//i.test(cfg.buttonUrl)) {
-    components.push(
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setLabel(cfg.buttonLabel.slice(0, 80)).setStyle(ButtonStyle.Link).setURL(cfg.buttonUrl)
-      )
-    );
-  }
-
-  const body = (cfg.message || '').replace(/\\n/g, '\n');
-  if (cfg.mode === 'text') {
-    return { content: body || '*(Empty message)*', components };
-  }
-
-  const embed = new EmbedBuilder()
-    .setColor(v27ResolveColor(cfg.color || PARLEY_V27_CONFIG.defaultBotDmColor))
-    .setDescription(body || '*(No description provided)*');
-
-  if (cfg.title) embed.setTitle(cfg.title.slice(0, 256));
-  if (cfg.headerText) {
-    embed.setAuthor({
-      name: cfg.headerText.slice(0, 256),
-      iconURL: v27ResolveIconUrl(cfg.headerIcon, guild, targetUser) || undefined
-    });
-  }
-  if (cfg.footerText) {
-    embed.setFooter({
-      text: cfg.footerText.slice(0, 2048),
-      iconURL: v27ResolveIconUrl(cfg.footerIcon, guild, targetUser) || undefined
-    });
-  }
-  const thumb = v27ResolveIconUrl(cfg.thumbnail, guild, targetUser);
-  if (thumb) embed.setThumbnail(thumb);
-  const img = v27ResolveIconUrl(cfg.image, guild, targetUser);
-  if (img) embed.setImage(img);
-  if (cfg.timestamp !== false) embed.setTimestamp();
-
-  return { embeds: [embed], components };
-}
-
-async function v27DispatchBotDm(interaction, cfg) {
-  const g = v27EnsureData(interaction.guildId);
-  const targetIds = Array.from(new Set(cfg.targetIds)).slice(0, 10);
-  const results = [];
-
-  for (const tid of targetIds) {
-    let status = 'Delivered';
-    let targetTag = tid;
-    try {
-      const user = await client.users.fetch(tid);
-      targetTag = `${user.tag} (${user.id})`;
-      const payload = v27BuildBotDmPayload(cfg, interaction.guild, user);
-      await user.send(payload);
-      results.push(`✅ Sent to **${user.tag}** (\`${user.id}\`)`);
-    } catch (err) {
-      status = `Failed (${err.message?.slice(0, 40) || 'DMs Closed'})`;
-      results.push(`❌ Failed for \`${tid}\`: ${err.message}`);
-    }
-    g.botDmLogs.unshift({
-      at: Date.now(),
-      senderId: interaction.user.id,
-      senderTag: interaction.user.tag,
-      target: targetTag,
-      mode: cfg.mode,
-      status
-    });
-  }
-  if (g.botDmLogs.length > 50) g.botDmLogs.length = 50;
-  saveDB(db);
-  return results;
-}
-
-// =========================================================================
-// MASTER V27 INTERACTION ROUTER
-// =========================================================================
-async function handleParleyV27Interaction(interaction) {
-  try {
-    // 1. SLASH COMMANDS
-    if (interaction.isChatInputCommand()) {
-      const cmd = interaction.commandName;
-
-      // --- /custombutton ---
-      if (cmd === 'custombutton' && PARLEY_V27_CONFIG.enableCustomButtons) {
-        if (!hasPerm(interaction.member, PERM_ADMIN, PERM_MANAGE_GUILD, PERM_MANAGE_ROLES)) {
-          return denyMissingPerm(interaction, 'Administrator / Manage Server / Manage Roles'), true;
-        }
-        const g = v27EnsureData(interaction.guildId);
-        const sub = interaction.options.getSubcommand();
-
-        if (sub === 'create') {
-          const id = `btn_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-          const btn = {
-            id,
-            creatorId: interaction.user.id,
-            label: interaction.options.getString('label', true),
-            style: interaction.options.getString('style') || 'Primary',
-            emoji: interaction.options.getString('emoji') || null,
-            panelTitle: interaction.options.getString('panel_title') || null,
-            panelDescription: interaction.options.getString('panel_description') || null,
-            panelColor: interaction.options.getString('panel_color') || '#00D4FF',
-            publishChannelId: interaction.options.getChannel('channel')?.id || interaction.channelId,
-            attachMessageId: interaction.options.getString('attach_message_id') || null,
-            url: interaction.options.getString('url') || null,
-            cooldownSeconds: interaction.options.getInteger('cooldown_seconds') || 0,
-            maxUsesPerUser: interaction.options.getInteger('max_uses_per_user') || 0,
-            ephemeralReply: interaction.options.getBoolean('ephemeral_reply') ?? true,
-            functions: [],
-            reqRoles: [],
-            reqRoleMode: 'ANY',
-            allowedUsers: [],
-            blacklistRoles: [],
-            targetRoles: [],
-            targetUsers: [],
-            targetChannelId: null,
-            xpAmount: 0,
-            coinsAmount: 0,
-            repAmount: 0,
-            dmTemplate: '',
-            customReply: '',
-            jumpUrl: '',
-            totalClicks: 0,
-            userUses: {},
-            userCooldowns: {}
-          };
-          g.customButtons[id] = btn;
-          saveDB(db);
-          await interaction.reply({ ...v27BuildStudioPayload(btn, 'functions'), flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'configure') {
-          const id = interaction.options.getString('button_id', true).trim();
-          const btn = g.customButtons[id];
-          if (!btn) {
-            await interaction.reply({ content: `❌ Custom button \`${id}\` not found.`, flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          await interaction.reply({ ...v27BuildStudioPayload(btn, 'functions'), flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'panel') {
-          const ids = ['button1', 'button2', 'button3', 'button4', 'button5']
-            .map(k => interaction.options.getString(k)?.trim())
-            .filter(Boolean);
-          const comps = [];
-          for (const id of ids) {
-            if (g.customButtons[id]) comps.push(v27BuildCustomButtonComponent(g.customButtons[id]));
-          }
-          if (!comps.length) {
-            await interaction.reply({ content: '❌ No valid custom button IDs found.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          const ch = interaction.options.getChannel('channel') || interaction.channel;
-          const embed = new EmbedBuilder()
-            .setColor(v27ResolveColor(interaction.options.getString('color') || '#00D4FF'))
-            .setTitle(interaction.options.getString('title') || '🎛️ Interactive Panel')
-            .setDescription((interaction.options.getString('description') || 'Click a button below!').replace(/\\n/g, '\n'));
-          const img = interaction.options.getString('image');
-          if (img && /^https?:\/\//i.test(img)) embed.setImage(img);
-          await ch.send({ embeds: [embed], components: [new ActionRowBuilder().addComponents(comps.slice(0, 5))] });
-          await interaction.reply({ content: `✅ Multi-button panel posted in <#${ch.id}>!`, flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'list') {
-          const list = Object.values(g.customButtons);
-          if (!list.length) {
-            await interaction.reply({ content: '📭 No custom buttons created yet. Use `/custombutton create`.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          const lines = list.slice(0, 20).map(b =>
-            `• \`${b.id}\` — **${b.label}** | Functions: \`${b.functions?.length || 0}\` | Clicks: \`${b.totalClicks || 0}\``
-          );
-          const embed = new EmbedBuilder()
-            .setColor(parseColor('#00D4FF'))
-            .setTitle(`🎛️ Custom Buttons (${list.length})`)
-            .setDescription(lines.join('\n'));
-          await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'stats') {
-          const id = interaction.options.getString('button_id', true).trim();
-          const b = g.customButtons[id];
-          if (!b) {
-            await interaction.reply({ content: `❌ Custom button \`${id}\` not found.`, flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          const embed = new EmbedBuilder()
-            .setColor(parseColor('#38BDF8'))
-            .setTitle(`📊 Button Stats — ${b.label}`)
-            .addFields(
-              { name: 'Button ID', value: `\`${b.id}\``, inline: true },
-              { name: 'Total Clicks', value: `\`${b.totalClicks || 0}\``, inline: true },
-              { name: 'Unique Users', value: `\`${Object.keys(b.userUses || {}).length}\``, inline: true },
-              { name: 'Functions', value: b.functions?.length ? b.functions.join(', ') : 'None', inline: false }
-            );
-          await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'delete') {
-          const id = interaction.options.getString('button_id', true).trim();
-          if (!g.customButtons[id]) {
-            await interaction.reply({ content: `❌ Custom button \`${id}\` not found.`, flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          delete g.customButtons[id];
-          saveDB(db);
-          await interaction.reply({ content: `🗑️ Deleted custom button \`${id}\`.`, flags: MessageFlags.Ephemeral });
-          return true;
-        }
-        return true;
-      }
-
-      // --- /ticket ---
-      if (cmd === 'ticket' && PARLEY_V27_CONFIG.enableTickets) {
-        const g = v27EnsureData(interaction.guildId);
-        const t = g.tickets;
-        const sub = interaction.options.getSubcommand();
-
-        if (['setup', 'panel', 'categories'].includes(sub)) {
-          if (!hasPerm(interaction.member, PERM_ADMIN, PERM_MANAGE_GUILD)) {
-            return denyMissingPerm(interaction, 'Administrator / Manage Server'), true;
-          }
-        } else if (!v27IsTicketStaff(interaction.member, g)) {
-          return denyMissingPerm(interaction, 'Ticket Staff / Moderator'), true;
-        }
-
-        if (sub === 'setup') {
-          const cat = interaction.options.getChannel('category');
-          const staffRole = interaction.options.getRole('staff_role');
-          const logCh = interaction.options.getChannel('log_channel');
-          const transCh = interaction.options.getChannel('transcript_channel');
-          const maxOpen = interaction.options.getInteger('max_open');
-          const naming = interaction.options.getString('naming_format');
-          const welcome = interaction.options.getString('welcome_message');
-
-          if (cat) t.config.categoryId = cat.id;
-          if (staffRole && !t.config.staffRoleIds.includes(staffRole.id)) t.config.staffRoleIds.push(staffRole.id);
-          if (logCh) t.config.logChannelId = logCh.id;
-          if (transCh) t.config.transcriptChannelId = transCh.id;
-          if (maxOpen) t.config.maxOpen = maxOpen;
-          if (naming) t.config.namingFormat = naming;
-          if (welcome) t.config.welcomeMessage = welcome;
-          saveDB(db);
-
-          const roleMenu = new ActionRowBuilder().addComponents(
-            new RoleSelectMenuBuilder()
-              .setCustomId('etk_setup_staffroles')
-              .setPlaceholder('Multi-Select Staff Roles (1-10 roles)')
-              .setMinValues(1)
-              .setMaxValues(10)
-          );
-
-          const embed = new EmbedBuilder()
-            .setColor(parseColor('#00D4FF'))
-            .setTitle('🎫 Enchanted Ticket System Configured')
-            .addFields(
-              { name: 'Category', value: t.config.categoryId ? `<#${t.config.categoryId}>` : 'Default', inline: true },
-              { name: 'Staff Roles', value: t.config.staffRoleIds.length ? t.config.staffRoleIds.map(r => `<@&${r}>`).join(', ') : 'Mods Only', inline: true },
-              { name: 'Max Open / User', value: `\`${t.config.maxOpen}\``, inline: true },
-              { name: 'Log Channel', value: t.config.logChannelId ? `<#${t.config.logChannelId}>` : 'None', inline: true },
-              { name: 'Transcript Channel', value: t.config.transcriptChannelId ? `<#${t.config.transcriptChannelId}>` : 'None', inline: true },
-              { name: 'Naming Format', value: `\`${t.config.namingFormat}\``, inline: true }
-            );
-          await interaction.reply({ embeds: [embed], components: [roleMenu], flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'panel') {
-          const ch = interaction.options.getChannel('channel') || interaction.channel;
-          const mode = interaction.options.getString('mode') || 'both';
-          const embed = new EmbedBuilder()
-            .setColor(v27ResolveColor(interaction.options.getString('color') || '#00D4FF'))
-            .setTitle(interaction.options.getString('title') || '🎫 Enchanted Support Tickets')
-            .setDescription((interaction.options.getString('description') || 'Select a category below to open a private support ticket with our team.').replace(/\\n/g, '\n'))
-            .setFooter({ text: `${interaction.guild.name} • Enchanted Ticket System` });
-          const img = interaction.options.getString('image');
-          if (img && /^https?:\/\//i.test(img)) embed.setImage(img);
-
-          const rows = [];
-          if (mode === 'dropdown' || mode === 'both') {
-            rows.push(
-              new ActionRowBuilder().addComponents(
-                new StringSelectMenuBuilder()
-                  .setCustomId('etk_open_select')
-                  .setPlaceholder('Choose a ticket category...')
-                  .addOptions(
-                    t.categories.slice(0, 25).map(c =>
-                      new StringSelectMenuOptionBuilder()
-                        .setLabel(c.label)
-                        .setValue(c.id)
-                        .setDescription(c.description || 'Open a support ticket')
-                        .setEmoji(c.emoji || '🎫')
-                    )
-                  )
-              )
-            );
-          }
-          if (mode === 'buttons' || mode === 'both') {
-            rows.push(
-              new ActionRowBuilder().addComponents(
-                t.categories.slice(0, 5).map(c =>
-                  new ButtonBuilder()
-                    .setCustomId(`etk_open_btn_${c.id}`)
-                    .setLabel(c.label.slice(0, 70))
-                    .setEmoji(c.emoji || '🎫')
-                    .setStyle(ButtonStyle.Primary)
-                )
-              )
-            );
-          }
-          await ch.send({ embeds: [embed], components: rows });
-          await interaction.reply({ content: `✅ Enchanted Ticket Panel posted in <#${ch.id}>!`, flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'categories') {
-          const action = interaction.options.getString('action', true);
-          if (action === 'list') {
-            const lines = t.categories.map(c => `• \`${c.id}\` — ${c.emoji} **${c.label}** (${c.description || 'No desc'})${c.pingRoleId ? ` • Ping: <@&${c.pingRoleId}>` : ''}`);
-            await interaction.reply({ content: lines.join('\n') || 'No categories.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          if (action === 'add') {
-            const label = interaction.options.getString('label') || 'Support';
-            const id = label.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || `cat_${Date.now().toString(36)}`;
-            t.categories.push({
-              id,
-              emoji: interaction.options.getString('emoji') || '🎫',
-              label,
-              description: interaction.options.getString('description') || 'Open a ticket',
-              pingRoleId: interaction.options.getRole('ping_role')?.id || null
-            });
-            saveDB(db);
-            await interaction.reply({ content: `✅ Added ticket category **${label}** (\`${id}\`).`, flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          if (action === 'remove') {
-            const id = (interaction.options.getString('id') || '').trim();
-            t.categories = t.categories.filter(c => c.id !== id);
-            saveDB(db);
-            await interaction.reply({ content: `🗑️ Removed category \`${id}\`.`, flags: MessageFlags.Ephemeral });
-            return true;
-          }
-        }
-
-        const ticket = t.active[interaction.channelId];
-        if (['claim', 'unclaim', 'add', 'remove', 'rename', 'priority', 'close', 'reopen', 'transcript'].includes(sub) && !ticket) {
-          await interaction.reply({ content: '❌ Run this command inside an active ticket channel.', flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'claim') {
-          ticket.claimedBy = interaction.user.id;
-          t.staffStats[interaction.user.id] = (t.staffStats[interaction.user.id] || 0) + 1;
-          saveDB(db);
-          await interaction.reply({ content: `✋ Ticket **#${ticket.num}** claimed by <@${interaction.user.id}>!` });
-          return true;
-        }
-        if (sub === 'unclaim') {
-          ticket.claimedBy = null;
-          saveDB(db);
-          await interaction.reply({ content: `🔓 Ticket **#${ticket.num}** is now unclaimed.` });
-          return true;
-        }
-        if (sub === 'add') {
-          const u = interaction.options.getUser('user', true);
-          await interaction.channel.permissionOverwrites.edit(u.id, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });
-          await interaction.reply({ content: `➕ Added <@${u.id}> to this ticket.` });
-          return true;
-        }
-        if (sub === 'remove') {
-          const u = interaction.options.getUser('user', true);
-          await interaction.channel.permissionOverwrites.delete(u.id).catch(() => {});
-          await interaction.reply({ content: `➖ Removed <@${u.id}> from this ticket.` });
-          return true;
-        }
-        if (sub === 'rename') {
-          const name = interaction.options.getString('name', true).toLowerCase().replace(/[^a-z0-9-_]/g, '-').slice(0, 90);
-          await interaction.channel.setName(name);
-          await interaction.reply({ content: `✏️ Renamed ticket channel to **#${name}**.` });
-          return true;
-        }
-        if (sub === 'priority') {
-          const lvl = interaction.options.getString('level', true);
-          const meta = V27_PRIORITY_META[lvl] || V27_PRIORITY_META.medium;
-          ticket.priority = lvl;
-          saveDB(db);
-          const cleanName = interaction.channel.name.replace(/^[🟢🟡🟠🔴]-?/, '');
-          await interaction.channel.setName(`${meta.emoji}-${cleanName}`.slice(0, 95)).catch(() => {});
-          await interaction.reply({ content: `⚡ Ticket priority updated to **${meta.emoji} ${meta.label}**.` });
-          return true;
-        }
-        if (sub === 'close') {
-          await v27CloseTicket(interaction, interaction.options.getString('reason') || 'No reason provided');
-          return true;
-        }
-        if (sub === 'reopen') {
-          ticket.status = 'open';
-          saveDB(db);
-          await interaction.channel.permissionOverwrites.edit(ticket.ownerId, { SendMessages: true }).catch(() => {});
-          await interaction.reply({ content: `🔓 Ticket **#${ticket.num}** reopened by <@${interaction.user.id}>!` });
-          return true;
-        }
-        if (sub === 'transcript') {
-          await interaction.deferReply();
-          const file = await v27GenerateHtmlTranscript(interaction.channel, ticket);
-          await interaction.editReply({ content: `📄 HTML Transcript for Ticket **#${ticket.num}**:`, files: [file] });
-          return true;
-        }
-        if (sub === 'list') {
-          const active = Object.values(t.active);
-          const lines = active.map(x => `• <#${x.channelId}> (#${x.num}) — <@${x.ownerId}> | **${x.status}** | ${V27_PRIORITY_META[x.priority]?.emoji || '🟡'}`);
-          await interaction.reply({
-            embeds: [new EmbedBuilder().setColor(parseColor('#00D4FF')).setTitle(`🎫 Active Tickets (${active.length})`).setDescription(lines.join('\n') || 'No active tickets.')],
-            flags: MessageFlags.Ephemeral
-          });
-          return true;
-        }
-        if (sub === 'stats') {
-          const topStaff = Object.entries(t.staffStats || {})
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 5)
-            .map(([uid, cnt], i) => `${i + 1}. <@${uid}> — **${cnt}** claimed`)
-            .join('\n') || 'No staff claims yet.';
-          const embed = new EmbedBuilder()
-            .setColor(parseColor('#38BDF8'))
-            .setTitle('📊 Enchanted Ticket Stats')
-            .addFields(
-              { name: 'Total Created', value: `\`${t.counter || 0}\``, inline: true },
-              { name: 'Currently Open', value: `\`${Object.values(t.active).filter(x => x.status === 'open').length}\``, inline: true },
-              { name: 'Closed Archive', value: `\`${t.closed.length}\``, inline: true },
-              { name: '🏆 Top Staff Handlers', value: topStaff, inline: false }
-            );
-          await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
-          return true;
-        }
-        return true;
-      }
-
-      // --- /moddmtest ---
-      if (cmd === 'moddmtest' && PARLEY_V27_CONFIG.enableModDmTest) {
-        if (!hasPerm(interaction.member, PERM_MOD_MEMBERS, PERM_KICK, PERM_BAN, PERM_MANAGE_GUILD, PERM_ADMIN)) {
-          return denyMissingPerm(interaction, 'Moderate Members / Kick / Ban / Manage Server / Admin'), true;
-        }
-        const gData = ensureGuild(interaction.guildId);
-        const action = interaction.options.getString('action', true);
-        const reason = interaction.options.getString('reason') || 'Test moderation notice — checking DM template';
-        const duration = interaction.options.getString('duration') || '10 min';
-        const warnings = interaction.options.getInteger('warnings') ?? 3;
-        const where = interaction.options.getString('where') || 'dm';
-
-        const actions = action === 'all' ? ['warn', 'mute', 'kick', 'ban', 'tempban', 'softban'] : [action];
-
-        if (where === 'channel') {
-          const first = v27BuildModDmTestPayload(interaction.guild, gData, actions[0], reason, duration, warnings);
-          if (actions.length > 1) {
-            const embeds = actions.map(a => v27BuildModDmTestPayload(interaction.guild, gData, a, reason, duration, warnings).embeds?.[0]).filter(Boolean);
-            await interaction.reply({ content: '👁️ Private Mod DM Preview (All Actions):', embeds: embeds.slice(0, 6), flags: MessageFlags.Ephemeral });
-          } else {
-            await interaction.reply({ ...first, flags: MessageFlags.Ephemeral });
-          }
-          return true;
-        }
-
-        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        let sent = 0;
-        for (const a of actions) {
-          try {
-            const payload = v27BuildModDmTestPayload(interaction.guild, gData, a, reason, duration, warnings);
-            await interaction.user.send(payload);
-            sent++;
-          } catch {}
-        }
-        if (sent === 0) {
-          await interaction.editReply('❌ Could not send you a DM! Please enable Direct Messages from server members and try again.');
-        } else {
-          await interaction.editReply(`✅ Sent **${sent}/${actions.length}** test moderation DM(s) directly to your DMs!`);
-        }
-        return true;
-      }
-
-      // --- /botdm (MINE! SERVER ADMINS ONLY) ---
-      if (cmd === 'botdm' && PARLEY_V27_CONFIG.enableBotDm) {
-        if (!v27CheckMineServerAdmin(interaction)) {
-          await interaction.reply({
-            content: `⛔ Access Denied: \`/botdm\` is restricted strictly to Administrators inside Mine! Server (\`${PARLEY_V27_CONFIG.mineServerId}\`).`,
-            flags: MessageFlags.Ephemeral
-          });
-          return true;
-        }
-
-        const sub = interaction.options.getSubcommand();
-        const g = v27EnsureData(interaction.guildId);
-
-        if (sub === 'logs') {
-          const logs = g.botDmLogs.slice(0, 15);
-          const lines = logs.map(l => `• <t:${Math.floor(l.at / 1000)}:R> by **${l.senderTag}** → \`${l.target}\` (${l.mode}) — **${l.status}**`);
-          const embed = new EmbedBuilder()
-            .setColor(v27ResolveColor(PARLEY_V27_CONFIG.defaultBotDmColor))
-            .setTitle('📜 Mine! Server Bot DM Logs (Last 15)')
-            .setDescription(lines.join('\n') || 'No Bot DMs logged yet.');
-          await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'studio') {
-          const modal = new ModalBuilder()
-            .setCustomId('v27_botdm_studio_modal')
-            .setTitle('✨ Mine! Server Bot DM Studio');
-          modal.addComponents(
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder().setCustomId('target_ids').setLabel('Target User ID(s) (comma/space separated)').setStyle(TextInputStyle.Short).setRequired(true)
-            ),
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder().setCustomId('mode').setLabel('Mode: embed or text').setValue('embed').setStyle(TextInputStyle.Short).setRequired(true)
-            ),
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder().setCustomId('title').setLabel('Embed Title (optional)').setStyle(TextInputStyle.Short).setRequired(false)
-            ),
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder().setCustomId('message').setLabel('Message Body / Description').setStyle(TextInputStyle.Paragraph).setRequired(true)
-            ),
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder().setCustomId('color').setLabel('Hex Color or Preset (default #00D4FF)').setValue(PARLEY_V27_CONFIG.defaultBotDmColor).setStyle(TextInputStyle.Short).setRequired(false)
-            )
-          );
-          await interaction.showModal(modal);
-          return true;
-        }
-
-        if (sub === 'send') {
-          const targetUser = interaction.options.getUser('user');
-          const rawIds = interaction.options.getString('user_id') || '';
-          const parsedIds = rawIds.split(/[\s,]+/).map(s => s.replace(/[^0-9]/g, '')).filter(s => s.length >= 17);
-          if (targetUser) parsedIds.unshift(targetUser.id);
-          if (!parsedIds.length) {
-            await interaction.reply({ content: '❌ Provide either `user` or `user_id`.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-
-          const cfg = {
-            targetIds: Array.from(new Set(parsedIds)).slice(0, 10),
-            mode: interaction.options.getString('mode', true),
-            message: interaction.options.getString('message') || '',
-            title: interaction.options.getString('title') || '',
-            color: interaction.options.getString('color') || PARLEY_V27_CONFIG.defaultBotDmColor,
-            headerText: interaction.options.getString('header_text') || '',
-            headerIcon: interaction.options.getString('header_icon') || '',
-            footerText: interaction.options.getString('footer_text') || '',
-            footerIcon: interaction.options.getString('footer_icon') || '',
-            thumbnail: interaction.options.getString('thumbnail') || '',
-            image: interaction.options.getString('image') || '',
-            buttonLabel: interaction.options.getString('button_label') || '',
-            buttonUrl: interaction.options.getString('button_url') || '',
-            timestamp: interaction.options.getBoolean('timestamp') ?? true
-          };
-
-          if (interaction.options.getBoolean('preview_first')) {
-            const token = `bdm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-            v27BotDmPending.set(token, { userId: interaction.user.id, cfg });
-            const preview = v27BuildBotDmPayload(cfg, interaction.guild, targetUser || interaction.user);
-            const confirmRow = new ActionRowBuilder().addComponents(
-              new ButtonBuilder().setCustomId(`v27_botdm_confirm_${token}`).setLabel('🚀 Confirm & Send DM').setStyle(ButtonStyle.Success),
-              new ButtonBuilder().setCustomId(`v27_botdm_cancel_${token}`).setLabel('❌ Cancel').setStyle(ButtonStyle.Danger)
-            );
-            await interaction.reply({
-              content: `👁️ **Live Preview** (Targets: ${cfg.targetIds.map(id => `\`${id}\``).join(', ')})\n${preview.content || ''}`,
-              embeds: preview.embeds || [],
-              components: [...(preview.components || []), confirmRow],
-              flags: MessageFlags.Ephemeral
-            });
-            return true;
-          }
-
-          await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-          const results = await v27DispatchBotDm(interaction, cfg);
-          await interaction.editReply(results.join('\n'));
-          return true;
-        }
-        return true;
-      }
-    }
-
-    // 2. BUTTONS, SELECT MENUS & MODALS
-    const cid = interaction.customId || '';
-
-    // --- Custom Button Execution ---
-    if (interaction.isButton() && cid.startsWith('cb_exec_')) {
-      await v27ExecuteCustomButton(interaction, cid.slice('cb_exec_'.length));
-      return true;
-    }
-
-    // --- Custom Button Studio Interactions ---
-    if (cid.startsWith('cb_studio_')) {
-      const g = v27EnsureData(interaction.guildId);
-      if (interaction.isButton() && cid.startsWith('cb_studio_tab_')) {
-        const rest = cid.slice('cb_studio_tab_'.length);
-        const lastIdx = rest.lastIndexOf('_');
-        const btnId = rest.slice(0, lastIdx);
-        const tab = rest.slice(lastIdx + 1);
-        const btn = g.customButtons[btnId];
-        if (!btn) return interaction.reply({ content: '❌ Button not found.', flags: MessageFlags.Ephemeral }), true;
-        await interaction.update(v27BuildStudioPayload(btn, tab));
-        return true;
-      }
-      if (interaction.isStringSelectMenu() && cid.startsWith('cb_studio_fn_')) {
-        const btnId = cid.slice('cb_studio_fn_'.length);
-        const btn = g.customButtons[btnId];
-        if (!btn) return true;
-        btn.functions = interaction.values;
-        saveDB(db);
-        await interaction.update(v27BuildStudioPayload(btn, 'functions'));
-        return true;
-      }
-      if (interaction.isRoleSelectMenu() && cid.startsWith('cb_studio_reqroles_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_reqroles_'.length)];
-        if (btn) { btn.reqRoles = interaction.values; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'access')); }
-        return true;
-      }
-      if (interaction.isUserSelectMenu() && cid.startsWith('cb_studio_allowusers_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_allowusers_'.length)];
-        if (btn) { btn.allowedUsers = interaction.values; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'access')); }
-        return true;
-      }
-      if (interaction.isRoleSelectMenu() && cid.startsWith('cb_studio_blroles_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_blroles_'.length)];
-        if (btn) { btn.blacklistRoles = interaction.values; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'access')); }
-        return true;
-      }
-      if (interaction.isButton() && cid.startsWith('cb_studio_reqmode_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_reqmode_'.length)];
-        if (btn) { btn.reqRoleMode = btn.reqRoleMode === 'ALL' ? 'ANY' : 'ALL'; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'access')); }
-        return true;
-      }
-      if (interaction.isButton() && cid.startsWith('cb_studio_clearreq_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_clearreq_'.length)];
-        if (btn) { btn.reqRoles = []; btn.allowedUsers = []; btn.blacklistRoles = []; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'access')); }
-        return true;
-      }
-      if (interaction.isRoleSelectMenu() && cid.startsWith('cb_studio_tgroles_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_tgroles_'.length)];
-        if (btn) { btn.targetRoles = interaction.values; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'targets')); }
-        return true;
-      }
-      if (interaction.isUserSelectMenu() && cid.startsWith('cb_studio_tgusers_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_tgusers_'.length)];
-        if (btn) { btn.targetUsers = interaction.values; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'targets')); }
-        return true;
-      }
-      if (interaction.isChannelSelectMenu() && cid.startsWith('cb_studio_tgchan_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_tgchan_'.length)];
-        if (btn) { btn.targetChannelId = interaction.values[0]; saveDB(db); await interaction.update(v27BuildStudioPayload(btn, 'targets')); }
-        return true;
-      }
-      if (interaction.isButton() && cid.startsWith('cb_studio_modal_')) {
-        const btnId = cid.slice('cb_studio_modal_'.length);
-        const btn = g.customButtons[btnId];
-        if (!btn) return true;
-        const modal = new ModalBuilder().setCustomId(`cb_studio_modalsave_${btnId}`).setTitle('📝 Button Values & Templates');
-        modal.addComponents(
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('url').setLabel('External URL or Message Jump URL').setValue(btn.url || btn.jumpUrl || '').setStyle(TextInputStyle.Short).setRequired(false)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('rewards').setLabel('Rewards (e.g. xp:50, coins:100, rep:1)').setValue(`xp:${btn.xpAmount || 0}, coins:${btn.coinsAmount || 0}, rep:${btn.repAmount || 0}`).setStyle(TextInputStyle.Short).setRequired(false)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('dm_tpl').setLabel('DM Template ({user},{server},{label},{uses})').setValue(btn.dmTemplate || '').setStyle(TextInputStyle.Paragraph).setRequired(false)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('reply_txt').setLabel('Custom Reply / Log Message').setValue(btn.customReply || '').setStyle(TextInputStyle.Paragraph).setRequired(false)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('limits').setLabel('Limits (e.g. cooldown:10, max:1)').setValue(`cooldown:${btn.cooldownSeconds || 0}, max:${btn.maxUsesPerUser || 0}`).setStyle(TextInputStyle.Short).setRequired(false))
-        );
-        await interaction.showModal(modal);
-        return true;
-      }
-      if (interaction.isModalSubmit() && cid.startsWith('cb_studio_modalsave_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_modalsave_'.length)];
-        if (!btn) return true;
-        const urlVal = interaction.fields.getTextInputValue('url').trim();
-        if (urlVal.includes('discord.com/channels/')) btn.jumpUrl = urlVal;
-        else btn.url = urlVal;
-        const rew = interaction.fields.getTextInputValue('rewards');
-        const xpM = rew.match(/xp\s*:\s*(\d+)/i);
-        const coM = rew.match(/coins?\s*:\s*(\d+)/i);
-        const rpM = rew.match(/rep\s*:\s*(\d+)/i);
-        if (xpM) btn.xpAmount = parseInt(xpM[1], 10);
-        if (coM) btn.coinsAmount = parseInt(coM[1], 10);
-        if (rpM) btn.repAmount = parseInt(rpM[1], 10);
-        btn.dmTemplate = interaction.fields.getTextInputValue('dm_tpl');
-        btn.customReply = interaction.fields.getTextInputValue('reply_txt');
-        const lim = interaction.fields.getTextInputValue('limits');
-        const cdM = lim.match(/cooldown\s*:\s*(\d+)/i);
-        const mxM = lim.match(/max\s*:\s*(\d+)/i);
-        if (cdM) btn.cooldownSeconds = parseInt(cdM[1], 10);
-        if (mxM) btn.maxUsesPerUser = parseInt(mxM[1], 10);
-        saveDB(db);
-        await interaction.reply({ content: '✅ Saved button values & templates!', ...v27BuildStudioPayload(btn, 'functions'), flags: MessageFlags.Ephemeral });
-        return true;
-      }
-      if (interaction.isButton() && cid.startsWith('cb_studio_publish_')) {
-        const btn = g.customButtons[cid.slice('cb_studio_publish_'.length)];
-        if (!btn) return true;
-        const ch = interaction.guild.channels.cache.get(btn.publishChannelId) || interaction.channel;
-        const comp = v27BuildCustomButtonComponent(btn);
-
-        if (btn.attachMessageId) {
-          try {
-            const msg = await ch.messages.fetch(btn.attachMessageId);
-            const existingRows = msg.components.map(r => ActionRowBuilder.from(r));
-            let added = false;
-            for (const row of existingRows) {
-              if (row.components.length < 5) { row.addComponents(comp); added = true; break; }
-            }
-            if (!added && existingRows.length < 5) existingRows.push(new ActionRowBuilder().addComponents(comp));
-            await msg.edit({ components: existingRows });
-            await interaction.reply({ content: `🚀 Attached button **${btn.label}** to message \`${btn.attachMessageId}\` in <#${ch.id}>!`, flags: MessageFlags.Ephemeral });
-            return true;
-          } catch (err) {
-            await interaction.reply({ content: `❌ Could not attach to message \`${btn.attachMessageId}\`: ${err.message}`, flags: MessageFlags.Ephemeral });
-            return true;
-          }
-        }
-
-        const embed = new EmbedBuilder()
-          .setColor(v27ResolveColor(btn.panelColor || '#00D4FF'))
-          .setTitle(btn.panelTitle || btn.label)
-          .setDescription((btn.panelDescription || `Click **${btn.label}** below!`).replace(/\\n/g, '\n'));
-        await ch.send({ embeds: [embed], components: [new ActionRowBuilder().addComponents(comp)] });
-        await interaction.reply({ content: `🚀 Published live button **${btn.label}** to <#${ch.id}>!`, flags: MessageFlags.Ephemeral });
-        return true;
-      }
-    }
-
-    // --- Enchanted Tickets Interactions ---
-    if (cid.startsWith('etk_')) {
-      const g = v27EnsureData(interaction.guildId);
-      const t = g.tickets;
-
-      if (interaction.isRoleSelectMenu() && cid === 'etk_setup_staffroles') {
-        t.config.staffRoleIds = interaction.values;
-        saveDB(db);
-        await interaction.reply({ content: `✅ Updated Ticket Staff Roles: ${interaction.values.map(r => `<@&${r}>`).join(', ')}`, flags: MessageFlags.Ephemeral });
-        return true;
-      }
-
-      if ((interaction.isStringSelectMenu() && cid === 'etk_open_select') || (interaction.isButton() && cid.startsWith('etk_open_btn_'))) {
-        const catId = interaction.isStringSelectMenu() ? interaction.values[0] : cid.slice('etk_open_btn_'.length);
-        const modal = new ModalBuilder().setCustomId(`etk_open_modal_${catId}`).setTitle('🎫 Open Support Ticket');
-        modal.addComponents(
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('subject').setLabel('Ticket Subject').setPlaceholder('Brief summary of your issue').setStyle(TextInputStyle.Short).setRequired(true)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('details').setLabel('Details').setPlaceholder('Explain how our staff can help you...').setStyle(TextInputStyle.Paragraph).setRequired(true))
-        );
-        await interaction.showModal(modal);
-        return true;
-      }
-
-      if (interaction.isModalSubmit() && cid.startsWith('etk_open_modal_')) {
-        const catId = cid.slice('etk_open_modal_'.length);
-        const subject = interaction.fields.getTextInputValue('subject');
-        const details = interaction.fields.getTextInputValue('details');
-        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        const res = await v27CreateTicketChannel(interaction.guild, interaction.user, catId, subject, details);
-        await interaction.editReply(res.ok ? `✅ Your ticket is ready: <#${res.channel.id}>` : `❌ ${res.error}`);
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('etk_claim_')) {
-        if (!v27IsTicketStaff(interaction.member, g)) return interaction.reply({ content: '⛔ Staff only.', flags: MessageFlags.Ephemeral }), true;
-        const ticket = t.active[interaction.channelId];
-        if (!ticket) return true;
-        ticket.claimedBy = interaction.user.id;
-        t.staffStats[interaction.user.id] = (t.staffStats[interaction.user.id] || 0) + 1;
-        saveDB(db);
-        await interaction.reply({ content: `✋ Ticket **#${ticket.num}** claimed by <@${interaction.user.id}>!` });
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('etk_priority_')) {
-        if (!v27IsTicketStaff(interaction.member, g)) return interaction.reply({ content: '⛔ Staff only.', flags: MessageFlags.Ephemeral }), true;
-        const ticket = t.active[interaction.channelId];
-        if (!ticket) return true;
-        const order = ['low', 'medium', 'high', 'urgent'];
-        const next = order[(order.indexOf(ticket.priority || 'medium') + 1) % order.length];
-        ticket.priority = next;
-        saveDB(db);
-        const meta = V27_PRIORITY_META[next];
-        const cleanName = interaction.channel.name.replace(/^[🟢🟡🟠🔴]-?/, '');
-        await interaction.channel.setName(`${meta.emoji}-${cleanName}`.slice(0, 95)).catch(() => {});
-        await interaction.reply({ content: `⚡ Priority cycled to **${meta.emoji} ${meta.label}**.` });
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('etk_transcript_')) {
-        const ticket = t.active[interaction.channelId];
-        if (!ticket) return true;
-        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        const file = await v27GenerateHtmlTranscript(interaction.channel, ticket);
-        await interaction.editReply({ content: `📄 Transcript for Ticket **#${ticket.num}**:`, files: [file] });
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('etk_close_')) {
-        await v27CloseTicket(interaction, 'Closed via ticket button');
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('etk_reopen_')) {
-        const ticket = t.active[interaction.channelId];
-        if (!ticket) return true;
-        ticket.status = 'open';
-        saveDB(db);
-        await interaction.channel.permissionOverwrites.edit(ticket.ownerId, { SendMessages: true }).catch(() => {});
-        await interaction.reply({ content: `🔓 Ticket **#${ticket.num}** reopened by <@${interaction.user.id}>!` });
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('etk_delete_')) {
-        if (!v27IsTicketStaff(interaction.member, g)) return interaction.reply({ content: '⛔ Staff only.', flags: MessageFlags.Ephemeral }), true;
-        delete t.active[interaction.channelId];
-        saveDB(db);
-        await interaction.reply({ content: '🗑️ Deleting ticket channel in 3 seconds...' });
-        setTimeout(() => interaction.channel.delete().catch(() => {}), 3000);
-        return true;
-      }
-    }
-
-    // --- Bot DM Studio & Confirm Interactions ---
-    if (cid.startsWith('v27_botdm_')) {
-      if (!v27CheckMineServerAdmin(interaction)) {
-        await interaction.reply({
-          content: `⛔ Access Denied: Restricted strictly to Mine! Server (${PARLEY_V27_CONFIG.mineServerId}) Administrators.`,
-          flags: MessageFlags.Ephemeral
-        });
-        return true;
-      }
-
-      if (interaction.isModalSubmit() && cid === 'v27_botdm_studio_modal') {
-        const rawIds = interaction.fields.getTextInputValue('target_ids');
-        const targetIds = rawIds.split(/[\s,]+/).map(s => s.replace(/[^0-9]/g, '')).filter(s => s.length >= 17).slice(0, 10);
-        if (!targetIds.length) {
-          await interaction.reply({ content: '❌ No valid Discord User IDs provided.', flags: MessageFlags.Ephemeral });
-          return true;
-        }
-        const cfg = {
-          targetIds,
-          mode: interaction.fields.getTextInputValue('mode').trim().toLowerCase() === 'text' ? 'text' : 'embed',
-          title: interaction.fields.getTextInputValue('title').trim(),
-          message: interaction.fields.getTextInputValue('message'),
-          color: interaction.fields.getTextInputValue('color').trim() || PARLEY_V27_CONFIG.defaultBotDmColor,
-          timestamp: true
-        };
-        const token = `bdm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-        v27BotDmPending.set(token, { userId: interaction.user.id, cfg });
-        const preview = v27BuildBotDmPayload(cfg, interaction.guild, interaction.user);
-        const confirmRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId(`v27_botdm_confirm_${token}`).setLabel('🚀 Confirm & Send DM').setStyle(ButtonStyle.Success),
-          new ButtonBuilder().setCustomId(`v27_botdm_cancel_${token}`).setLabel('❌ Cancel').setStyle(ButtonStyle.Danger)
-        );
-        await interaction.reply({
-          content: `👁️ **Bot DM Studio Preview** (Targets: ${targetIds.map(id => `\`${id}\``).join(', ')})\n${preview.content || ''}`,
-          embeds: preview.embeds || [],
-          components: [...(preview.components || []), confirmRow],
-          flags: MessageFlags.Ephemeral
-        });
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('v27_botdm_confirm_')) {
-        const token = cid.slice('v27_botdm_confirm_'.length);
-        const pending = v27BotDmPending.get(token);
-        if (!pending || pending.userId !== interaction.user.id) {
-          await interaction.reply({ content: '❌ Preview expired or not yours.', flags: MessageFlags.Ephemeral });
-          return true;
-        }
-        v27BotDmPending.delete(token);
-        await interaction.deferUpdate();
-        const results = await v27DispatchBotDm(interaction, pending.cfg);
-        await interaction.editReply({ content: `✅ **Bot DM Dispatched:**\n${results.join('\n')}`, embeds: [], components: [] });
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('v27_botdm_cancel_')) {
-        const token = cid.slice('v27_botdm_cancel_'.length);
-        v27BotDmPending.delete(token);
-        await interaction.update({ content: '❌ Bot DM cancelled.', embeds: [], components: [] });
-        return true;
-      }
-    }
-  } catch (err) {
-    console.error('[PARLEY V27 ENGINE ERROR]', err);
-    if (!interaction.replied && !interaction.deferred) {
-      await interaction.reply({ content: `⚠️ V27 Engine error: ${err.message}`, flags: MessageFlags.Ephemeral }).catch(() => {});
-    }
-    return true;
-  }
-  return false;
-}
-// === PARLEY_V27_MEGA_PATCH_ENGINE_END ===
-  </script>
-
-  <!-- ===================================================================== -->
-  <!-- INJECTION TEMPLATE: SLASH COMMANDS                                    -->
-  <!-- ===================================================================== -->
-  <script type="text/plain" id="tpl-v27-commands">
-  // === PARLEY_V27_MEGA_PATCH_COMMANDS_START ===
-  ...(PARLEY_V27_CONFIG.enableCustomButtons ? [
-    new SlashCommandBuilder()
-      .setName('custombutton')
-      .setDescription('🎛️ Multifunctional Custom Buttons Studio')
-      .addSubcommand(s => s.setName('create').setDescription('Create a multifunctional custom button & open Studio')
-        .addStringOption(o => o.setName('label').setDescription('Button label').setRequired(true))
-        .addStringOption(o => o.setName('style').setDescription('Button style').addChoices(
-          { name: 'Primary (Blurple)', value: 'Primary' },
-          { name: 'Secondary (Gray)', value: 'Secondary' },
-          { name: 'Success (Green)', value: 'Success' },
-          { name: 'Danger (Red)', value: 'Danger' },
-          { name: 'Link (URL)', value: 'Link' }
-        ))
-        .addStringOption(o => o.setName('emoji').setDescription('Optional emoji'))
-        .addStringOption(o => o.setName('panel_title').setDescription('Embed panel title'))
-        .addStringOption(o => o.setName('panel_description').setDescription('Embed panel description'))
-        .addStringOption(o => o.setName('panel_color').setDescription('Hex color (e.g. #00D4FF)'))
-        .addChannelOption(o => o.setName('channel').setDescription('Channel to publish in'))
-        .addStringOption(o => o.setName('attach_message_id').setDescription('Existing bot message ID to attach to'))
-        .addStringOption(o => o.setName('url').setDescription('URL for Link style or nav_link'))
-        .addIntegerOption(o => o.setName('cooldown_seconds').setDescription('Per-user cooldown in seconds').setMinValue(0))
-        .addIntegerOption(o => o.setName('max_uses_per_user').setDescription('Max uses per user (0 = unlimited)').setMinValue(0))
-        .addBooleanOption(o => o.setName('ephemeral_reply').setDescription('Private reply on click (default true)')))
-      .addSubcommand(s => s.setName('configure').setDescription('Re-open Studio for an existing custom button')
-        .addStringOption(o => o.setName('button_id').setDescription('Custom button ID').setRequired(true)))
-      .addSubcommand(s => s.setName('panel').setDescription('Combine up to 5 custom buttons into one panel')
-        .addStringOption(o => o.setName('button1').setDescription('Button ID 1').setRequired(true))
-        .addStringOption(o => o.setName('button2').setDescription('Button ID 2'))
-        .addStringOption(o => o.setName('button3').setDescription('Button ID 3'))
-        .addStringOption(o => o.setName('button4').setDescription('Button ID 4'))
-        .addStringOption(o => o.setName('button5').setDescription('Button ID 5'))
-        .addStringOption(o => o.setName('title').setDescription('Panel embed title'))
-        .addStringOption(o => o.setName('description').setDescription('Panel embed description'))
-        .addStringOption(o => o.setName('color').setDescription('Panel hex color'))
-        .addStringOption(o => o.setName('image').setDescription('Banner image URL'))
-        .addChannelOption(o => o.setName('channel').setDescription('Target channel')))
-      .addSubcommand(s => s.setName('list').setDescription('List all custom buttons in this server'))
-      .addSubcommand(s => s.setName('stats').setDescription('View stats for a custom button')
-        .addStringOption(o => o.setName('button_id').setDescription('Custom button ID').setRequired(true)))
-      .addSubcommand(s => s.setName('delete').setDescription('Delete a custom button')
-        .addStringOption(o => o.setName('button_id').setDescription('Custom button ID').setRequired(true)))
-  ] : []),
-  ...(PARLEY_V27_CONFIG.enableTickets ? [
-    new SlashCommandBuilder()
-      .setName('ticket')
-      .setDescription('🎫 Enchanted Ticket Management System')
-      .addSubcommand(s => s.setName('setup').setDescription('Configure ticket category, staff roles, logs & limits')
-        .addChannelOption(o => o.setName('category').setDescription('Ticket category').addChannelTypes(ChannelType.GuildCategory))
-        .addRoleOption(o => o.setName('staff_role').setDescription('Primary staff role'))
-        .addChannelOption(o => o.setName('log_channel').setDescription('Ticket log channel').addChannelTypes(ChannelType.GuildText))
-        .addChannelOption(o => o.setName('transcript_channel').setDescription('HTML transcript channel').addChannelTypes(ChannelType.GuildText))
-        .addIntegerOption(o => o.setName('max_open').setDescription('Max open tickets per user (1-10)').setMinValue(1).setMaxValue(10))
-        .addStringOption(o => o.setName('naming_format').setDescription('e.g. ticket-{num}-{user}'))
-        .addStringOption(o => o.setName('welcome_message').setDescription('Welcome message ({user})')))
-      .addSubcommand(s => s.setName('panel').setDescription('Post an Enchanted Ticket Panel')
-        .addStringOption(o => o.setName('title').setDescription('Panel title'))
-        .addStringOption(o => o.setName('description').setDescription('Panel description'))
-        .addStringOption(o => o.setName('color').setDescription('Hex color'))
-        .addStringOption(o => o.setName('image').setDescription('Banner image URL'))
-        .addChannelOption(o => o.setName('channel').setDescription('Target channel'))
-        .addStringOption(o => o.setName('mode').setDescription('Panel style').addChoices(
-          { name: 'Dropdown + Buttons (Both)', value: 'both' },
-          { name: 'Category Dropdown Only', value: 'dropdown' },
-          { name: 'Quick-Open Buttons Only', value: 'buttons' }
-        )))
-      .addSubcommand(s => s.setName('categories').setDescription('Manage ticket categories')
-        .addStringOption(o => o.setName('action').setDescription('Action').setRequired(true).addChoices(
-          { name: 'List Categories', value: 'list' },
-          { name: 'Add Category', value: 'add' },
-          { name: 'Remove Category', value: 'remove' }
-        ))
-        .addStringOption(o => o.setName('id').setDescription('Category ID (for remove)'))
-        .addStringOption(o => o.setName('label').setDescription('Category label (for add)'))
-        .addStringOption(o => o.setName('emoji').setDescription('Emoji (for add)'))
-        .addStringOption(o => o.setName('description').setDescription('Description (for add)'))
-        .addRoleOption(o => o.setName('ping_role').setDescription('Optional ping role')))
-      .addSubcommand(s => s.setName('claim').setDescription('Claim the current ticket'))
-      .addSubcommand(s => s.setName('unclaim').setDescription('Unclaim the current ticket'))
-      .addSubcommand(s => s.setName('add').setDescription('Add a user to this ticket')
-        .addUserOption(o => o.setName('user').setDescription('User to add').setRequired(true)))
-      .addSubcommand(s => s.setName('remove').setDescription('Remove a user from this ticket')
-        .addUserOption(o => o.setName('user').setDescription('User to remove').setRequired(true)))
-      .addSubcommand(s => s.setName('rename').setDescription('Rename this ticket channel')
-        .addStringOption(o => o.setName('name').setDescription('New channel name').setRequired(true)))
-      .addSubcommand(s => s.setName('priority').setDescription('Set ticket priority')
-        .addStringOption(o => o.setName('level').setDescription('Priority level').setRequired(true).addChoices(
-          { name: '🟢 Low', value: 'low' },
-          { name: '🟡 Medium', value: 'medium' },
-          { name: '🟠 High', value: 'high' },
-          { name: '🔴 Urgent', value: 'urgent' }
-        )))
-      .addSubcommand(s => s.setName('close').setDescription('Close this ticket and archive HTML transcript')
-        .addStringOption(o => o.setName('reason').setDescription('Close reason')))
-      .addSubcommand(s => s.setName('reopen').setDescription('Reopen a closed ticket'))
-      .addSubcommand(s => s.setName('transcript').setDescription('Generate HTML transcript now'))
-      .addSubcommand(s => s.setName('list').setDescription('List active tickets'))
-      .addSubcommand(s => s.setName('stats').setDescription('View ticket statistics & top staff'))
-  ] : []),
-  ...(PARLEY_V27_CONFIG.enableModDmTest ? [
-    new SlashCommandBuilder()
-      .setName('moddmtest')
-      .setDescription('🧪 Send a test Warn/Mute/Kick/Ban DM to yourself')
-      .addStringOption(o => o.setName('action').setDescription('Moderation DM template to test').setRequired(true).addChoices(
-        { name: '⚠️ Warn DM', value: 'warn' },
-        { name: '🔇 Mute / Timeout DM', value: 'mute' },
-        { name: '👢 Kick DM', value: 'kick' },
-        { name: '🔨 Ban DM', value: 'ban' },
-        { name: '⏳ Tempban DM', value: 'tempban' },
-        { name: '🧹 Softban DM', value: 'softban' },
-        { name: '📦 Send ALL Mod DM Previews', value: 'all' }
-      ))
-      .addStringOption(o => o.setName('reason').setDescription('Test reason'))
-      .addStringOption(o => o.setName('duration').setDescription('Test duration (e.g. 10 min)'))
-      .addIntegerOption(o => o.setName('warnings').setDescription('Test warning count'))
-      .addStringOption(o => o.setName('where').setDescription('Delivery destination').addChoices(
-        { name: 'Send to My DMs (Default)', value: 'dm' },
-        { name: 'Private Preview Here', value: 'channel' }
-      ))
-  ] : []),
-  ...(PARLEY_V27_CONFIG.enableBotDm ? [
-    new SlashCommandBuilder()
-      .setName('botdm')
-      .setDescription('💎 Mine! Server Admins Only — Send Bot DMs to members or User IDs')
-      .addSubcommand(s => s.setName('send').setDescription('Send a custom Embed or Text DM')
-        .addStringOption(o => o.setName('mode').setDescription('Message format').setRequired(true).addChoices(
-          { name: '✨ Rich Embed', value: 'embed' },
-          { name: '💬 Pure Text Message', value: 'text' }
-        ))
-        .addUserOption(o => o.setName('user').setDescription('Pick a server member'))
-        .addStringOption(o => o.setName('user_id').setDescription('Raw User ID(s), comma or space separated (max 10)'))
-        .addStringOption(o => o.setName('message').setDescription('Message body / embed description (use \\n for newlines)'))
-        .addStringOption(o => o.setName('title').setDescription('Embed title'))
-        .addStringOption(o => o.setName('color').setDescription('Hex color or preset (cyan, lightblue, sky, teal, green, gold, red, purple)'))
-        .addStringOption(o => o.setName('header_text').setDescription('Embed author/header text'))
-        .addStringOption(o => o.setName('header_icon').setDescription('Header icon URL or shortcut (server, bot, target)'))
-        .addStringOption(o => o.setName('footer_text').setDescription('Embed footer text'))
-        .addStringOption(o => o.setName('footer_icon').setDescription('Footer icon URL or shortcut (server, bot, target)'))
-        .addStringOption(o => o.setName('thumbnail').setDescription('Thumbnail URL or shortcut (server, bot, target)'))
-        .addStringOption(o => o.setName('image').setDescription('Large bottom banner image URL'))
-        .addStringOption(o => o.setName('button_label').setDescription('Optional link button label'))
-        .addStringOption(o => o.setName('button_url').setDescription('Optional link button URL'))
-        .addBooleanOption(o => o.setName('timestamp').setDescription('Include timestamp (default true)'))
-        .addBooleanOption(o => o.setName('preview_first').setDescription('Show live preview with Confirm button first')))
-      .addSubcommand(s => s.setName('studio').setDescription('Open multi-line Bot DM Studio modal'))
-      .addSubcommand(s => s.setName('logs').setDescription('View last 15 Bot DM deliveries'))
-  ] : []),
-  // === PARLEY_V27_MEGA_PATCH_COMMANDS_END ===
-  </script>
-
-  <!-- ===================================================================== -->
-  <!-- MAIN PATCHER APPLICATION LOGIC                                        -->
-  <!-- ===================================================================== -->
   <script>
-    (() => {
-      let rawSource = null;
-      let uploadedFileName = '';
-      let lastPatchedCode = '';
-
-      const $ = (id) => document.getElementById(id);
-
-      const dropZone = $('drop-zone');
-      const fileInput = $('file-input');
-      const fileMeta = $('file-meta');
-      const btnClearFile = $('btn-clear-file');
-      const btnPatchDownload = $('btn-patch-download');
-      const btnPatchLabel = $('btn-patch-label');
-      const btnCopyCode = $('btn-copy-code');
-      const anchorsList = $('anchors-list');
-      const anchorSummaryBadge = $('anchor-summary-badge');
-      const logConsole = $('log-console');
-      const statDelta = $('stat-delta');
-      const statSyntax = $('stat-syntax');
-
-      const cfgServerId = $('cfg-server-id');
-      const cfgFilename = $('cfg-filename');
-      const cfgColorPicker = $('cfg-color-picker');
-      const cfgColorHex = $('cfg-color-hex');
-      const modCustomButtons = $('mod-custombuttons');
-      const modTickets = $('mod-tickets');
-      const modModDmTest = $('mod-moddmtest');
-      const modBotDm = $('mod-botdm');
-
-      // Toast helper (never uses alert/confirm)
-      function showToast(message, type = 'info') {
-        const container = $('toast-container');
-        const colors = {
-          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-          error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-          info: 'bg-slate-900/95 border-cyan-500/40 text-cyan-200'
-        };
-        const el = document.createElement('div');
-        el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all ${colors[type] || colors.info}`;
-        el.textContent = message;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          setTimeout(() => el.remove(), 250);
-        }, 3400);
+    // =========================================================================
+    // STATE & DOM REFERENCES
+    // =========================================================================
+    const state = {
+      fileName: '',
+      originalContent: '',
+      patchedContent: '',
+      lastSummary: '',
+      anchors: {
+        v27Engine: false,
+        panelHandler: false,
+        slashDef: false,
+        execHandler: false,
+        roleMenu: false,
+        alreadyPatched: false
       }
+    };
 
-      function addLog(msg, level = 'info') {
-        const colors = {
-          info: 'text-slate-300',
-          ok: 'text-emerald-400',
-          warn: 'text-amber-300',
-          err: 'text-rose-400',
-          cyan: 'text-cyan-300'
-        };
-        const line = document.createElement('div');
-        const ts = new Date().toLocaleTimeString([], { hour12: false });
-        line.className = colors[level] || colors.info;
-        line.textContent = `[${ts}] ${msg}`;
-        logConsole.appendChild(line);
-        logConsole.scrollTop = logConsole.scrollHeight;
+    const $ = (id) => document.getElementById(id);
+    const dropZone = $('dropZone');
+    const fileInput = $('fileInput');
+    const fileInfoBar = $('fileInfoBar');
+    const fileNameDisplay = $('fileNameDisplay');
+    const fileMetaDisplay = $('fileMetaDisplay');
+    const filePatchedBadge = $('filePatchedBadge');
+    const alreadyPatchedBanner = $('alreadyPatchedBanner');
+    const chkForceRepatch = $('chkForceRepatch');
+    const btnClearFile = $('btnClearFile');
+    const btnApplyPatch = $('btnApplyPatch');
+    const btnCopySummary = $('btnCopySummary');
+    const btnSaveHtml = $('btnSaveHtml');
+    const btnClearLog = $('btnClearLog');
+    const logBox = $('logBox');
+    const postPatchStats = $('postPatchStats');
+
+    // =========================================================================
+    // UI HELPERS (TOASTS, LOGGING, BADGES, CLIPBOARD)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      $('toastContainer').appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function addLog(msg, level = 'INFO') {
+      const now = new Date().toTimeString().split(' ')[0];
+      const colors = {
+        OK: 'text-[#22c55e]',
+        INFO: 'text-[#00d4ff]',
+        WARN: 'text-amber-400',
+        ERR: 'text-rose-400',
+        SKIP: 'text-slate-400'
+      };
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="text-slate-600">[${now}]</span> <span class="font-semibold ${colors[level] || 'text-slate-300'}">[${level}]</span> <span class="text-slate-200">${escapeHtml(msg)}</span>`;
+      logBox.appendChild(row);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function setBadge(id, status, label) {
+      const el = $(id);
+      const styles = {
+        ok: 'bg-emerald-500/15 text-[#22c55e] border-emerald-500/35',
+        warn: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+        idle: 'bg-slate-800 text-slate-400 border-slate-700'
+      };
+      el.className = `shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border ${styles[status] || styles.idle}`;
+      el.textContent = label;
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
       }
+      document.body.removeChild(ta);
+      return ok;
+    }
 
-      $('btn-clear-log').addEventListener('click', () => {
-        logConsole.innerHTML = '<div class="text-slate-500">[CLEARED] Console ready.</div>';
-      });
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
 
-      // Color Picker & Swatches sync
-      cfgColorPicker.addEventListener('input', (e) => {
-        cfgColorHex.value = e.target.value.toUpperCase();
-      });
-      cfgColorHex.addEventListener('input', (e) => {
-        const v = e.target.value.trim();
-        if (/^#[0-9a-fA-F]{6}$/.test(v)) cfgColorPicker.value = v;
-      });
-      document.querySelectorAll('.swatch-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const hex = btn.getAttribute('data-swatch');
-          cfgColorHex.value = hex;
-          cfgColorPicker.value = hex;
-        });
-      });
-      cfgFilename.addEventListener('input', () => {
-        btnPatchLabel.textContent = `Patch & Download ${cfgFilename.value.trim() || 'index 27.js'}`;
-      });
+    // =========================================================================
+    // STRING & COMMENT-AWARE JS PARSING HELPERS
+    // =========================================================================
+    /**
+     * Finds the matching closing delimiter (e.g. '}' for '{', ')' for '(')
+     * starting at openIdx, safely ignoring strings, template literals, and comments.
+     */
+    function findMatchingDelimiter(src, openIdx, openChar, closeChar) {
+      if (openIdx < 0 || src[openIdx] !== openChar) return -1;
+      let depth = 0;
+      const len = src.length;
+      let i = openIdx;
 
-      // Strip previous V27 markers for idempotency
-      function stripExistingV27Markers(code) {
-        let cleaned = code;
-        const blocks = [
-          ['// === PARLEY_V27_MEGA_PATCH_IMPORTS_START ===', '// === PARLEY_V27_MEGA_PATCH_IMPORTS_END ==='],
-          ['// === PARLEY_V27_MEGA_PATCH_DB_START ===', '// === PARLEY_V27_MEGA_PATCH_DB_END ==='],
-          ['// === PARLEY_V27_MEGA_PATCH_ENGINE_START ===', '// === PARLEY_V27_MEGA_PATCH_ENGINE_END ==='],
-          ['// === PARLEY_V27_MEGA_PATCH_COMMANDS_START ===', '// === PARLEY_V27_MEGA_PATCH_COMMANDS_END ==='],
-          ['// === PARLEY_V27_MEGA_PATCH_INTERACTIONS_START ===', '// === PARLEY_V27_MEGA_PATCH_INTERACTIONS_END ==='],
-          ['// === PARLEY_V27_MEGA_PATCH_HELP_START ===', '// === PARLEY_V27_MEGA_PATCH_HELP_END ===']
-        ];
-        let strippedCount = 0;
-        for (const [start, end] of blocks) {
-          const escStart = start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const escEnd = end.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const rx = new RegExp(`\\n?[ \\t]*${escStart}[\\s\\S]*?${escEnd}[ \\t]*\\n?`, 'g');
-          if (rx.test(cleaned)) {
-            strippedCount++;
-            cleaned = cleaned.replace(rx, '\n');
+      while (i < len) {
+        const ch = src[i];
+        const next = src[i + 1];
+
+        // Single-line comment
+        if (ch === '/' && next === '/') {
+          i += 2;
+          while (i < len && src[i] !== '\n') i++;
+          continue;
+        }
+        // Multi-line comment
+        if (ch === '/' && next === '*') {
+          i += 2;
+          while (i < len && !(src[i] === '*' && src[i + 1] === '/')) i++;
+          i += 2;
+          continue;
+        }
+        // Single or double quoted string
+        if (ch === "'" || ch === '"') {
+          const quote = ch;
+          i++;
+          while (i < len) {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (src[i] === quote) { i++; break; }
+            i++;
           }
+          continue;
         }
-        return { cleaned, strippedCount };
-      }
-
-      // Inspect 6 exact anchors
-      function inspectAnchors(code) {
-        const results = [];
-
-        // 1. discord.js destructured imports
-        const importMatch = code.match(/const\s*\{[\s\S]*?ActivityType[\s\S]*?\}\s*=\s*require\(['"]discord\.js['"]\)/);
-        results.push({
-          id: 1,
-          name: 'discord.js Imports',
-          desc: 'ActivityType inside require(\'discord.js\')',
-          status: importMatch ? 'ok' : 'err',
-          badge: importMatch ? 'FOUND' : 'MISSING'
-        });
-
-        // 2. ensureGuild DB schema
-        const egIdx = code.indexOf('function ensureGuild(');
-        let dbAnchorOk = false;
-        if (egIdx !== -1) {
-          const slice = code.slice(egIdx, egIdx + 2500);
-          dbAnchorOk = slice.includes('if (changed) saveDB(db);');
-        }
-        results.push({
-          id: 2,
-          name: 'ensureGuild(guildId) Schema',
-          desc: 'if (changed) saveDB(db); inside ensureGuild',
-          status: dbAnchorOk ? 'ok' : 'warn',
-          badge: dbAnchorOk ? 'FOUND' : 'FALLBACK'
-        });
-
-        // 3. Engine injection point
-        const hasUltimateEnd = code.includes('// === PARLEY_ULTIMATE_PATCH_ENGINE_END ===');
-        const hasIsMod = code.includes('function isMod(member)');
-        results.push({
-          id: 3,
-          name: 'V27 Mega Engine Anchor',
-          desc: hasUltimateEnd ? 'PARLEY_ULTIMATE_PATCH_ENGINE_END' : 'Fallback: before function isMod(member)',
-          status: hasUltimateEnd ? 'ok' : (hasIsMod ? 'warn' : 'err'),
-          badge: hasUltimateEnd ? 'PRIMARY' : (hasIsMod ? 'FALLBACK' : 'MISSING')
-        });
-
-        // 4. Slash commands array end
-        const hasCmdEnd = code.includes('].map(cmd => cmd.toJSON());');
-        results.push({
-          id: 4,
-          name: 'Slash Commands Array',
-          desc: '].map(cmd => cmd.toJSON());',
-          status: hasCmdEnd ? 'ok' : 'err',
-          badge: hasCmdEnd ? 'FOUND' : 'MISSING'
-        });
-
-        // 5. Events.InteractionCreate handler
-        const hasIntMarker = code.includes('// === PARLEY_ULTIMATE_PATCH_INTERACTIONS ===');
-        const hasGuard = code.includes('installSafeInteractionWebhookGuard(interaction);');
-        results.push({
-          id: 5,
-          name: 'InteractionCreate Router',
-          desc: hasIntMarker ? 'PARLEY_ULTIMATE_PATCH_INTERACTIONS' : 'Fallback: after installSafeInteractionWebhookGuard',
-          status: hasIntMarker ? 'ok' : (hasGuard ? 'warn' : 'err'),
-          badge: hasIntMarker ? 'PRIMARY' : (hasGuard ? 'FALLBACK' : 'MISSING')
-        });
-
-        // 6. buildHelpEmbed()
-        const hasHelp = code.includes('function buildHelpEmbed(');
-        results.push({
-          id: 6,
-          name: 'buildHelpEmbed() /help',
-          desc: 'Adds V27 Features section to /help',
-          status: hasHelp ? 'ok' : 'warn',
-          badge: hasHelp ? 'FOUND' : 'OPTIONAL'
-        });
-
-        return results;
-      }
-
-      function renderAnchors(results) {
-        if (!results) {
-          anchorsList.innerHTML = [1,2,3,4,5,6].map(n => `
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 text-xs">
-              <span class="text-slate-500 font-mono">Anchor #${n} — waiting for upload...</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-500 font-mono">IDLE</span>
-            </div>
-          `).join('');
-          return;
-        }
-
-        const badgeStyles = {
-          ok: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-          warn: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-          err: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-        };
-
-        anchorsList.innerHTML = results.map(r => `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/75 border border-slate-800 text-xs">
-            <div class="min-w-0">
-              <div class="font-semibold text-white truncate">${r.id}. ${r.name}</div>
-              <div class="text-[11px] text-slate-400 font-mono truncate mt-0.5">${r.desc}</div>
-            </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold ${badgeStyles[r.status]}">${r.badge}</span>
-          </div>
-        `).join('');
-
-        const errs = results.filter(r => r.status === 'err').length;
-        const warns = results.filter(r => r.status === 'warn').length;
-        if (errs > 0) {
-          anchorSummaryBadge.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
-          anchorSummaryBadge.textContent = `${errs} Missing`;
-        } else if (warns > 0) {
-          anchorSummaryBadge.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
-          anchorSummaryBadge.textContent = `Ready (${warns} Fallback)`;
-        } else {
-          anchorSummaryBadge.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-          anchorSummaryBadge.textContent = '6/6 Verified';
-        }
-      }
-
-      renderAnchors(null);
-
-      // Build configured engine + commands
-      function getConfiguredEngine() {
-        const tpl = $('tpl-v27-engine').textContent.trim();
-        return tpl
-          .replace(/__MINE_SERVER_ID__/g, (cfgServerId.value.trim() || '1360242735902363768').replace(/'/g, ''))
-          .replace(/__DEFAULT_BOTDM_COLOR__/g, (cfgColorHex.value.trim() || '#00D4FF').replace(/'/g, ''))
-          .replace(/__ENABLE_CUSTOM_BUTTONS__/g, String(modCustomButtons.checked))
-          .replace(/__ENABLE_TICKETS__/g, String(modTickets.checked))
-          .replace(/__ENABLE_MODDMTEST__/g, String(modModDmTest.checked))
-          .replace(/__ENABLE_BOTDM__/g, String(modBotDm.checked));
-      }
-
-      // Syntax check on injected engine block using new Function
-      function validateEngineSyntax(engineCode) {
-        try {
-          new Function(engineCode);
-          statSyntax.textContent = 'PASS ✓';
-          statSyntax.className = 'font-mono text-base font-bold text-emerald-400';
-          addLog('Syntax sanity check (new Function) PASSED on V27 Mega Engine.', 'ok');
-          return true;
-        } catch (err) {
-          statSyntax.textContent = 'FAIL ✗';
-          statSyntax.className = 'font-mono text-base font-bold text-rose-400';
-          addLog(`Syntax check FAILED: ${err.message}`, 'err');
-          return false;
-        }
-      }
-
-      // Perform the 6-anchor patch
-      function runPatch() {
-        if (!rawSource) return null;
-
-        const { cleaned, strippedCount } = stripExistingV27Markers(rawSource);
-        if (strippedCount > 0) {
-          addLog(`Idempotency: cleanly stripped ${strippedCount} existing V27 patch block(s).`, 'cyan');
-        }
-
-        let code = cleaned;
-        const engineCode = getConfiguredEngine();
-        const commandsCode = $('tpl-v27-commands').textContent.trim();
-
-        if (!validateEngineSyntax(engineCode)) {
-          showToast('Syntax check failed on injected engine!', 'error');
-          return null;
-        }
-
-        // 1. Inject missing discord.js imports
-        const importRx = /(const\s*\{)([\s\S]*?ActivityType[\s\S]*?)(\}\s*=\s*require\(['"]discord\.js['"]\))/;
-        const neededImports = ['ChannelSelectMenuBuilder', 'ModalBuilder', 'TextInputBuilder', 'TextInputStyle'];
-        if (importRx.test(code)) {
-          code = code.replace(importRx, (full, p1, body, p3) => {
-            const missing = neededImports.filter(name => !new RegExp(`\\b${name}\\b`).test(body));
-            if (!missing.length) {
-              addLog('Anchor #1: All required discord.js builders already imported.', 'ok');
-              return full;
+        // Template literal
+        if (ch === '`') {
+          i++;
+          while (i < len) {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (src[i] === '`') { i++; break; }
+            if (src[i] === '$' && src[i + 1] === '{') {
+              const endExpr = findMatchingDelimiter(src, i + 1, '{', '}');
+              if (endExpr === -1) return -1;
+              i = endExpr + 1;
+              continue;
             }
-            addLog(`Anchor #1: Injected missing imports: ${missing.join(', ')}`, 'ok');
-            const trimmed = body.trimEnd();
-            const comma = trimmed.endsWith(',') ? '' : ',';
-            return `${p1}${trimmed}${comma}\n  // === PARLEY_V27_MEGA_PATCH_IMPORTS_START ===\n  ${missing.join(', ')},\n  // === PARLEY_V27_MEGA_PATCH_IMPORTS_END ===\n${p3}`;
-          });
-        } else {
-          addLog('Anchor #1: Could not locate discord.js ActivityType import block.', 'err');
-        }
-
-        // 2. ensureGuild DB schema
-        const egIdx = code.indexOf('function ensureGuild(');
-        if (egIdx !== -1) {
-          const targetStr = 'if (changed) saveDB(db);';
-          const relIdx = code.indexOf(targetStr, egIdx);
-          if (relIdx !== -1 && relIdx - egIdx < 3000) {
-            const dbInject =
-              `\n  // === PARLEY_V27_MEGA_PATCH_DB_START ===\n` +
-              `  if (!g.customButtons) { g.customButtons = {}; changed = true; }\n` +
-              `  if (!g.tickets) { g.tickets = null; changed = true; }\n` +
-              `  if (!Array.isArray(g.botDmLogs)) { g.botDmLogs = []; changed = true; }\n` +
-              `  // === PARLEY_V27_MEGA_PATCH_DB_END ===\n  `;
-            code = code.slice(0, relIdx) + dbInject + code.slice(relIdx);
-            addLog('Anchor #2: Injected V27 DB fields into ensureGuild().', 'ok');
-          } else {
-            addLog('Anchor #2: Fallback — V27 engine will lazy-initialize DB fields via v27EnsureData().', 'warn');
+            i++;
           }
+          continue;
         }
 
-        // 3. Engine injection point
-        const engPrimary = '// === PARLEY_ULTIMATE_PATCH_ENGINE_END ===';
-        if (code.includes(engPrimary)) {
-          code = code.replace(engPrimary, `${engPrimary}\n\n${engineCode}\n`);
-          addLog('Anchor #3: Injected V27 Mega Engine after PARLEY_ULTIMATE_PATCH_ENGINE_END.', 'ok');
-        } else if (code.includes('function isMod(member)')) {
-          code = code.replace('function isMod(member)', `${engineCode}\n\nfunction isMod(member)`);
-          addLog('Anchor #3: Injected V27 Mega Engine before function isMod(member) (fallback).', 'warn');
-        } else {
-          addLog('Anchor #3: Engine anchor not found! Appending near top.', 'err');
-          code = `${code}\n\n${engineCode}\n`;
+        if (ch === openChar) depth++;
+        else if (ch === closeChar) {
+          depth--;
+          if (depth === 0) return i;
         }
+        i++;
+      }
+      return -1;
+    }
 
-        // 4. Slash commands array end
-        const cmdAnchor = '].map(cmd => cmd.toJSON());';
-        if (code.includes(cmdAnchor)) {
-          code = code.replace(cmdAnchor, `\n${commandsCode}\n${cmdAnchor}`);
-          addLog('Anchor #4: Injected /custombutton, /ticket, /moddmtest, /botdm slash commands.', 'ok');
-        } else {
-          addLog('Anchor #4: Slash commands array end not found!', 'err');
+    /**
+     * Lightweight bracket/brace/paren balance verifier (string & comment aware).
+     */
+    function verifySyntaxBalance(src) {
+      const stack = [];
+      const pairs = { '(': ')', '{': '}', '[': ']' };
+      const closers = { ')': '(', '}': '{', ']': '[' };
+      const len = src.length;
+      let line = 1;
+      let i = 0;
+
+      while (i < len) {
+        const ch = src[i];
+        const next = src[i + 1];
+        if (ch === '\n') { line++; i++; continue; }
+
+        if (ch === '/' && next === '/') {
+          i += 2;
+          while (i < len && src[i] !== '\n') i++;
+          continue;
         }
-
-        // 5. Events.InteractionCreate handler
-        const intInject =
-          `\n  // === PARLEY_V27_MEGA_PATCH_INTERACTIONS_START ===\n` +
-          `  if (await handleParleyV27Interaction(interaction)) return;\n` +
-          `  // === PARLEY_V27_MEGA_PATCH_INTERACTIONS_END ===\n`;
-        const intPrimary = '// === PARLEY_ULTIMATE_PATCH_INTERACTIONS ===';
-        const intFallback = 'installSafeInteractionWebhookGuard(interaction);';
-        if (code.includes(intPrimary)) {
-          code = code.replace(intPrimary, `${intPrimary}${intInject}`);
-          addLog('Anchor #5: Injected V27 interaction router at PARLEY_ULTIMATE_PATCH_INTERACTIONS.', 'ok');
-        } else if (code.includes(intFallback)) {
-          code = code.replace(intFallback, `${intFallback}${intInject}`);
-          addLog('Anchor #5: Injected V27 interaction router after installSafeInteractionWebhookGuard (fallback).', 'warn');
-        } else {
-          addLog('Anchor #5: InteractionCreate anchor not found!', 'err');
-        }
-
-        // 6. buildHelpEmbed()
-        const helpIdx = code.indexOf('function buildHelpEmbed(');
-        if (helpIdx !== -1) {
-          const retIdx = code.indexOf('return embed;', helpIdx);
-          if (retIdx !== -1 && retIdx - helpIdx < 4000) {
-            const helpInject =
-              `\n  // === PARLEY_V27_MEGA_PATCH_HELP_START ===\n` +
-              `  embed.addFields({\n` +
-              `    name: '🚀 Parley v27 Mega Features',\n` +
-              `    value: '• \`/custombutton\` — Multifunctional Custom Buttons Studio\\n• \`/ticket\` — Enchanted Ticket Management & HTML Transcripts\\n• \`/moddmtest\` — Test Warn/Mute/Kick/Ban DMs\\n• \`/botdm\` — Mine! Server Admin Bot DM Studio'\n` +
-              `  });\n` +
-              `  // === PARLEY_V27_MEGA_PATCH_HELP_END ===\n  `;
-            code = code.slice(0, retIdx) + helpInject + code.slice(retIdx);
-            addLog('Anchor #6: Added V27 Features section to buildHelpEmbed().', 'ok');
-          } else {
-            addLog('Anchor #6: buildHelpEmbed() found, but no `return embed;` anchor.', 'warn');
+        if (ch === '/' && next === '*') {
+          i += 2;
+          while (i < len && !(src[i] === '*' && src[i + 1] === '/')) {
+            if (src[i] === '\n') line++;
+            i++;
           }
+          i += 2;
+          continue;
+        }
+        if (ch === "'" || ch === '"') {
+          const q = ch;
+          i++;
+          while (i < len) {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (src[i] === '\n') line++;
+            if (src[i] === q) { i++; break; }
+            i++;
+          }
+          continue;
+        }
+        if (ch === '`') {
+          i++;
+          while (i < len) {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (src[i] === '\n') line++;
+            if (src[i] === '`') { i++; break; }
+            if (src[i] === '$' && src[i + 1] === '{') {
+              stack.push({ ch: '{', line });
+              i += 2;
+              continue;
+            }
+            i++;
+          }
+          continue;
         }
 
-        const origLines = rawSource.split(/\r?\n/).length;
-        const newLines = code.split(/\r?\n/).length;
-        const delta = newLines - origLines;
-        statDelta.textContent = `${delta >= 0 ? '+' : ''}${delta.toLocaleString()} lines`;
-        lastPatchedCode = code;
-        return code;
+        if (pairs[ch]) {
+          stack.push({ ch, line });
+        } else if (closers[ch]) {
+          if (!stack.length || stack[stack.length - 1].ch !== closers[ch]) {
+            return { ok: false, error: `Unexpected '${ch}' at line ${line}` };
+          }
+          stack.pop();
+        }
+        i++;
       }
 
-      // Handle file load
-      function handleFile(file) {
-        if (!file) return;
-        if (!file.name.endsWith('.js')) {
-          showToast('Please upload a .js file (e.g. index 26.js).', 'error');
-          return;
+      if (stack.length) {
+        const last = stack[stack.length - 1];
+        return { ok: false, error: `Unclosed '${last.ch}' opened at line ${last.line}` };
+      }
+      return { ok: true };
+    }
+
+    // =========================================================================
+    // ANCHOR FINDERS
+    // =========================================================================
+    function findPanelHandlerBlock(src) {
+      const regex = /if\s*\(\s*sub\s*===\s*['"]panel['"]\s*\)\s*\{/g;
+      let match;
+      while ((match = regex.exec(src)) !== null) {
+        const openBraceIdx = src.indexOf('{', match.index);
+        const closeBraceIdx = findMatchingDelimiter(src, openBraceIdx, '{', '}');
+        if (closeBraceIdx === -1) continue;
+        const block = src.slice(match.index, closeBraceIdx + 1);
+        const hasButtonsArr =
+          block.includes("'button1'") || block.includes('"button1"') ||
+          block.includes('PARLEY_V27_3_PANEL25_PATCH');
+        const hasErrorMsg =
+          block.includes('No valid custom button IDs') ||
+          block.includes('PARLEY_V27_3_PANEL25_PATCH');
+        if (hasButtonsArr && hasErrorMsg) {
+          return { start: match.index, end: closeBraceIdx + 1, block };
         }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          rawSource = String(e.target.result || '');
-          uploadedFileName = file.name;
-          const lines = rawSource.split(/\r?\n/).length;
+      }
+      return null;
+    }
 
-          $('meta-name').textContent = file.name;
-          $('meta-size').textContent = `${(file.size / 1024).toFixed(1)} KB`;
-          $('meta-lines').textContent = `${lines.toLocaleString()} lines`;
-          fileMeta.classList.remove('hidden');
-          btnClearFile.classList.remove('hidden');
+    function findCustomButtonPanelSlash(src) {
+      const cbRegex = /\.setName\(\s*['"]custombutton['"]\s*\)/g;
+      let m;
+      while ((m = cbRegex.exec(src)) !== null) {
+        const windowStr = src.slice(m.index, m.index + 15000);
+        const panelMatch = /\.setName\(\s*['"]panel['"]\s*\)/.exec(windowStr);
+        if (panelMatch) {
+          const panelAbsIdx = m.index + panelMatch.index;
+          return { cbIdx: m.index, panelIdx: panelAbsIdx };
+        }
+      }
+      return null;
+    }
 
-          const diag = inspectAnchors(rawSource);
-          renderAnchors(diag);
+    function findRoleMenuSlash(src) {
+      const rmRegex = /\.setName\(\s*['"]rolemenu['"]\s*\)/g;
+      let m;
+      while ((m = rmRegex.exec(src)) !== null) {
+        const windowStr = src.slice(m.index, m.index + 5000);
+        if (/\.setName\(\s*['"]role5['"]\s*\)/.test(windowStr)) {
+          return { rmIdx: m.index };
+        }
+      }
+      return null;
+    }
 
-          btnPatchDownload.disabled = false;
-          btnCopyCode.disabled = false;
-          addLog(`Loaded "${file.name}" (${(file.size / 1024).toFixed(1)} KB, ${lines.toLocaleString()} lines).`, 'cyan');
-          showToast(`Loaded ${file.name} — anchors inspected!`, 'success');
-        };
-        reader.readAsText(file);
+    // =========================================================================
+    // LIVE FILE SCANNER
+    // =========================================================================
+    function scanFile(src) {
+      const a = state.anchors;
+      a.v27Engine = src.includes('PARLEY_V27_MEGA_PATCH_ENGINE_START');
+      a.panelHandler = !!findPanelHandlerBlock(src);
+      a.slashDef = !!findCustomButtonPanelSlash(src);
+      a.execHandler = src.includes('v27ExecuteCustomButton');
+      a.roleMenu = !!findRoleMenuSlash(src);
+      a.alreadyPatched = src.includes('PARLEY_V27_3_PANEL25_PATCH');
+
+      setBadge('badgeV27', a.v27Engine ? 'ok' : 'warn', a.v27Engine ? 'DETECTED' : 'NOT FOUND');
+      setBadge('badgePanelHandler', a.panelHandler ? 'ok' : 'warn', a.panelHandler ? 'DETECTED' : 'NOT FOUND');
+      setBadge('badgeSlashDef', a.slashDef ? 'ok' : 'warn', a.slashDef ? 'DETECTED' : 'NOT FOUND');
+      setBadge('badgeExecHandler', a.execHandler ? 'ok' : 'warn', a.execHandler ? 'DETECTED' : 'NOT FOUND');
+      setBadge('badgeRoleMenu', a.roleMenu ? 'ok' : 'warn', a.roleMenu ? 'DETECTED' : 'OPTIONAL');
+
+      const coreCount = [a.v27Engine, a.panelHandler, a.slashDef, a.execHandler].filter(Boolean).length;
+      $('scannerSummary').textContent = `${coreCount}/4 core anchors • ${a.roleMenu ? 'bonus ready' : 'no /rolemenu'}`;
+
+      if (a.alreadyPatched) {
+        filePatchedBadge.classList.remove('hidden');
+        alreadyPatchedBanner.classList.remove('hidden');
+        addLog('Detected existing PARLEY_V27_3_PANEL25_PATCH marker in file.', 'WARN');
+      } else {
+        filePatchedBadge.classList.add('hidden');
+        alreadyPatchedBanner.classList.add('hidden');
       }
 
-      // Drag & Drop events
-      ['dragenter', 'dragover'].forEach(ev => {
-        dropZone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.add('drop-active');
-        });
-      });
-      ['dragleave', 'drop'].forEach(ev => {
-        dropZone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.remove('drop-active');
-        });
-      });
-      dropZone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer?.files?.[0];
-        if (file) handleFile(file);
-      });
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) handleFile(file);
-      });
+      addLog(`Scan complete: V27=${a.v27Engine}, PanelHandler=${a.panelHandler}, SlashDef=${a.slashDef}, ExecHandler=${a.execHandler}, RoleMenu=${a.roleMenu}.`, 'INFO');
+    }
 
-      btnClearFile.addEventListener('click', () => {
-        rawSource = null;
-        lastPatchedCode = '';
-        fileInput.value = '';
-        fileMeta.classList.add('hidden');
-        btnClearFile.classList.add('hidden');
-        btnPatchDownload.disabled = true;
-        btnCopyCode.disabled = true;
-        statDelta.textContent = '+0 lines';
-        statSyntax.textContent = 'Pending';
-        statSyntax.className = 'font-mono text-base font-bold text-slate-400';
-        anchorSummaryBadge.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
-        anchorSummaryBadge.textContent = 'Waiting for file';
-        renderAnchors(null);
-        addLog('Cleared uploaded file.', 'info');
-      });
+    // =========================================================================
+    // PATCH GENERATION ENGINE
+    // =========================================================================
+    function buildPanelHandlerReplacement(opts) {
+      const smartRoleBlock = opts.smartRole ? `
+                // Smart @Role Auto-Conversion (<@&roleId> or raw 17-22 digit Role ID)
+                if (!cfg) {
+                    const roleMatch = token.match(/^<@&(\\d{17,22})>$/) || token.match(/^(\\d{17,22})$/);
+                    if (roleMatch) {
+                        const roleId = roleMatch[1];
+                        const role = interaction.guild.roles.cache.get(roleId);
+                        if (role) {
+                            const autoId = 'btn_role_' + role.id;
+                            const rawName = (role.name || 'Role').trim();
+                            const emojiMatch = rawName.match(/^(\\p{Extended_Pictographic}(?:\\uFE0F|\\u200D\\p{Extended_Pictographic})*)\\s*(.*)$/u);
+                            const extractedEmoji = emojiMatch ? emojiMatch[1] : null;
+                            const cleanLabel = (emojiMatch && emojiMatch[2] ? emojiMatch[2].trim() : rawName).slice(0, 80) || rawName.slice(0, 80);
 
-      // Patch & Download
-      btnPatchDownload.addEventListener('click', () => {
-        const patched = runPatch();
-        if (!patched) return;
-        const outName = cfgFilename.value.trim() || 'index 27.js';
-        const blob = new Blob([patched], { type: 'text/javascript;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = outName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        addLog(`Downloaded "${outName}" successfully!`, 'ok');
-        showToast(`Patched & downloaded ${outName}!`, 'success');
-      });
+                            if (!g.customButtons[autoId]) {
+                                g.customButtons[autoId] = {
+                                    id: autoId,
+                                    creatorId: interaction.user.id,
+                                    label: cleanLabel,
+                                    emoji: extractedEmoji || undefined,
+                                    style: chosenStyle || 'Secondary',
+                                    functions: ['toggle_roles'],
+                                    targetRoles: [role.id],
+                                    ephemeralReply: true,
+                                    createdAt: Date.now()
+                                };
+                                autoCreatedRoles.push(role.name);
+                                dbDirty = true;
+                            } else {
+                                if (chosenStyle) {
+                                    g.customButtons[autoId].style = chosenStyle;
+                                    dbDirty = true;
+                                }
+                                if (!g.customButtons[autoId].targetRoles || !g.customButtons[autoId].targetRoles.length) {
+                                    g.customButtons[autoId].targetRoles = [role.id];
+                                    dbDirty = true;
+                                }
+                            }
+                            cfg = g.customButtons[autoId];
+                        }
+                    }
+                }` : '';
 
-      // Copy Patched Code (uses document.execCommand('copy') for iframe compatibility)
-      btnCopyCode.addEventListener('click', () => {
-        const patched = runPatch();
-        if (!patched) return;
-        const ta = document.createElement('textarea');
-        ta.value = patched;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          addLog('Copied patched code to clipboard.', 'ok');
-          showToast('Patched code copied to clipboard!', 'success');
-        } catch (err) {
-          addLog(`Clipboard copy failed: ${err.message}`, 'err');
-          showToast('Could not copy to clipboard.', 'error');
+      return `if (sub === 'panel') {
+            // === PARLEY_V27_3_PANEL25_PATCH ===
+            const title = interaction.options.getString('title');
+            const description = (interaction.options.getString('description') || '').replace(/\\\\n/g, '\\n');
+            const ch = interaction.options.getChannel('channel') || interaction.channel;
+            const color = interaction.options.getString('color') || '#5865F2';
+            const image = interaction.options.getString('image');
+            const thumbnail = interaction.options.getString('thumbnail');
+            const footer = interaction.options.getString('footer');
+            const chosenStyle = interaction.options.getString('button_style') || null;
+            const perRow = Math.min(5, Math.max(1, interaction.options.getInteger('buttons_per_row') || 5));
+
+            const rawTokens = [];
+            const slotNames = ['button1', 'button2', 'button3', 'button4', 'button5', 'button6', 'button7', 'button8', 'button9', 'button10'];
+            for (const slot of slotNames) {
+                const val = interaction.options.getString(slot);
+                if (val && val.trim()) rawTokens.push(val.trim());
+            }
+            const moreButtons = interaction.options.getString('more_buttons');
+            if (moreButtons && moreButtons.trim()) {
+                for (const part of moreButtons.split(/[\\s,;]+/)) {
+                    if (part && part.trim()) rawTokens.push(part.trim());
+                }
+            }
+
+            // Deduplicate tokens preserving order, cap at Discord's 25-button limit (5 rows x 5 buttons)
+            const uniqueTokens = [];
+            const seenTokens = new Set();
+            for (const t of rawTokens) {
+                const key = t.toLowerCase();
+                if (!seenTokens.has(key)) {
+                    seenTokens.add(key);
+                    uniqueTokens.push(t);
+                }
+                if (uniqueTokens.length >= 25) break;
+            }
+
+            const comps = [];
+            const skipped = [];
+            const autoCreatedRoles = [];
+            let dbDirty = false;
+            const allButtons = Object.values(g.customButtons || {});
+
+            for (const token of uniqueTokens) {
+                let cfg = g.customButtons ? g.customButtons[token] : null;
+                if (!cfg) {
+                    const lower = token.toLowerCase();
+                    cfg = allButtons.find(b => b && b.label && b.label.toLowerCase() === lower) || null;
+                }${smartRoleBlock}
+
+                if (!cfg) {
+                    skipped.push(token);
+                    continue;
+                }
+
+                const styleName = chosenStyle || cfg.style || 'Secondary';
+                const btnStyle = ButtonStyle[styleName] || ButtonStyle.Secondary;
+                const btn = new ButtonBuilder()
+                    .setCustomId('v27cb_' + cfg.id)
+                    .setLabel((cfg.label || cfg.id).slice(0, 80))
+                    .setStyle(btnStyle);
+                if (cfg.emoji) {
+                    try { btn.setEmoji(cfg.emoji); } catch {}
+                }
+                comps.push(btn);
+            }
+
+            if (dbDirty && typeof saveDB === 'function') {
+                saveDB(db);
+            }
+
+            if (!comps.length) {
+                await interaction.reply({
+                    content: '❌ No valid custom button IDs or Roles found.\\nTip: Pass **@Role** mentions (e.g. \`<@&roleId>\`) for instant toggle-role buttons, or **btn_...** IDs from \`/custombutton list\`.',
+                    ephemeral: true
+                });
+                return true;
+            }
+
+            const maxButtons = Math.min(25, perRow * 5);
+            const finalComps = comps.slice(0, maxButtons);
+            const rows = [];
+            for (let i = 0; i < finalComps.length && rows.length < 5; i += perRow) {
+                rows.push(new ActionRowBuilder().addComponents(finalComps.slice(i, i + perRow)));
+            }
+
+            const embed = new EmbedBuilder()
+                .setColor(color)
+                .setTitle(title)
+                .setDescription(description || '\\u200b');
+            if (image) embed.setImage(image);
+            if (thumbnail) embed.setThumbnail(thumbnail);
+            if (footer) embed.setFooter({ text: footer });
+
+            await ch.send({ embeds: [embed], components: rows });
+
+            const notes = [];
+            if (autoCreatedRoles.length) {
+                notes.push(\`✨ Auto-created \${autoCreatedRoles.length} role button(s): \${autoCreatedRoles.slice(0, 6).join(', ')}\${autoCreatedRoles.length > 6 ? '...' : ''}\`);
+            }
+            if (skipped.length) {
+                notes.push(\`⚠️ Skipped \${skipped.length} invalid entry(s): \${skipped.slice(0, 5).map(s => '\`' + s + '\`').join(', ')}\${skipped.length > 5 ? '...' : ''}\`);
+            }
+            await interaction.reply({
+                content: \`✅ Posted custom button panel to \${ch} with **\${finalComps.length}** button(s) across **\${rows.length}** row(s).\` + (notes.length ? '\\n' + notes.join('\\n') : ''),
+                ephemeral: true
+            });
+            return true;
+        }`;
+    }
+
+    function applyAllPatches() {
+      const opts = {
+        panel25: $('optPanel25').checked,
+        smartRole: $('optSmartRole').checked,
+        multiRow: $('optMultiRow').checked,
+        bugFixes: $('optBugFixes').checked,
+        roleMenu10: $('optRoleMenu10').checked,
+        force: chkForceRepatch.checked
+      };
+
+      let src = state.originalContent;
+      if (!src) return;
+
+      if (state.anchors.alreadyPatched && !opts.force) {
+        addLog('File is already patched (PARLEY_V27_3_PANEL25_PATCH found). Check "Force re-download / attempt re-patch anyway" to proceed.', 'WARN');
+        showToast('File is already patched! Enable Force option if needed.', 'warn');
+        return;
+      }
+
+      addLog('--- Starting Parley Bot v27.3 Patch Pipeline ---', 'INFO');
+      const appliedOps = [];
+      const warnings = [];
+
+      // -----------------------------------------------------------------------
+      // PATCH 1: Replace `if (sub === 'panel') { ... }` in /custombutton
+      // -----------------------------------------------------------------------
+      if (opts.panel25 || opts.smartRole || opts.multiRow) {
+        const panelBlock = findPanelHandlerBlock(src);
+        if (panelBlock) {
+          const replacement = buildPanelHandlerReplacement(opts);
+          src = src.slice(0, panelBlock.start) + replacement + src.slice(panelBlock.end);
+          appliedOps.push('Patch 1: Upgraded `/custombutton panel` handler (10–25 buttons, multi-row grid, smart @Role auto-conversion, diagnostics).');
+          addLog('Patch 1 applied: Replaced `if (sub === \'panel\') { ... }` block cleanly.', 'OK');
+        } else {
+          warnings.push('Patch 1 skipped: Could not locate `if (sub === \'panel\')` handler block.');
+          addLog('Patch 1 skipped: `if (sub === \'panel\')` block not found.', 'WARN');
         }
-        ta.remove();
-      });
-    })();
+      }
+
+      // -----------------------------------------------------------------------
+      // PATCH 2: Upgrade /custombutton SlashCommandBuilder `panel` subcommand
+      // -----------------------------------------------------------------------
+      if (opts.panel25) {
+        const slashLoc = findCustomButtonPanelSlash(src);
+        if (slashLoc) {
+          // Work within the panel subcommand window (up to 6000 chars after panelIdx)
+          const subStart = slashLoc.panelIdx;
+          let subWindow = src.slice(subStart, subStart + 6000);
+
+          // Update button1..button5 descriptions if they only mention Button ID
+          for (let n = 1; n <= 5; n++) {
+            const descRe = new RegExp(`(\\.setName\\(\\s*['"]button${n}['"]\\s*\\)[\\s\\S]{0,160}?\\.setDescription\\(\\s*['"])([^'"]*Button ID[^'"]*)(['"]\\s*\\))`, 'i');
+            if (descRe.test(subWindow)) {
+              subWindow = subWindow.replace(descRe, `$1Custom Button ID (btn_...) or @Role mention #${n}$3`);
+            }
+          }
+
+          // Re-apply updated descriptions before finding button5 end
+          src = src.slice(0, subStart) + subWindow + src.slice(subStart + 6000);
+
+          // Find `.addStringOption(` for button5
+          const b5NameMatch = /\.setName\(\s*['"]button5['"]\s*\)/.exec(src.slice(subStart, subStart + 6000));
+          if (b5NameMatch) {
+            const b5NameAbs = subStart + b5NameMatch.index;
+            const addStrIdx = src.lastIndexOf('.addStringOption(', b5NameAbs);
+            if (addStrIdx !== -1 && addStrIdx >= subStart) {
+              const openParenIdx = src.indexOf('(', addStrIdx);
+              const closeParenIdx = findMatchingDelimiter(src, openParenIdx, '(', ')');
+              if (closeParenIdx !== -1) {
+                const alreadyHasB6 = src.slice(closeParenIdx, closeParenIdx + 1200).includes("'button6'") ||
+                                     src.slice(closeParenIdx, closeParenIdx + 1200).includes('"button6"');
+                if (!alreadyHasB6) {
+                  const injection = `
+                        .addStringOption(o => o.setName('button6').setDescription('Custom Button ID (btn_...) or @Role mention #6'))
+                        .addStringOption(o => o.setName('button7').setDescription('Custom Button ID (btn_...) or @Role mention #7'))
+                        .addStringOption(o => o.setName('button8').setDescription('Custom Button ID (btn_...) or @Role mention #8'))
+                        .addStringOption(o => o.setName('button9').setDescription('Custom Button ID (btn_...) or @Role mention #9'))
+                        .addStringOption(o => o.setName('button10').setDescription('Custom Button ID (btn_...) or @Role mention #10'))
+                        .addStringOption(o => o.setName('more_buttons').setDescription('Extra Button IDs or @Role mentions (space/comma separated, up to 25 total)'))
+                        .addStringOption(o => o.setName('button_style').setDescription('Button color style for auto @Role buttons').addChoices(
+                            { name: 'Blurple (Primary)', value: 'Primary' },
+                            { name: 'Grey (Secondary)', value: 'Secondary' },
+                            { name: 'Green (Success)', value: 'Success' },
+                            { name: 'Red (Danger)', value: 'Danger' }
+                        ))
+                        .addIntegerOption(o => o.setName('buttons_per_row').setDescription('Buttons per row (1-5, default 5)').setMinValue(1).setMaxValue(5))
+                        .addStringOption(o => o.setName('footer').setDescription('Optional embed footer text'))
+                        .addStringOption(o => o.setName('thumbnail').setDescription('Optional embed thumbnail URL'))`;
+
+                  src = src.slice(0, closeParenIdx + 1) + injection + src.slice(closeParenIdx + 1);
+                  appliedOps.push('Patch 2: Added `button6`–`button10`, `more_buttons`, `button_style`, `buttons_per_row`, `footer`, and `thumbnail` to `/custombutton panel` SlashCommandBuilder.');
+                  addLog('Patch 2 applied: Injected 10 new slash options into `/custombutton panel`.', 'OK');
+                } else {
+                  addLog('Patch 2 skipped: `button6` already exists in `/custombutton panel` definition.', 'SKIP');
+                }
+              }
+            }
+          } else {
+            warnings.push('Patch 2 skipped: Could not locate `button5` inside `/custombutton panel` SlashCommandBuilder.');
+            addLog('Patch 2 skipped: `button5` option not found in panel subcommand.', 'WARN');
+          }
+        } else {
+          warnings.push('Patch 2 skipped: Could not locate `/custombutton` `panel` SlashCommandBuilder.');
+          addLog('Patch 2 skipped: `/custombutton` `panel` SlashCommandBuilder not found.', 'WARN');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // PATCH 3: Fix V27 Button Execution Bugs (v27ExecuteCustomButton)
+      // -----------------------------------------------------------------------
+      if (opts.bugFixes) {
+        let bugFixCount = 0;
+        const execIdx = src.indexOf('v27ExecuteCustomButton');
+        if (execIdx !== -1) {
+          // 3a. checkRoleAssignable fix
+          const oldCheckRe = /if\s*\(\s*typeof\s+checkRoleAssignable\s*===\s*['"]function['"]\s*&&\s*!checkRoleAssignable\(\s*interaction\.guild\s*,\s*role\s*\)\s*\)\s*continue\s*;/g;
+          const newCheck = `if (typeof checkRoleAssignable === 'function') {
+              const chk = checkRoleAssignable(interaction.guild, null, role);
+              if (chk && chk.ok === false) { results.push(\`⚠️ Could not update <@&\${roleId}>: \${chk.error || 'Role hierarchy error'}\`); continue; }
+            }`;
+          if (oldCheckRe.test(src)) {
+            src = src.replace(oldCheckRe, newCheck);
+            bugFixCount++;
+            addLog('Patch 3a applied: Fixed `checkRoleAssignable(interaction.guild, null, role)` with `.ok` check.', 'OK');
+          } else {
+            addLog('Patch 3a: Old `checkRoleAssignable` pattern not found (may already be fixed).', 'SKIP');
+          }
+
+          // 3b. ensureUserXP(interaction.guildId, userId) -> ensureUserXP(g, userId)
+          const oldXpRe = /ensureUserXP\(\s*interaction\.guildId\s*,\s*userId\s*\)/g;
+          if (oldXpRe.test(src)) {
+            src = src.replace(oldXpRe, 'ensureUserXP(g, userId)');
+            bugFixCount++;
+            addLog('Patch 3b applied: Fixed `ensureUserXP(g, userId)` guildData argument.', 'OK');
+          } else {
+            addLog('Patch 3b: `ensureUserXP(interaction.guildId, userId)` not found (may already be fixed).', 'SKIP');
+          }
+
+          if (bugFixCount > 0) {
+            appliedOps.push(`Patch 3: Applied ${bugFixCount} V27 execution bug fix(es) in \`v27ExecuteCustomButton\`.`);
+          }
+        } else {
+          warnings.push('Patch 3 skipped: `v27ExecuteCustomButton` not found.');
+          addLog('Patch 3 skipped: `v27ExecuteCustomButton` not found.', 'WARN');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // PATCH 4 (Bonus): Upgrade /rolemenu to 10 roles (2 rows)
+      // -----------------------------------------------------------------------
+      if (opts.roleMenu10) {
+        const rmSlash = findRoleMenuSlash(src);
+        if (rmSlash) {
+          const rmWin = src.slice(rmSlash.rmIdx, rmSlash.rmIdx + 5000);
+          const r5Match = /\.setName\(\s*['"]role5['"]\s*\)/.exec(rmWin);
+          if (r5Match) {
+            const r5Abs = rmSlash.rmIdx + r5Match.index;
+            const addRoleIdx = src.lastIndexOf('.addRoleOption(', r5Abs);
+            if (addRoleIdx !== -1 && addRoleIdx >= rmSlash.rmIdx) {
+              const openP = src.indexOf('(', addRoleIdx);
+              const closeP = findMatchingDelimiter(src, openP, '(', ')');
+              if (closeP !== -1) {
+                const hasR6 = src.slice(closeP, closeP + 800).includes("'role6'") ||
+                              src.slice(closeP, closeP + 800).includes('"role6"');
+                if (!hasR6) {
+                  const r6to10 = `
+                        .addRoleOption(o => o.setName('role6').setDescription('Role #6 (optional)'))
+                        .addRoleOption(o => o.setName('role7').setDescription('Role #7 (optional)'))
+                        .addRoleOption(o => o.setName('role8').setDescription('Role #8 (optional)'))
+                        .addRoleOption(o => o.setName('role9').setDescription('Role #9 (optional)'))
+                        .addRoleOption(o => o.setName('role10').setDescription('Role #10 (optional)'))`;
+                  src = src.slice(0, closeP + 1) + r6to10 + src.slice(closeP + 1);
+                  appliedOps.push('Patch 4a: Expanded `/rolemenu` SlashCommandBuilder from `role5` to `role10`.');
+                  addLog('Patch 4a applied: Added `role6`–`role10` to `/rolemenu` command definition.', 'OK');
+                }
+              }
+            }
+          }
+
+          // Upgrade /rolemenu handler if clean pattern is found
+          let handlerUpgraded = false;
+          const rmHandlerArrRe = /\[\s*['"]role1['"]\s*,\s*['"]role2['"]\s*,\s*['"]role3['"]\s*,\s*['"]role4['"]\s*,\s*['"]role5['"]\s*\]/g;
+          if (rmHandlerArrRe.test(src)) {
+            src = src.replace(rmHandlerArrRe, "['role1', 'role2', 'role3', 'role4', 'role5', 'role6', 'role7', 'role8', 'role9', 'role10']");
+            handlerUpgraded = true;
+            addLog('Patch 4b applied: Expanded `/rolemenu` role array to `role1`–`role10`.', 'OK');
+          } else {
+            addLog('Patch 4b: `/rolemenu` handler array pattern not matched cleanly — skipped handler edit safely.', 'SKIP');
+          }
+          if (handlerUpgraded) {
+            appliedOps.push('Patch 4b: Upgraded `/rolemenu` handler to read `role1`–`role10`.');
+          }
+        } else {
+          addLog('Patch 4 (Bonus) skipped: `/rolemenu` command not detected in file.', 'SKIP');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // POST-PATCH VERIFICATION
+      // -----------------------------------------------------------------------
+      const syntaxRes = verifySyntaxBalance(src);
+      const origLines = state.originalContent.split('\n').length;
+      const newLines = src.split('\n').length;
+      const delta = newLines - origLines;
+
+      postPatchStats.classList.remove('hidden');
+      $('statLineDelta').textContent = (delta >= 0 ? '+' : '') + delta;
+      $('statFileSize').textContent = formatBytes(new Blob([src]).size);
+      $('statSyntax').textContent = syntaxRes.ok ? 'PASS' : 'FAIL';
+      $('statSyntax').className = `text-sm font-mono font-bold mt-0.5 ${syntaxRes.ok ? 'text-[#22c55e]' : 'text-rose-400'}`;
+
+      if (!syntaxRes.ok) {
+        addLog(`Syntax balance check FAILED: ${syntaxRes.error}. Download aborted for safety.`, 'ERR');
+        showToast('Syntax verification failed! Check log.', 'error');
+        return;
+      }
+
+      addLog(`Post-patch syntax balance check PASSED (${origLines} -> ${newLines} lines, ${delta >= 0 ? '+' : ''}${delta}).`, 'OK');
+
+      state.patchedContent = src;
+      state.lastSummary = [
+        `Parley Bot v27.3 Patch Summary`,
+        `Source File: ${state.fileName}`,
+        `Lines: ${origLines} -> ${newLines} (${delta >= 0 ? '+' : ''}${delta})`,
+        `Syntax Balance: PASS`,
+        `Applied Operations:`,
+        ...(appliedOps.length ? appliedOps.map(x => `- ${x}`) : ['- No changes applied']),
+        ...(warnings.length ? [`Warnings:`, ...warnings.map(w => `- ${w}`)] : [])
+      ].join('\n');
+
+      btnCopySummary.disabled = false;
+
+      // Trigger download
+      const outName = state.fileName.toLowerCase().includes('27_2')
+        ? 'index_v27_3_patched.js'
+        : state.fileName.replace(/\.js$/i, '') + '_patched.js';
+      downloadBlob(src, outName, 'application/javascript;charset=utf-8');
+      addLog(`Downloaded patched file as "${outName}".`, 'OK');
+      showToast(`Patched & downloaded ${outName}!`, 'success');
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // FILE LOADING & EVENT LISTENERS
+    // =========================================================================
+    function handleFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.js')) {
+        showToast('Please select a valid .js file (e.g. index 27_2.js).', 'warn');
+        addLog(`Rejected non-JS file: ${file.name}`, 'WARN');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        state.fileName = file.name;
+        state.originalContent = text;
+        state.patchedContent = '';
+
+        const lines = text.split('\n').length;
+        fileNameDisplay.textContent = file.name;
+        fileMetaDisplay.textContent = `${formatBytes(file.size)} • ${lines.toLocaleString()} lines`;
+        fileInfoBar.classList.remove('hidden');
+        btnClearFile.classList.remove('hidden');
+        btnApplyPatch.disabled = false;
+        postPatchStats.classList.add('hidden');
+
+        addLog(`Loaded "${file.name}" (${formatBytes(file.size)}, ${lines.toLocaleString()} lines).`, 'OK');
+        scanFile(text);
+      };
+      reader.onerror = () => {
+        addLog('Failed to read file.', 'ERR');
+        showToast('Error reading file.', 'error');
+      };
+      reader.readAsText(file);
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drop-zone-active');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drop-zone-active');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-zone-active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    btnClearFile.addEventListener('click', () => {
+      state.fileName = '';
+      state.originalContent = '';
+      state.patchedContent = '';
+      fileInput.value = '';
+      fileInfoBar.classList.add('hidden');
+      alreadyPatchedBanner.classList.add('hidden');
+      btnClearFile.classList.add('hidden');
+      postPatchStats.classList.add('hidden');
+      btnApplyPatch.disabled = true;
+      btnCopySummary.disabled = true;
+      ['badgeV27', 'badgePanelHandler', 'badgeSlashDef', 'badgeExecHandler', 'badgeRoleMenu'].forEach(id => setBadge(id, 'idle', 'IDLE'));
+      $('scannerSummary').textContent = 'Waiting for file...';
+      addLog('Cleared loaded file.', 'INFO');
+    });
+
+    btnApplyPatch.addEventListener('click', applyAllPatches);
+
+    btnCopySummary.addEventListener('click', () => {
+      if (!state.lastSummary) return;
+      const ok = copyTextToClipboard(state.lastSummary);
+      if (ok) {
+        showToast('Patch summary copied to clipboard!', 'success');
+        addLog('Copied patch summary to clipboard.', 'INFO');
+      } else {
+        showToast('Could not copy to clipboard.', 'warn');
+      }
+    });
+
+    btnSaveHtml.addEventListener('click', () => {
+      const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      downloadBlob(htmlDoc, 'parley_v27_3_patcher.html', 'text/html;charset=utf-8');
+      showToast('Saved standalone parley_v27_3_patcher.html!', 'success');
+    });
+
+    btnClearLog.addEventListener('click', () => {
+      logBox.innerHTML = '<div class="text-slate-500">[READY] Log cleared.</div>';
+    });
   </script>
 </body>
 </html>
