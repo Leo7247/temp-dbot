@@ -3,754 +3,161 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot — Nickname Sync Lock Patcher (guildInviteNickSyncLocks Fix)</title>
+<title>Parley Bot V27 — 1-Shot Upload-to-Patch Patcher</title>
 <style>
   :root {
-    --bg: #0b0f19;
-    --panel: #121826;
-    --panel-2: #182032;
-    --border: #26324b;
-    --text: #e6edf7;
-    --muted: #93a4bf;
-    --accent: #3cc9bd;
-    --accent-dim: rgba(60, 201, 189, 0.14);
-    --green: #2ecc71;
-    --green-bg: rgba(46, 204, 113, 0.12);
-    --red: #ff6b6b;
-    --red-bg: rgba(255, 107, 107, 0.12);
-    --amber: #f5b942;
-    --amber-bg: rgba(245, 185, 66, 0.12);
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --bg: #0b1020; --card: #121933; --border: #23305c;
+    --cyan: #00d4ff; --blue: #5865f2; --green: #2ecc71; --red: #e74c3c;
+    --text: #e6eefc; --muted: #94a3b8;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.48; }
-  body { min-height: 100vh; padding: 24px 16px 48px; }
-  .wrap { max-width: 980px; margin: 0 auto; }
-  header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
-    margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0; min-height: 100vh; background: radial-gradient(circle at top right, #16244d, var(--bg) 60%);
+    color: var(--text); display: flex; align-items: center; justify-content: center; padding: 24px;
   }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
-    color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(60,201,189,0.35);
-    border-radius: 999px; padding: 4px 10px; margin-bottom: 8px;
+  .wrap {
+    width: 100%; max-width: 780px; background: rgba(18, 25, 51, 0.92);
+    border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
   }
-  h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
-  .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
-  .subtitle code {
-    font-family: var(--mono); font-size: 12.5px; background: var(--panel-2);
-    color: #ff9b9b; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border);
+  h1 { margin: 0 0 6px; font-size: 1.65rem; background: linear-gradient(90deg, var(--cyan), #7aa2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .feat { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; }
+  .feat b { color: var(--cyan); display: block; margin-bottom: 4px; }
+  .drop {
+    border: 2px dashed var(--cyan); border-radius: 16px; padding: 32px 20px; text-align: center;
+    background: rgba(0, 212, 255, 0.05); cursor: pointer; transition: 0.2s;
   }
-  .offline-pill {
-    font-size: 12px; color: var(--green); background: var(--green-bg);
-    border: 1px solid rgba(46,204,113,0.32); padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  .drop.over { background: rgba(0, 212, 255, 0.14); transform: scale(1.01); }
+  .drop input { display: none; }
+  .btn {
+    display: inline-block; margin-top: 14px; padding: 11px 22px; border-radius: 10px; border: none;
+    background: linear-gradient(90deg, var(--cyan), var(--blue)); color: #06101f; font-weight: 700;
+    font-size: 0.95rem; cursor: pointer; transition: 0.2s;
   }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px; margin-bottom: 16px;
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .log {
+    margin-top: 18px; background: #080c18; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.83rem;
+    white-space: pre-wrap; max-height: 220px; overflow-y: auto; color: #cbd5e1;
   }
-  .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-  .dropzone {
-    border: 2px dashed var(--border); border-radius: 12px; padding: 26px 18px; text-align: center;
-    background: var(--panel-2); cursor: pointer; transition: border-color .15s, background .15s;
-  }
-  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(60,201,189,0.06); }
-  .dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
-  .dropzone span { color: var(--muted); font-size: 13px; }
-  input[type="file"] { display: none; }
-  .paste-toggle {
-    margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-size: 12.5px; color: var(--muted);
-  }
-  textarea {
-    width: 100%; min-height: 150px; margin-top: 10px; resize: vertical;
-    background: #0d121d; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; font-family: var(--mono); font-size: 12px; line-height: 1.45;
-  }
-  textarea:focus { outline: none; border-color: var(--accent); }
-  .hidden { display: none !important; }
-  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
-  label.opt {
-    display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
-    font-size: 13px;
-  }
-  label.opt input { margin-top: 3px; accent-color: var(--accent); transform: scale(1.1); }
-  label.opt small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
-  button, .btn-link {
-    font-family: var(--sans); font-size: 13.5px; font-weight: 600; border-radius: 9px;
-    padding: 10px 16px; border: 1px solid transparent; cursor: pointer; transition: opacity .15s, transform .05s;
-    display: inline-flex; align-items: center; gap: 7px;
-  }
-  button:active { transform: translateY(1px); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: var(--accent); color: #07201e; }
-  .btn-success { background: var(--green); color: #072213; }
-  .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-  .btn-sm { padding: 6px 11px; font-size: 12px; }
-  .status-banner {
-    padding: 12px 14px; border-radius: 10px; font-size: 13.5px; border: 1px solid; margin-bottom: 12px;
-  }
-  .status-ok { background: var(--green-bg); border-color: rgba(46,204,113,0.4); color: #a7f3c6; }
-  .status-warn { background: var(--amber-bg); border-color: rgba(245,185,66,0.42); color: #fde3a3; }
-  .status-err { background: var(--red-bg); border-color: rgba(255,107,107,0.42); color: #ffb3b3; }
-  .status-info { background: var(--accent-dim); border-color: rgba(60,201,189,0.4); color: #aef1eb; }
-  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .kpi {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-  }
-  .kpi .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .kpi .v { font-size: 16px; font-weight: 700; margin-top: 3px; font-family: var(--mono); }
-  .diff-box {
-    background: #0a0e17; border: 1px solid var(--border); border-radius: 10px; overflow: auto;
-    font-family: var(--mono); font-size: 12px; line-height: 1.5; max-height: 360px;
-  }
-  .diff-line { padding: 2px 12px; white-space: pre; display: flex; gap: 12px; }
-  .diff-line .ln { color: #5f708d; min-width: 44px; text-align: right; user-select: none; }
-  .diff-hdr { background: #141c2c; color: var(--accent); font-weight: 600; padding: 5px 12px; border-bottom: 1px solid var(--border); }
-  .diff-del { background: rgba(255,107,107,0.14); color: #ffb3b3; }
-  .diff-add { background: rgba(46,204,113,0.14); color: #a7f3c6; }
-  .diff-ctx { color: #9fb0c9; }
-  ul.audit-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text); }
-  ul.audit-list li { margin-bottom: 5px; }
-  ul.audit-list code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
-  .out-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .out-name-row input {
-    background: #0d121d; color: var(--text); border: 1px solid var(--border); border-radius: 7px;
-    padding: 6px 10px; font-family: var(--mono); font-size: 12.5px; min-width: 260px;
-  }
-  .out-name-row input:focus { outline: none; border-color: var(--accent); }
-  footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
+  .ok { color: var(--green); } .err { color: var(--red); } .info { color: var(--cyan); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <div class="badge">PARLEY_NICKLOCK_SET_FIX_V1 • Single-File HTML Patcher</div>
-      <h1>Invite Nickname Sync Lock Patcher</h1>
-      <p class="subtitle">Fixes <code>guildInviteNickSyncLocks.add is not a function</code> on <code>invite_sync_nicks_*</code> &amp; <code>syncAllInviterNicknames()</code></p>
-    </div>
-    <div class="offline-pill">🔒 100% Local / Offline</div>
-  </header>
+  <h1>🚀 Parley Bot V27 — 1-Shot Patcher</h1>
+  <p class="sub">Upload your <code>index 26.js</code> to automatically inject all 4 new feature suites and download <code>index 27.js</code>.</p>
 
-  <section class="card">
-    <h2>1. Load Your Bot File (e.g. <code>index 25-patched-nickfix.js</code>)</h2>
-    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload JavaScript file">
-      <strong>Drop your .js file here, or click to browse</strong>
-      <span>Zero data leaves your browser. Preserves original CRLF/LF line endings and formatting.</span>
-      <input id="fileInput" type="file" accept=".js,.cjs,.mjs,.txt" />
-    </div>
-    <div class="paste-toggle">
-      <span id="loadedMeta">No file loaded yet.</span>
-      <div style="display:flex; gap:8px;">
-        <button id="togglePasteBtn" class="btn-secondary btn-sm" type="button">Paste code manually</button>
-        <button id="loadDemoBtn" class="btn-secondary btn-sm" type="button">Test with minimal snippet</button>
-      </div>
-    </div>
-    <div id="pasteAreaWrap" class="hidden">
-      <textarea id="pasteInput" placeholder="Paste full contents of index 25-patched-nickfix.js here..."></textarea>
-      <div class="actions" style="margin-top:8px;">
-        <button id="applyPasteBtn" class="btn-secondary btn-sm" type="button">Load Pasted Code</button>
-      </div>
-    </div>
-  </section>
+  <div class="grid">
+    <div class="feat"><b>🎛️ Custom Buttons Studio</b>Multi-select functions: Give/Toggle/Remove Roles, Links, Channel/Msg Nav, XP/Coins/Rep/Invites, DMs, Tickets, Required Roles/Users & Cooldowns.</div>
+    <div class="feat"><b>🎫 Enhanced Ticket System</b>Category dropdown panel, Claim/Unclaim, Priority, Add/Remove users, Reopen, Delete & auto TXT Transcripts.</div>
+    <div class="feat"><b>🧪 Mod DM Test</b><code>/moddmtest</code> sends live Warn, Mute, Kick, or Ban DM previews directly to the staff member who triggered it.</div>
+    <div class="feat"><b>📨 Mine! Admin Bot DM</b><code>/botdm</code> (Server <code>1360242735902363768</code> Admins Only) — Pure Text or Cyan-to-Light-Blue Rich Embed to member or User IDs.</div>
+  </div>
 
-  <section class="card">
-    <h2>2. Patch Options</h2>
-    <div class="options">
-      <label class="opt">
-        <input id="optPrimary" type="checkbox" checked />
-        <div>
-          <strong>Fix <code>guildInviteNickSyncLocks</code> Map → Set</strong>
-          <small>Changes <code>new Map()</code> to <code>new Set()</code> (or converts <code>.add(k)</code> → <code>.set(k, true)</code> automatically if <code>.get()</code>/<code>.set()</code> are found anywhere else in your file).</small>
-        </div>
-      </label>
-      <label class="opt">
-        <input id="optAutoOther" type="checkbox" checked />
-        <div>
-          <strong>Auto-fix other Lock <code>Map</code>/<code>Set</code> mismatches</strong>
-          <small>Audits the entire file for any other <code>new Map()</code> calling <code>.add()</code> (with no <code>.get</code>/<code>.set</code>) or <code>new Set()</code> calling <code>.set()</code>/<code>.get()</code>, and patches safe matches.</small>
-        </div>
-      </label>
-      <label class="opt">
-        <input id="optTag" type="checkbox" checked />
-        <div>
-          <strong>Append inline patch marker comment</strong>
-          <small>Adds <code>/* PARLEY_NICKLOCK_SET_FIX_V1 */</code> on the patched line so future checks confirm the fix is applied.</small>
-        </div>
-      </label>
-      <label class="opt">
-        <input id="optSyntax" type="checkbox" checked />
-        <div>
-          <strong>Verify JS syntax before download</strong>
-          <small>Parses the full patched source with <code>new Function()</code> (without running it) to guarantee zero syntax errors.</small>
-        </div>
-      </label>
-    </div>
+  <div class="drop" id="dropZone">
+    <div style="font-size:1.1rem;font-weight:600;">📂 Drop <code>index 26.js</code> here or click to browse</div>
+    <div style="color:var(--muted);font-size:0.85rem;margin-top:6px;">100% client-side in your browser — your bot token never leaves your device.</div>
+    <input type="file" id="fileInput" accept=".js" />
+    <br />
+    <button class="btn" id="patchBtn" disabled>⚡ Patch & Download index 27.js</button>
+  </div>
 
-    <div class="actions">
-      <button id="patchBtn" class="btn-primary" type="button" disabled>⚡ Analyze &amp; Patch File</button>
-      <button id="downloadBtn" class="btn-success" type="button" disabled>⬇️ Download Patched .js</button>
-      <button id="copyBtn" class="btn-secondary" type="button" disabled>📋 Copy Patched Code</button>
-      <button id="diffDownloadBtn" class="btn-secondary" type="button" disabled>🧾 Download Report</button>
-      <div class="out-name-row" style="margin-left:auto;">
-        <label for="outFileName">Output:</label>
-        <input id="outFileName" type="text" value="index 25-patched-nickfix2.js" />
-      </div>
-    </div>
-  </section>
-
-  <section id="resultSection" class="card hidden">
-    <h2>3. Verification &amp; Diff Report</h2>
-    <div id="tokenWarning" class="status-banner status-warn hidden">
-      <strong>Security reminder:</strong> A non-placeholder literal <code>PARLEY_CONFIG.botToken</code> was detected inside this file (not printed here). Keep this file private, never upload it to a public repo, and regenerate the token in the Discord Developer Portal if it was ever shared publicly.
-    </div>
-    <div id="statusBanner" class="status-banner"></div>
-    <div class="kpi-row">
-      <div class="kpi"><div class="k">Changes Applied</div><div class="v" id="kpiChanges">0</div></div>
-      <div class="kpi"><div class="k">Target Symbol Refs</div><div class="v" id="kpiRefs">0</div></div>
-      <div class="kpi"><div class="k">Map/Set Audit Issues</div><div class="v" id="kpiAudit">0</div></div>
-      <div class="kpi"><div class="k">Syntax Check</div><div class="v" id="kpiSyntax">—</div></div>
-    </div>
-    <div id="diffContainer" class="diff-box"></div>
-    <div style="margin-top:14px;">
-      <strong style="font-size:13.5px;">Full-File Audit Log</strong>
-      <ul id="auditList" class="audit-list"></ul>
-    </div>
-  </section>
-
-  <footer>
-    Root cause in <code>index 25-patched-nickfix.js</code>: <code>guildInviteNickSyncLocks</code> was initialized as <code>new Map()</code> while <code>syncAllInviterNicknames()</code> calls <code>.has()</code>, <code>.add()</code>, and <code>.delete()</code> (<code>Set</code> API).
-  </footer>
+  <div class="log" id="logBox">Waiting for index 26.js...</div>
 </div>
 
 <script>
-(() => {
-  const MARKER = "PARLEY_NICKLOCK_SET_FIX_V1";
-  let sourceCode = "";
-  let sourceName = "index 25-patched-nickfix.js";
-  let patchedCode = "";
-  let reportText = "";
+const DB_INIT_SNIPPET = "    // === PARLEY_V27_DB_INIT ===\n    if (!g.customButtons || typeof g.customButtons !== 'object') { g.customButtons = {}; changed = true; }\n    if (!g.ticketSystem || typeof g.ticketSystem !== 'object') {\n        g.ticketSystem = {\n            categoryId: null,\n            supportRoleId: null,\n            logChannelId: null,\n            maxPerUser: 2,\n            pingSupport: true,\n            welcomeMessage: '\ud83d\udc4b Welcome {user}! A staff member will be with you shortly. Please describe your issue below.',\n            categories: [\n                { id: 'support', label: 'General Support', emoji: '\ud83c\udfab', desc: 'Questions, help, or general inquiries' },\n                { id: 'report', label: 'User / Bug Report', emoji: '\ud83d\udea8', desc: 'Report a rule breaker or server bug' },\n                { id: 'appeal', label: 'Punishment Appeal', emoji: '\u2696\ufe0f', desc: 'Appeal a warn, mute, or ban' },\n                { id: 'partner', label: 'Partnership / Collab', emoji: '\ud83e\udd1d', desc: 'Server partnership or sponsorship request' }\n            ],\n            tickets: {},\n            stats: { created: 0, closed: 0 }\n        };\n        changed = true;\n    }\n    if (!g.ticketSystem.tickets) { g.ticketSystem.tickets = {}; changed = true; }\n    if (!g.ticketSystem.stats) { g.ticketSystem.stats = { created: 0, closed: 0 }; changed = true; }\n    // === PARLEY_V27_DB_INIT_END ===\n";
+const ENGINE_SNIPPET = "\n// ==========================================\n// === PARLEY_V27_SUPER_PATCH_ENGINE_START ===\n// 1) Multifunctional Custom Buttons (Multi-Select, Required Roles/Users, Cooldowns, Rewards, DMs, Nav)\n// 2) Enhanced Ticket Management (Categories, Claim, Priority, Add/Remove, Reopen, Transcripts)\n// 3) Warn/Mute/Kick/Ban DM Test (To Command Trigger Person)\n// 4) Bot DM to Members/User ID (Mine! Server 1360242735902363768 Admins Only)\n// ==========================================\nconst MINE_SERVER_ID = '1360242735902363768';\nconst customButtonCooldowns = new Map();\nconst customButtonDrafts = new Map();\n\nconst CUSTOM_BTN_STYLE_MAP = {\n    primary: ButtonStyle.Primary,\n    secondary: ButtonStyle.Secondary,\n    success: ButtonStyle.Success,\n    danger: ButtonStyle.Danger,\n    link: ButtonStyle.Link\n};\n\nconst CUSTOM_BTN_FUNCTIONS = [\n    { value: 'give_roles', label: 'Give Roles', emoji: '\ud83c\udfad', desc: 'Add selected role(s) to the clicked user' },\n    { value: 'toggle_roles', label: 'Toggle Roles', emoji: '\ud83d\udd04', desc: 'Add or remove selected role(s) on click' },\n    { value: 'remove_roles', label: 'Remove Roles', emoji: '\u2796', desc: 'Remove selected role(s) from the clicked user' },\n    { value: 'nav_link', label: 'Navigate to Link', emoji: '\ud83d\udd17', desc: 'Open or send a clickable URL link' },\n    { value: 'nav_channel', label: 'Navigate to Channel/Message', emoji: '\ud83e\udded', desc: 'Jump to a specific channel or message URL' },\n    { value: 'add_xp', label: 'Add XP', emoji: '\u2728', desc: 'Grant server XP to the clicked user' },\n    { value: 'add_coins', label: 'Add Coins', emoji: '\ud83d\udcb0', desc: 'Grant economy coins to the clicked user' },\n    { value: 'add_rep', label: 'Add Reputation', emoji: '\u2b50', desc: 'Grant +Rep points to the clicked user' },\n    { value: 'add_invites', label: 'Add Bonus Invites', emoji: '\ud83d\udce8', desc: 'Grant bonus invites to the clicked user' },\n    { value: 'dm_clicker', label: 'DM Clicked User', emoji: '\ud83d\udce9', desc: 'Send a custom DM to the user who clicked' },\n    { value: 'dm_sender', label: 'DM Button Creator', emoji: '\ud83d\udcec', desc: 'Notify the admin who created this button' },\n    { value: 'dm_users', label: 'DM Specific User(s)', emoji: '\ud83d\udc64', desc: 'Send a DM to selected target user(s)' },\n    { value: 'dm_roles', label: 'DM Role Member(s)', emoji: '\ud83d\udce3', desc: 'DM members of selected role(s) (safe cap)' },\n    { value: 'send_channel', label: 'Send Channel Message', emoji: '\ud83d\udce2', desc: 'Post a log/announcement in a channel' },\n    { value: 'open_ticket', label: 'Open Support Ticket', emoji: '\ud83c\udfab', desc: 'Open an enhanced support ticket on click' },\n    { value: 'ephemeral_reply', label: 'Custom Private Reply', emoji: '\ud83d\udcac', desc: 'Show a custom private reply message' }\n];\n\nfunction formatCustomBtnVars(tpl, { user, member, guild, channel, btn }) {\n    if (!tpl) return '';\n    return String(tpl)\n        .replace(/\\\\n/g, '\\n')\n        .replace(/{user}/gi, `<@${user.id}>`)\n        .replace(/{username}/gi, user.username || 'User')\n        .replace(/{displayname}/gi, member?.displayName || user.username || 'User')\n        .replace(/{userid}/gi, user.id)\n        .replace(/{server}/gi, guild?.name || 'Server')\n        .replace(/{channel}/gi, channel ? `<#${channel.id}>` : '#channel')\n        .replace(/{count}/gi, String(guild?.memberCount || 0))\n        .replace(/{uses}/gi, String(btn?.uses || 0))\n        .replace(/{label}/gi, btn?.label || 'Button');\n}\n\nfunction buildCustomBtnComponent(btnCfg) {\n    const style = CUSTOM_BTN_STYLE_MAP[btnCfg.style] || ButtonStyle.Primary;\n    const isPureLink = btnCfg.style === 'link' && btnCfg.url && /^https?:\\/\\//i.test(btnCfg.url) && (!btnCfg.functions || btnCfg.functions.length === 0 || (btnCfg.functions.length === 1 && btnCfg.functions[0] === 'nav_link'));\n    const b = new ButtonBuilder()\n        .setLabel(String(btnCfg.label || 'Click Me').slice(0, 80))\n        .setStyle(isPureLink ? ButtonStyle.Link : (style === ButtonStyle.Link ? ButtonStyle.Primary : style));\n    if (isPureLink) {\n        b.setURL(btnCfg.url);\n    } else {\n        b.setCustomId(`cbtn_exec_${btnCfg.id}`);\n    }\n    if (btnCfg.emoji) {\n        try { b.setEmoji(btnCfg.emoji); } catch {}\n    }\n    return b;\n}\n\nfunction buildCustomBtnBuilderPayload(guild, draftId, draft) {\n    const fnLabels = (draft.functions || []).map(f => {\n        const meta = CUSTOM_BTN_FUNCTIONS.find(x => x.value === f);\n        return meta ? `${meta.emoji} ${meta.label}` : f;\n    });\n    const rewardRoles = (draft.roleIds || []).map(id => `<@&${id}>`).join(', ') || 'None';\n    const reqRoles = (draft.requiredRoleIds || []).map(id => `<@&${id}>`).join(', ') || 'Any';\n    const reqUsers = (draft.requiredUserIds || []).map(id => `<@${id}>`).join(', ') || 'Any';\n    const dmUsers = (draft.dmUserIds || []).map(id => `<@${id}>`).join(', ') || 'None';\n\n    const embed = new EmbedBuilder()\n        .setColor(0x00d4ff)\n        .setTitle(`\ud83c\udf9b\ufe0f Custom Button Studio \u2014 ${draft.label}`)\n        .setDescription([\n            `**Button ID:** \\`${draft.id}\\` \u2022 **Style:** \\`${draft.style}\\` \u2022 **Target Channel:** <#${draft.targetChannelId}>`,\n            `**Selected Functions (${fnLabels.length}):** ${fnLabels.length ? fnLabels.join(' \u2022 ') : '*Pick 1+ functions below!*'}`,\n            '',\n            `**\ud83c\udfad Action / DM Roles:** ${rewardRoles}`,\n            `**\ud83d\udd12 Required Roles (${draft.reqMode === 'all' ? 'ALL' : 'ANY'}):** ${reqRoles}`,\n            `**\ud83d\udd12 Required Users:** ${reqUsers}`,\n            `**\ud83d\udc64 DM Target Users:** ${dmUsers}`,\n            draft.url ? `**\ud83d\udd17 Link / Jump URL:** ${draft.url}` : null,\n            draft.navChannelId ? `**\ud83e\udded Target Channel:** <#${draft.navChannelId}>` : null,\n            draft.amount ? `**\u2728 Reward Amount (XP/Coins/Rep/Inv):** \\`${draft.amount}\\`` : null,\n            draft.dmText ? `**\ud83d\udce9 DM Text:** ${draft.dmText.slice(0, 120)}` : null,\n            draft.cooldownSec ? `**\u23f1\ufe0f Cooldown:** ${draft.cooldownSec}s` : null,\n            draft.maxUses ? `**\ud83d\udd22 Max Global Uses:** ${draft.maxUses}` : null,\n            draft.oneTime ? `**1\ufe0f\u20e3 One-Time Per User:** YES` : null\n        ].filter(Boolean).join('\\n'))\n        .setFooter({ text: `${guild.name} \u2022 Multi-select functions, roles & requirements, then click Publish!` })\n        .setTimestamp();\n\n    const fnMenu = new StringSelectMenuBuilder()\n        .setCustomId(`cbtn_bld_fns_${draftId}`)\n        .setPlaceholder('1\ufe0f\u20e3 Select 1 or MORE Functions for this Button...')\n        .setMinValues(1)\n        .setMaxValues(Math.min(10, CUSTOM_BTN_FUNCTIONS.length))\n        .addOptions(\n            CUSTOM_BTN_FUNCTIONS.map(f =>\n                new StringSelectMenuOptionBuilder()\n                    .setLabel(f.label)\n                    .setDescription(f.desc)\n                    .setValue(f.value)\n                    .setEmoji(f.emoji)\n                    .setDefault((draft.functions || []).includes(f.value))\n            )\n        );\n\n    const actionRolesMenu = new RoleSelectMenuBuilder()\n        .setCustomId(`cbtn_bld_roles_${draftId}`)\n        .setPlaceholder('2\ufe0f\u20e3 Select Role(s) to Give/Toggle/Remove or DM (1\u201315)...')\n        .setMinValues(0)\n        .setMaxValues(15);\n\n    const reqRolesMenu = new RoleSelectMenuBuilder()\n        .setCustomId(`cbtn_bld_reqroles_${draftId}`)\n        .setPlaceholder('3\ufe0f\u20e3 Select Required Role(s) to click (Optional, 1\u201315)...')\n        .setMinValues(0)\n        .setMaxValues(15);\n\n    const reqUsersMenu = new UserSelectMenuBuilder()\n        .setCustomId(`cbtn_bld_requsers_${draftId}`)\n        .setPlaceholder('4\ufe0f\u20e3 Select Required User(s) OR DM Target User(s) (Optional)...')\n        .setMinValues(0)\n        .setMaxValues(15);\n\n    const btnRow = new ActionRowBuilder().addComponents(\n        new ButtonBuilder().setCustomId(`cbtn_bld_publish_${draftId}`).setLabel('\ud83d\ude80 Publish Button').setStyle(ButtonStyle.Success),\n        new ButtonBuilder().setCustomId(`cbtn_bld_reqmode_${draftId}`).setLabel(`\ud83d\udd12 Req Mode: ${draft.reqMode === 'all' ? 'ALL' : 'ANY'}`).setStyle(ButtonStyle.Secondary),\n        new ButtonBuilder().setCustomId(`cbtn_bld_usermode_${draftId}`).setLabel(`\ud83d\udc64 User Picker: ${draft.userPickerMode === 'dm' ? 'DM Targets' : 'Required Users'}`).setStyle(ButtonStyle.Primary),\n        new ButtonBuilder().setCustomId(`cbtn_bld_cancel_${draftId}`).setLabel('\u274c Cancel').setStyle(ButtonStyle.Danger)\n    );\n\n    return {\n        embeds: [embed],\n        components: [\n            new ActionRowBuilder().addComponents(fnMenu),\n            new ActionRowBuilder().addComponents(actionRolesMenu),\n            new ActionRowBuilder().addComponents(reqRolesMenu),\n            new ActionRowBuilder().addComponents(reqUsersMenu),\n            btnRow\n        ]\n    };\n}\n\nasync function executeCustomButton(interaction, btnId) {\n    const guild = interaction.guild;\n    const member = interaction.member;\n    const user = interaction.user;\n    const gData = ensureGuild(guild.id);\n    const btn = gData.customButtons?.[btnId];\n    if (!btn) {\n        return interaction.reply({ content: '\u274c This custom button no longer exists or was deleted.', flags: MessageFlags.Ephemeral });\n    }\n\n    const reqRoles = Array.isArray(btn.requiredRoleIds) ? btn.requiredRoleIds : [];\n    const reqUsers = Array.isArray(btn.requiredUserIds) ? btn.requiredUserIds : [];\n    if (reqRoles.length > 0 || reqUsers.length > 0) {\n        const userMatched = reqUsers.includes(user.id);\n        const roleMatched = btn.reqMode === 'all'\n            ? (reqRoles.length > 0 && reqRoles.every(rid => member.roles?.cache?.has(rid)))\n            : reqRoles.some(rid => member.roles?.cache?.has(rid));\n        const allowed = btn.reqMode === 'all'\n            ? ((reqRoles.length === 0 || roleMatched) && (reqUsers.length === 0 || userMatched))\n            : (userMatched || roleMatched);\n        if (!allowed && !hasPerm(member, PERM_ADMIN)) {\n            const parts = [];\n            if (reqRoles.length) parts.push(`Role(s) [${btn.reqMode === 'all' ? 'ALL' : 'ANY'}]: ${reqRoles.map(r => `<@&${r}>`).join(', ')}`);\n            if (reqUsers.length) parts.push(`Allowed User(s): ${reqUsers.map(u => `<@${u}>`).join(', ')}`);\n            return interaction.reply({\n                content: `\u26d4 **Access Restricted!** You don't meet the requirements for this button.\\n${parts.join('\\n')}`,\n                flags: MessageFlags.Ephemeral\n            });\n        }\n    }\n\n    if (btn.maxUses > 0 && (btn.uses || 0) >= btn.maxUses) {\n        return interaction.reply({ content: `\u274c This button has reached its maximum limit of **${btn.maxUses}** uses.`, flags: MessageFlags.Ephemeral });\n    }\n    if (!Array.isArray(btn.usedBy)) btn.usedBy = [];\n    if (btn.oneTime && btn.usedBy.includes(user.id)) {\n        return interaction.reply({ content: '\u274c You have already claimed/used this one-time button!', flags: MessageFlags.Ephemeral });\n    }\n\n    if (btn.cooldownSec > 0) {\n        const cdKey = `${guild.id}:${btn.id}:${user.id}`;\n        const last = customButtonCooldowns.get(cdKey) || 0;\n        const rem = Math.ceil((last + btn.cooldownSec * 1000 - Date.now()) / 1000);\n        if (rem > 0) {\n            return interaction.reply({ content: `\u23f3 Please wait **${rem}s** before clicking this button again.`, flags: MessageFlags.Ephemeral });\n        }\n        customButtonCooldowns.set(cdKey, Date.now());\n    }\n\n    await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n\n    btn.uses = (btn.uses || 0) + 1;\n    if (!btn.usedBy.includes(user.id)) btn.usedBy.push(user.id);\n    saveDB(db);\n\n    const results = [];\n    const linkButtons = [];\n    const fns = Array.isArray(btn.functions) ? btn.functions : [];\n    const roleIds = Array.isArray(btn.roleIds) ? btn.roleIds : [];\n    const amount = Number(btn.amount) || 50;\n    const vars = { user, member, guild, channel: interaction.channel, btn };\n\n    if (fns.includes('give_roles') && roleIds.length) {\n        const added = [];\n        for (const rid of roleIds) {\n            const r = guild.roles.cache.get(rid);\n            if (r && !member.roles.cache.has(rid)) {\n                await member.roles.add(r).then(() => added.push(`<@&${rid}>`)).catch(() => {});\n            }\n        }\n        results.push(added.length ? `\ud83c\udfad **Roles Added:** ${added.join(', ')}` : '\ud83c\udfad You already have the assigned role(s).');\n    }\n    if (fns.includes('remove_roles') && roleIds.length) {\n        const removed = [];\n        for (const rid of roleIds) {\n            const r = guild.roles.cache.get(rid);\n            if (r && member.roles.cache.has(rid)) {\n                await member.roles.remove(r).then(() => removed.push(`<@&${rid}>`)).catch(() => {});\n            }\n        }\n        results.push(removed.length ? `\u2796 **Roles Removed:** ${removed.join(', ')}` : '\u2796 No matching roles to remove.');\n    }\n    if (fns.includes('toggle_roles') && roleIds.length) {\n        const added = [], removed = [];\n        for (const rid of roleIds) {\n            const r = guild.roles.cache.get(rid);\n            if (!r) continue;\n            if (member.roles.cache.has(rid)) {\n                await member.roles.remove(r).then(() => removed.push(`<@&${rid}>`)).catch(() => {});\n            } else {\n                await member.roles.add(r).then(() => added.push(`<@&${rid}>`)).catch(() => {});\n            }\n        }\n        const parts = [];\n        if (added.length) parts.push(`Added: ${added.join(', ')}`);\n        if (removed.length) parts.push(`Removed: ${removed.join(', ')}`);\n        results.push(`\ud83d\udd04 **Roles Toggled:** ${parts.join(' | ') || 'No changes (check bot role hierarchy)'}`);\n    }\n\n    if (fns.includes('nav_link') && btn.url && /^https?:\\/\\//i.test(btn.url)) {\n        results.push(`\ud83d\udd17 **Link:** [Click here to open](${btn.url})`);\n        linkButtons.push(new ButtonBuilder().setLabel('\ud83d\udd17 Open Link').setStyle(ButtonStyle.Link).setURL(btn.url));\n    }\n    if (fns.includes('nav_channel')) {\n        if (btn.navMessageUrl && /^https?:\\/\\/(discord\\.com|discordapp\\.com)\\/channels\\//i.test(btn.navMessageUrl)) {\n            results.push(`\ud83e\udded **Jump to Message:** [Open Message](${btn.navMessageUrl})`);\n            linkButtons.push(new ButtonBuilder().setLabel('\ud83e\udded Jump to Message').setStyle(ButtonStyle.Link).setURL(btn.navMessageUrl));\n        } else if (btn.navChannelId) {\n            const chUrl = `https://discord.com/channels/${guild.id}/${btn.navChannelId}`;\n            results.push(`\ud83e\udded **Navigate to Channel:** <#${btn.navChannelId}>`);\n            linkButtons.push(new ButtonBuilder().setLabel('\ud83e\udded Go to Channel').setStyle(ButtonStyle.Link).setURL(chUrl));\n        }\n    }\n\n    if (fns.includes('add_xp')) {\n        const res = await awardXP(guild, member, amount, false);\n        results.push(`\u2728 **+${amount} XP** granted!${res?.leveledUp ? ` \ud83c\udf89 Leveled up to **Level ${res.newLevel}**!` : ''}`);\n        if (res?.leveledUp) await sendEnhancedLevelUp(guild, member, interaction.channel, res);\n    }\n    if (fns.includes('add_coins')) {\n        const uData = ensureUserXP(gData, user.id);\n        uData.coins += amount;\n        saveDB(db);\n        results.push(`\ud83d\udcb0 **+${amount} Coins** added! (Balance: **${uData.coins}**)`);\n    }\n    if (fns.includes('add_rep')) {\n        const uData = ensureUserXP(gData, user.id);\n        uData.rep += Math.max(1, amount);\n        saveDB(db);\n        results.push(`\u2b50 **+${Math.max(1, amount)} Rep** added! (Total Rep: **${uData.rep}**)`);\n    }\n    if (fns.includes('add_invites')) {\n        const invCfg = ensureGuildInvites(gData);\n        const rec = ensureInviterRecord(invCfg, user.id);\n        rec.bonus += amount;\n        saveDB(db);\n        results.push(`\ud83d\udce8 **+${amount} Bonus Invite(s)** added!`);\n    }\n\n    const dmBody = formatCustomBtnVars(btn.dmText || `You clicked **${btn.label}** in **${guild.name}**!`, vars);\n    const dmEmbed = new EmbedBuilder()\n        .setColor(0x00d4ff)\n        .setTitle(`\ud83d\udd14 ${btn.label} \u2014 ${guild.name}`)\n        .setDescription(dmBody.slice(0, 4000))\n        .setThumbnail(guild.iconURL() || null)\n        .setTimestamp();\n\n    if (fns.includes('dm_clicker')) {\n        const ok = await user.send({ embeds: [dmEmbed] }).then(() => true).catch(() => false);\n        results.push(ok ? '\ud83d\udce9 **DM Sent** to your DMs!' : '\u26a0\ufe0f Could not DM you (your DMs may be closed).');\n    }\n    if (fns.includes('dm_sender') && btn.createdBy) {\n        const creator = await client.users.fetch(btn.createdBy).catch(() => null);\n        if (creator) {\n            await creator.send({\n                embeds: [new EmbedBuilder()\n                    .setColor(0x00d4ff)\n                    .setTitle(`\ud83d\udcec Button Clicked: ${btn.label}`)\n                    .setDescription(`**<@${user.id}>** (\\`${user.tag}\\`) clicked your custom button in <#${interaction.channelId}> (**${guild.name}**).\\n\\n${dmBody.slice(0, 1000)}`)\n                    .setTimestamp()]\n            }).catch(() => {});\n            results.push('\ud83d\udcec Notified the button creator via DM.');\n        }\n    }\n    if (fns.includes('dm_users') && Array.isArray(btn.dmUserIds) && btn.dmUserIds.length) {\n        let sentCount = 0;\n        for (const uid of btn.dmUserIds.slice(0, 15)) {\n            const u = await client.users.fetch(uid).catch(() => null);\n            if (u) {\n                const ok = await u.send({ embeds: [dmEmbed] }).then(() => true).catch(() => false);\n                if (ok) sentCount++;\n            }\n        }\n        results.push(`\ud83d\udc64 Sent DM to **${sentCount}/${Math.min(15, btn.dmUserIds.length)}** target user(s).`);\n    }\n    if (fns.includes('dm_roles') && roleIds.length) {\n        const targets = new Map();\n        for (const rid of roleIds) {\n            const role = guild.roles.cache.get(rid);\n            if (role) {\n                for (const m of role.members.values()) {\n                    if (!m.user.bot && targets.size < 20) targets.set(m.id, m.user);\n                }\n            }\n        }\n        let sentCount = 0;\n        for (const u of targets.values()) {\n            const ok = await u.send({ embeds: [dmEmbed] }).then(() => true).catch(() => false);\n            if (ok) sentCount++;\n        }\n        results.push(`\ud83d\udce3 Sent DM to **${sentCount}/${targets.size}** role member(s) *(capped at 20 for Discord rate-limit safety)*.`);\n    }\n\n    if (fns.includes('send_channel')) {\n        const chId = btn.navChannelId || interaction.channelId;\n        const ch = guild.channels.cache.get(chId);\n        if (ch && ch.isTextBased()) {\n            const msgTxt = formatCustomBtnVars(btn.replyText || `\ud83d\udce2 <@${user.id}> triggered **${btn.label}**!`, vars);\n            await ch.send({ content: msgTxt.slice(0, 1950) }).catch(() => {});\n            results.push(`\ud83d\udce2 Posted message in <#${chId}>.`);\n        }\n    }\n\n    if (fns.includes('open_ticket')) {\n        const tRes = await createEnhancedTicket(guild, member, 'support', `Opened via custom button: ${btn.label}`);\n        results.push(tRes.ok ? `\ud83c\udfab Ticket created: <#${tRes.channel.id}>` : `\ud83c\udfab ${tRes.error}`);\n    }\n\n    if (fns.includes('ephemeral_reply') && btn.replyText) {\n        results.unshift(formatCustomBtnVars(btn.replyText, vars));\n    }\n\n    const outEmbed = new EmbedBuilder()\n        .setColor(0x00d4ff)\n        .setTitle(`\u2705 ${btn.label}`)\n        .setDescription(results.join('\\n') || '\u2705 Action completed!')\n        .setFooter({ text: `${guild.name} \u2022 Uses: ${btn.uses}${btn.maxUses ? `/${btn.maxUses}` : ''}` })\n        .setTimestamp();\n\n    const components = linkButtons.length ? [new ActionRowBuilder().addComponents(linkButtons.slice(0, 5))] : [];\n    return interaction.editReply({ embeds: [outEmbed], components });\n}\n\n// ==========================================\n// ENHANCED TICKET MANAGEMENT ENGINE\n// ==========================================\nasync function generateTicketTranscript(channel, ticketMeta, guild) {\n    const msgs = await channel.messages.fetch({ limit: 100 }).catch(() => null);\n    const ordered = msgs ? [...msgs.values()].reverse() : [];\n    const lines = [\n        `==================================================`,\n        `PARLEY BOT \u2014 TICKET TRANSCRIPT`,\n        `Server: ${guild.name} (${guild.id})`,\n        `Ticket: #${channel.name} (${channel.id})`,\n        `Owner: ${ticketMeta?.ownerTag || ticketMeta?.ownerId || 'Unknown'}`,\n        `Category: ${ticketMeta?.category || 'support'} | Priority: ${ticketMeta?.priority || 'medium'}`,\n        `Claimed By: ${ticketMeta?.claimedBy ? ticketMeta.claimedBy : 'Unclaimed'}`,\n        `Generated: ${new Date().toISOString()}`,\n        `==================================================`,\n        ''\n    ];\n    for (const m of ordered) {\n        const ts = new Date(m.createdTimestamp).toISOString().replace('T', ' ').slice(0, 19);\n        const body = m.content || (m.embeds?.length ? `[Embed: ${m.embeds[0].title || 'Untitled'}]` : '[Attachment]');\n        lines.push(`[${ts}] ${m.author?.tag || 'Unknown'}: ${body}`);\n    }\n    return Buffer.from(lines.join('\\n'), 'utf8');\n}\n\nfunction buildTicketControlRows(ticketId, meta) {\n    const isClosed = Boolean(meta?.closed);\n    const row = new ActionRowBuilder().addComponents(\n        new ButtonBuilder()\n            .setCustomId(`eticket_claim_${ticketId}`)\n            .setLabel(meta?.claimedBy ? '\ud83d\ude4b Unclaim' : '\ud83d\ude4b Claim')\n            .setStyle(meta?.claimedBy ? ButtonStyle.Secondary : ButtonStyle.Primary)\n            .setDisabled(isClosed),\n        new ButtonBuilder()\n            .setCustomId(`eticket_transcript_${ticketId}`)\n            .setLabel('\ud83d\udcc4 Transcript')\n            .setStyle(ButtonStyle.Secondary),\n        isClosed\n            ? new ButtonBuilder().setCustomId(`eticket_reopen_${ticketId}`).setLabel('\ud83d\udd13 Reopen').setStyle(ButtonStyle.Success)\n            : new ButtonBuilder().setCustomId(`eticket_close_${ticketId}`).setLabel('\ud83d\udd12 Close Ticket').setStyle(ButtonStyle.Danger),\n        new ButtonBuilder()\n            .setCustomId(`eticket_delete_${ticketId}`)\n            .setLabel('\ud83d\uddd1\ufe0f Delete')\n            .setStyle(ButtonStyle.Danger)\n    );\n    return [row];\n}\n\nasync function createEnhancedTicket(guild, member, categoryKey = 'support', reason = '') {\n    const gData = ensureGuild(guild.id);\n    const ts = gData.ticketSystem;\n    const openByUser = Object.values(ts.tickets || {}).filter(t => t.ownerId === member.id && !t.closed && guild.channels.cache.has(t.channelId));\n    const maxAllowed = Math.max(1, Number(ts.maxPerUser) || 2);\n    if (openByUser.length >= maxAllowed) {\n        return { ok: false, error: `\u274c You already have **${openByUser.length}/${maxAllowed}** open ticket(s): ${openByUser.map(t => `<#${t.channelId}>`).join(', ')}` };\n    }\n\n    ts.stats.created = (ts.stats.created || 0) + 1;\n    const num = String(ts.stats.created).padStart(4, '0');\n    const cleanUser = member.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'user';\n    const catObj = (ts.categories || []).find(c => c.id === categoryKey) || { id: categoryKey, label: 'General Support', emoji: '\ud83c\udfab' };\n\n    const overwrites = [\n        { id: guild.id, deny: [PermissionsBitField.Flags.ViewChannel] },\n        { id: member.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.AttachFiles, PermissionsBitField.Flags.ReadMessageHistory] },\n        { id: client.user.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ManageChannels, PermissionsBitField.Flags.AttachFiles, PermissionsBitField.Flags.ReadMessageHistory] }\n    ];\n    if (ts.supportRoleId && guild.roles.cache.has(ts.supportRoleId)) {\n        overwrites.push({\n            id: ts.supportRoleId,\n            allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.AttachFiles, PermissionsBitField.Flags.ReadMessageHistory]\n        });\n    }\n\n    const ch = await guild.channels.create({\n        name: `${catObj.id}-${cleanUser}-${num}`.slice(0, 90),\n        type: ChannelType.GuildText,\n        parent: (ts.categoryId && guild.channels.cache.has(ts.categoryId)) ? ts.categoryId : null,\n        topic: `eticket:${member.id}:${num}`,\n        permissionOverwrites: overwrites\n    }).catch(err => ({ _err: err }));\n\n    if (!ch || ch._err) {\n        return { ok: false, error: `\u274c Failed to create ticket channel: ${ch?._err?.message || 'Check Manage Channels permission'}` };\n    }\n\n    const meta = {\n        id: ch.id,\n        channelId: ch.id,\n        number: num,\n        ownerId: member.id,\n        ownerTag: member.user.tag,\n        category: catObj.id,\n        categoryLabel: `${catObj.emoji} ${catObj.label}`,\n        priority: 'medium',\n        claimedBy: null,\n        closed: false,\n        createdAt: Date.now(),\n        reason: reason || ''\n    };\n    ts.tickets[ch.id] = meta;\n    saveDB(db);\n\n    const welcomeText = String(ts.welcomeMessage || '\ud83d\udc4b Welcome {user}! Staff will assist you shortly.')\n        .replace(/\\\\n/g, '\\n')\n        .replace(/{user}/gi, `<@${member.id}>`)\n        .replace(/{server}/gi, guild.name);\n\n    const embed = new EmbedBuilder()\n        .setColor(0x00d4ff)\n        .setTitle(`${catObj.emoji} Ticket #${num} \u2014 ${catObj.label}`)\n        .setDescription(welcomeText + (reason ? `\\n\\n**Initial Note:** ${reason}` : ''))\n        .addFields(\n            { name: '\ud83d\udc64 Opened By', value: `<@${member.id}>`, inline: true },\n            { name: '\ud83d\udccc Priority', value: '\ud83d\udfe1 Medium', inline: true },\n            { name: '\ud83d\ude4b Claimed By', value: 'Unclaimed', inline: true }\n        )\n        .setFooter({ text: `${guild.name} \u2022 Enhanced Ticket Management` })\n        .setTimestamp();\n\n    const pingContent = `<@${member.id}>${ts.pingSupport && ts.supportRoleId ? ` <@&${ts.supportRoleId}>` : ''}`;\n    await ch.send({ content: pingContent, embeds: [embed], components: buildTicketControlRows(ch.id, meta) }).catch(() => {});\n\n    return { ok: true, channel: ch, meta };\n}\n// === PARLEY_V27_SUPER_PATCH_ENGINE_END ===\n";
+const COMMANDS_SNIPPET = "\n    // === PARLEY_V27_SLASH_COMMANDS ===\n    new SlashCommandBuilder()\n        .setName('custombutton')\n        .setDescription('[Admin/Mod] Create multifunctional Custom Buttons (roles, links, XP/coins, DMs, tickets & more)')\n        .setDefaultMemberPermissions(PERM_MANAGE_GUILD)\n        .addSubcommand(s => s.setName('create').setDescription('Open the interactive Custom Button Studio (multi-select functions, roles & requirements)')\n            .addStringOption(o => o.setName('label').setDescription('Button text label').setMaxLength(80).setRequired(true))\n            .addStringOption(o => o.setName('style').setDescription('Button color/style').setRequired(true)\n                .addChoices(\n                    { name: '\ud83d\udd35 Blurple (Primary)', value: 'primary' },\n                    { name: '\ud83d\udfe2 Green (Success)', value: 'success' },\n                    { name: '\ud83d\udd34 Red (Danger)', value: 'danger' },\n                    { name: '\u26aa Grey (Secondary)', value: 'secondary' },\n                    { name: '\ud83d\udd17 Link Button (Pure URL)', value: 'link' }\n                ))\n            .addChannelOption(o => o.setName('channel').setDescription('Channel to post the button panel in (defaults to current)').addChannelTypes(ChannelType.GuildText))\n            .addStringOption(o => o.setName('emoji').setDescription('Optional emoji on the button (e.g. \ud83d\ude80)'))\n            .addStringOption(o => o.setName('panel_title').setDescription('Optional embed title for the button panel'))\n            .addStringOption(o => o.setName('panel_description').setDescription('Optional embed description (use \\\\n for new line)'))\n            .addStringOption(o => o.setName('url').setDescription('Optional URL for Navigate to Link'))\n            .addChannelOption(o => o.setName('nav_channel').setDescription('Optional target channel for Navigate / Channel Announcement'))\n            .addStringOption(o => o.setName('nav_message_url').setDescription('Optional Discord message jump URL (https://discord.com/channels/...)'))\n            .addIntegerOption(o => o.setName('amount').setDescription('Amount for Add XP / Coins / Rep / Bonus Invites (default 50)').setMinValue(1).setMaxValue(100000))\n            .addStringOption(o => o.setName('dm_text').setDescription('Custom DM text ({user}, {username}, {server}, {channel}, {uses})'))\n            .addStringOption(o => o.setName('reply_text').setDescription('Custom private reply or channel announcement text'))\n            .addIntegerOption(o => o.setName('cooldown').setDescription('Per-user cooldown in seconds (0 = none)').setMinValue(0).setMaxValue(86400))\n            .addIntegerOption(o => o.setName('max_uses').setDescription('Max total global uses (0 = unlimited)').setMinValue(0).setMaxValue(100000))\n            .addBooleanOption(o => o.setName('one_time').setDescription('Allow each user to click only ONCE?')))\n        .addSubcommand(s => s.setName('attach').setDescription('Attach an existing Custom Button ID onto another bot message')\n            .addStringOption(o => o.setName('button_id').setDescription('Custom Button ID (from /custombutton list)').setRequired(true))\n            .addStringOption(o => o.setName('message_id').setDescription('Bot message ID in this channel').setRequired(true)))\n        .addSubcommand(s => s.setName('list').setDescription('List all Custom Buttons in this server'))\n        .addSubcommand(s => s.setName('delete').setDescription('Delete a Custom Button by ID')\n            .addStringOption(o => o.setName('button_id').setDescription('Custom Button ID to delete').setRequired(true))),\n\n    new SlashCommandBuilder()\n        .setName('ticket')\n        .setDescription('Enhanced Ticket Management (setup, panels, claim, priority, add/remove, close, transcript)')\n        .addSubcommand(s => s.setName('setup').setDescription('[Admin] Configure ticket category, support role, transcript log & limits')\n            .addChannelOption(o => o.setName('category').setDescription('Category for new ticket channels').addChannelTypes(ChannelType.GuildCategory))\n            .addRoleOption(o => o.setName('support_role').setDescription('Staff/Support role pinged & granted access in tickets'))\n            .addChannelOption(o => o.setName('log_channel').setDescription('Channel where ticket transcripts & logs are archived').addChannelTypes(ChannelType.GuildText))\n            .addIntegerOption(o => o.setName('max_per_user').setDescription('Max open tickets per member (default 2)').setMinValue(1).setMaxValue(10))\n            .addBooleanOption(o => o.setName('ping_support').setDescription('Ping support role when a ticket opens?'))\n            .addStringOption(o => o.setName('welcome_message').setDescription('Custom ticket welcome text ({user}, {server})')))\n        .addSubcommand(s => s.setName('panel').setDescription('[Manage Server] Post an Enhanced Ticket Panel with category dropdown')\n            .addChannelOption(o => o.setName('channel').setDescription('Target channel (defaults to current)').addChannelTypes(ChannelType.GuildText))\n            .addStringOption(o => o.setName('title').setDescription('Panel title'))\n            .addStringOption(o => o.setName('description').setDescription('Panel instructions (use \\\\n for new line)'))\n            .addStringOption(o => o.setName('color').setDescription('Hex color (default #00D4FF)')))\n        .addSubcommand(s => s.setName('add').setDescription('[Staff] Add a member to the current ticket')\n            .addUserOption(o => o.setName('user').setDescription('Member to add').setRequired(true)))\n        .addSubcommand(s => s.setName('remove').setDescription('[Staff] Remove a member from the current ticket')\n            .addUserOption(o => o.setName('user').setDescription('Member to remove').setRequired(true)))\n        .addSubcommand(s => s.setName('claim').setDescription('[Staff] Claim the current ticket'))\n        .addSubcommand(s => s.setName('unclaim').setDescription('[Staff] Unclaim the current ticket'))\n        .addSubcommand(s => s.setName('rename').setDescription('[Staff] Rename the current ticket channel')\n            .addStringOption(o => o.setName('name').setDescription('New channel name').setMaxLength(80).setRequired(true)))\n        .addSubcommand(s => s.setName('priority').setDescription('[Staff] Set ticket priority level')\n            .addStringOption(o => o.setName('level').setDescription('Priority level').setRequired(true)\n                .addChoices(\n                    { name: '\ud83d\udfe2 Low', value: 'low' },\n                    { name: '\ud83d\udfe1 Medium', value: 'medium' },\n                    { name: '\ud83d\udfe0 High', value: 'high' },\n                    { name: '\ud83d\udd34 Urgent', value: 'urgent' }\n                )))\n        .addSubcommand(s => s.setName('close').setDescription('Close the current ticket and save transcript')\n            .addStringOption(o => o.setName('reason').setDescription('Optional close reason')))\n        .addSubcommand(s => s.setName('reopen').setDescription('[Staff] Reopen a closed ticket'))\n        .addSubcommand(s => s.setName('transcript').setDescription('Generate and download a transcript of the current ticket'))\n        .addSubcommand(s => s.setName('stats').setDescription('View server ticket statistics')),\n\n    new SlashCommandBuilder()\n        .setName('moddmtest')\n        .setDescription('[Staff] Test Warn, Mute, Kick or Ban DM templates (sends live preview directly to YOU)')\n        .setDefaultMemberPermissions(PERM_MOD_MEMBERS)\n        .addStringOption(o => o.setName('action').setDescription('Which moderation DM to test').setRequired(true)\n            .addChoices(\n                { name: '\u26a0\ufe0f Warn DM', value: 'warn' },\n                { name: '\ud83d\udd07 Mute / Timeout DM', value: 'mute' },\n                { name: '\ud83d\udc62 Kick DM', value: 'kick' },\n                { name: '\ud83d\udd28 Ban DM', value: 'ban' },\n                { name: '\ud83e\uddea Test All 4 (Warn, Mute, Kick, Ban)', value: 'all' }\n            ))\n        .addStringOption(o => o.setName('reason').setDescription('Sample reason to preview (default: Test moderation preview)'))\n        .addStringOption(o => o.setName('duration').setDescription('Sample duration for Mute preview (default: 10 min)'))\n        .addIntegerOption(o => o.setName('warnings').setDescription('Sample warning count (default: 2)').setMinValue(1).setMaxValue(50)),\n\n    new SlashCommandBuilder()\n        .setName('botdm')\n        .setDescription('[Mine! Server Admins Only] Send a Bot DM (Embed or Pure Text) to a member or User ID')\n        .setDefaultMemberPermissions(PERM_ADMIN)\n        .addStringOption(o => o.setName('mode').setDescription('Send as Rich Embed or Pure Text Message').setRequired(true)\n            .addChoices(\n                { name: '\ud83c\udfa8 Rich Embed (Default Cyan \u2192 Light Blue)', value: 'embed' },\n                { name: '\ud83d\udcac Pure Text Message', value: 'text' }\n            ))\n        .addUserOption(o => o.setName('member').setDescription('Select a server member to DM'))\n        .addStringOption(o => o.setName('user_id').setDescription('Or enter Discord User ID(s) (comma-separated for multiple)'))\n        .addStringOption(o => o.setName('text').setDescription('[Pure Text] Message text to send (use \\\\n for new line)'))\n        .addStringOption(o => o.setName('title').setDescription('[Embed] Embed title'))\n        .addStringOption(o => o.setName('description').setDescription('[Embed] Optional description body (use \\\\n for new line)'))\n        .addStringOption(o => o.setName('color').setDescription('[Embed] Optional hex color (default: #00D4FF Cyan-Light Blue)'))\n        .addStringOption(o => o.setName('header_text').setDescription('[Embed] Optional header / author text'))\n        .addStringOption(o => o.setName('header_icon').setDescription('[Embed] Optional header / author icon URL'))\n        .addStringOption(o => o.setName('footer_text').setDescription('[Embed] Optional footer text'))\n        .addStringOption(o => o.setName('footer_icon').setDescription('[Embed] Optional footer icon URL'))\n        .addStringOption(o => o.setName('thumbnail').setDescription('[Embed] Optional corner thumbnail URL'))\n        .addStringOption(o => o.setName('image').setDescription('[Embed] Optional large banner image URL'))\n        .addStringOption(o => o.setName('button_label').setDescription('Optional link button label'))\n        .addStringOption(o => o.setName('button_url').setDescription('Optional link button URL (https://...)'))\n        .addBooleanOption(o => o.setName('show_timestamp').setDescription('[Embed] Show timestamp? (Default: True)'))\n        .addBooleanOption(o => o.setName('show_sender').setDescription('Sign with your admin tag? (Default: False \u2014 pure bot DM)')),\n    // === PARLEY_V27_SLASH_COMMANDS_END ===\n";
+const INTERACTIONS_SNIPPET = "\n        // === PARLEY_V27_INTERACTIONS_START ===\n        if (interaction.guild && interaction.isButton()) {\n            if (interaction.customId.startsWith('cbtn_exec_')) {\n                return executeCustomButton(interaction, interaction.customId.slice('cbtn_exec_'.length));\n            }\n            if (interaction.customId.startsWith('cbtn_bld_')) {\n                if (!hasPerm(interaction.member, PERM_MANAGE_GUILD, PERM_ADMIN)) return denyMissingPerm(interaction, 'Manage Server / Administrator');\n                const parts = interaction.customId.split('_');\n                const action = parts[2];\n                const draftId = parts.slice(3).join('_');\n                const draft = customButtonDrafts.get(draftId);\n                if (!draft || draft.guildId !== interaction.guild.id) {\n                    return interaction.reply({ content: '\u274c This button builder session expired. Run `/custombutton create` again.', flags: MessageFlags.Ephemeral });\n                }\n                if (action === 'cancel') {\n                    customButtonDrafts.delete(draftId);\n                    return interaction.update({ content: '\ud83d\uddd1\ufe0f Custom button builder cancelled.', embeds: [], components: [] });\n                }\n                if (action === 'reqmode') {\n                    draft.reqMode = draft.reqMode === 'all' ? 'any' : 'all';\n                    return interaction.update(buildCustomBtnBuilderPayload(interaction.guild, draftId, draft));\n                }\n                if (action === 'usermode') {\n                    draft.userPickerMode = draft.userPickerMode === 'dm' ? 'req' : 'dm';\n                    return interaction.update(buildCustomBtnBuilderPayload(interaction.guild, draftId, draft));\n                }\n                if (action === 'publish') {\n                    if ((!draft.functions || !draft.functions.length) && draft.style !== 'link') {\n                        return interaction.reply({ content: '\u26a0\ufe0f Please select at least **1 function** from the dropdown before publishing!', flags: MessageFlags.Ephemeral });\n                    }\n                    const gDataV = ensureGuild(interaction.guild.id);\n                    gDataV.customButtons[draft.id] = { ...draft, uses: 0, usedBy: [], createdAt: Date.now() };\n                    saveDB(db);\n                    customButtonDrafts.delete(draftId);\n\n                    const ch = interaction.guild.channels.cache.get(draft.targetChannelId) || interaction.channel;\n                    const btnComp = buildCustomBtnComponent(gDataV.customButtons[draft.id]);\n                    const panelEmbed = new EmbedBuilder()\n                        .setColor(0x00d4ff)\n                        .setTitle(draft.panelTitle || `\u2728 ${draft.label}`)\n                        .setDescription((draft.panelDescription || `Click **${draft.label}** below!`).replace(/\\\\n/g, '\\n'))\n                        .setFooter({ text: `${interaction.guild.name} \u2022 Button ID: ${draft.id}` })\n                        .setTimestamp();\n                    const sent = await ch.send({ embeds: [panelEmbed], components: [new ActionRowBuilder().addComponents(btnComp)] }).catch(() => null);\n                    return interaction.update({\n                        content: sent\n                            ? `\u2705 **Custom Button Published!** Posted in <#${ch.id}> (ID: \\`${draft.id}\\`).\\nYou can attach this button to other bot messages with \\`/custombutton attach\\`.`\n                            : `\u274c Could not send message to <#${ch.id}>. Check bot permissions.`,\n                        embeds: [],\n                        components: []\n                    });\n                }\n            }\n\n            if (interaction.customId === 'eticket_quickopen') {\n                await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n                const res = await createEnhancedTicket(interaction.guild, interaction.member, 'support');\n                return interaction.editReply({ content: res.ok ? `\u2705 Ticket opened: <#${res.channel.id}>` : res.error });\n            }\n            if (interaction.customId.startsWith('eticket_')) {\n                const gDataT = ensureGuild(interaction.guild.id);\n                const ts = gDataT.ticketSystem;\n                const [, tAct, tId] = interaction.customId.split('_');\n                const meta = ts.tickets?.[tId];\n                const ch = interaction.channel;\n                if (!meta) return interaction.reply({ content: '\u274c Ticket metadata not found.', flags: MessageFlags.Ephemeral });\n                const isStaff = isMod(interaction.member) || (ts.supportRoleId && interaction.member.roles.cache.has(ts.supportRoleId));\n\n                if (tAct === 'claim') {\n                    if (!isStaff) return interaction.reply({ content: '\u26d4 Only Staff / Support can claim tickets.', flags: MessageFlags.Ephemeral });\n                    meta.claimedBy = meta.claimedBy === interaction.user.id ? null : interaction.user.id;\n                    saveDB(db);\n                    await interaction.update({ components: buildTicketControlRows(tId, meta) });\n                    return ch.send({ content: meta.claimedBy ? `\ud83d\ude4b Ticket claimed by <@${interaction.user.id}>!` : `\ud83d\udd13 Ticket unclaimed by <@${interaction.user.id}>.` }).catch(() => {});\n                }\n                if (tAct === 'transcript') {\n                    await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n                    const buf = await generateTicketTranscript(ch, meta, interaction.guild);\n                    return interaction.editReply({ content: '\ud83d\udcc4 Here is the ticket transcript:', files: [new AttachmentBuilder(buf, { name: `transcript-${meta.number || tId}.txt` })] });\n                }\n                if (tAct === 'close') {\n                    if (!isStaff && interaction.user.id !== meta.ownerId) return interaction.reply({ content: '\u26d4 Only the ticket owner or staff can close this ticket.', flags: MessageFlags.Ephemeral });\n                    meta.closed = true;\n                    ts.stats.closed = (ts.stats.closed || 0) + 1;\n                    saveDB(db);\n                    await ch.permissionOverwrites.edit(meta.ownerId, { SendMessages: false, ViewChannel: true }).catch(() => {});\n                    const buf = await generateTicketTranscript(ch, meta, interaction.guild);\n                    if (ts.logChannelId) {\n                        const logCh = interaction.guild.channels.cache.get(ts.logChannelId);\n                        if (logCh?.isTextBased()) {\n                            await logCh.send({\n                                embeds: [new EmbedBuilder().setColor(0xe67e22).setTitle(`\ud83d\udd12 Ticket #${meta.number} Closed`).setDescription(`Closed by <@${interaction.user.id}> \u2022 Owner: <@${meta.ownerId}>`).setTimestamp()],\n                                files: [new AttachmentBuilder(buf, { name: `transcript-${meta.number || tId}.txt` })]\n                            }).catch(() => {});\n                        }\n                    }\n                    await interaction.update({ components: buildTicketControlRows(tId, meta) });\n                    return ch.send({ content: `\ud83d\udd12 Ticket closed by <@${interaction.user.id}>. Transcript archived! Use **\ud83d\udd13 Reopen** or **\ud83d\uddd1\ufe0f Delete**.` }).catch(() => {});\n                }\n                if (tAct === 'reopen') {\n                    if (!isStaff) return interaction.reply({ content: '\u26d4 Only Staff can reopen tickets.', flags: MessageFlags.Ephemeral });\n                    meta.closed = false;\n                    saveDB(db);\n                    await ch.permissionOverwrites.edit(meta.ownerId, { SendMessages: true, ViewChannel: true }).catch(() => {});\n                    await interaction.update({ components: buildTicketControlRows(tId, meta) });\n                    return ch.send({ content: `\ud83d\udd13 Ticket reopened by <@${interaction.user.id}>!` }).catch(() => {});\n                }\n                if (tAct === 'delete') {\n                    if (!isStaff) return interaction.reply({ content: '\u26d4 Only Staff can delete tickets.', flags: MessageFlags.Ephemeral });\n                    await interaction.reply({ content: '\ud83d\uddd1\ufe0f Deleting ticket channel in 3 seconds...' });\n                    delete ts.tickets[tId];\n                    saveDB(db);\n                    setTimeout(() => ch.delete().catch(() => {}), 3000);\n                    return;\n                }\n            }\n        }\n\n        if (interaction.guild && interaction.isStringSelectMenu()) {\n            if (interaction.customId.startsWith('cbtn_bld_fns_')) {\n                const draftId = interaction.customId.slice('cbtn_bld_fns_'.length);\n                const draft = customButtonDrafts.get(draftId);\n                if (!draft) return interaction.reply({ content: '\u274c Builder expired.', flags: MessageFlags.Ephemeral });\n                draft.functions = [...interaction.values];\n                return interaction.update(buildCustomBtnBuilderPayload(interaction.guild, draftId, draft));\n            }\n            if (interaction.customId === 'eticket_cat_select') {\n                await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n                const cat = interaction.values[0] || 'support';\n                const res = await createEnhancedTicket(interaction.guild, interaction.member, cat);\n                return interaction.editReply({ content: res.ok ? `\u2705 Ticket opened: <#${res.channel.id}>` : res.error });\n            }\n        }\n        if (interaction.guild && interaction.isRoleSelectMenu?.()) {\n            if (interaction.customId.startsWith('cbtn_bld_roles_')) {\n                const draftId = interaction.customId.slice('cbtn_bld_roles_'.length);\n                const draft = customButtonDrafts.get(draftId);\n                if (!draft) return interaction.reply({ content: '\u274c Builder expired.', flags: MessageFlags.Ephemeral });\n                draft.roleIds = [...interaction.values];\n                return interaction.update(buildCustomBtnBuilderPayload(interaction.guild, draftId, draft));\n            }\n            if (interaction.customId.startsWith('cbtn_bld_reqroles_')) {\n                const draftId = interaction.customId.slice('cbtn_bld_reqroles_'.length);\n                const draft = customButtonDrafts.get(draftId);\n                if (!draft) return interaction.reply({ content: '\u274c Builder expired.', flags: MessageFlags.Ephemeral });\n                draft.requiredRoleIds = [...interaction.values];\n                return interaction.update(buildCustomBtnBuilderPayload(interaction.guild, draftId, draft));\n            }\n        }\n        if (interaction.guild && interaction.isUserSelectMenu?.()) {\n            if (interaction.customId.startsWith('cbtn_bld_requsers_')) {\n                const draftId = interaction.customId.slice('cbtn_bld_requsers_'.length);\n                const draft = customButtonDrafts.get(draftId);\n                if (!draft) return interaction.reply({ content: '\u274c Builder expired.', flags: MessageFlags.Ephemeral });\n                if (draft.userPickerMode === 'dm') draft.dmUserIds = [...interaction.values];\n                else draft.requiredUserIds = [...interaction.values];\n                return interaction.update(buildCustomBtnBuilderPayload(interaction.guild, draftId, draft));\n            }\n        }\n\n        if (interaction.guild && interaction.isChatInputCommand()) {\n            const vCmd = interaction.commandName;\n            const vGuild = interaction.guild;\n            const vMember = interaction.member;\n            const vUser = interaction.user;\n            const vData = ensureGuild(vGuild.id);\n\n            if (vCmd === 'custombutton') {\n                if (!hasPerm(vMember, PERM_MANAGE_GUILD, PERM_ADMIN)) return denyMissingPerm(interaction, 'Manage Server / Administrator');\n                const sub = interaction.options.getSubcommand();\n                if (sub === 'create') {\n                    const id = 'cb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);\n                    const draft = {\n                        id,\n                        guildId: vGuild.id,\n                        createdBy: vUser.id,\n                        label: interaction.options.getString('label'),\n                        style: interaction.options.getString('style'),\n                        targetChannelId: interaction.options.getChannel('channel')?.id || interaction.channelId,\n                        emoji: interaction.options.getString('emoji') || null,\n                        panelTitle: interaction.options.getString('panel_title') || null,\n                        panelDescription: interaction.options.getString('panel_description') || null,\n                        url: interaction.options.getString('url') || null,\n                        navChannelId: interaction.options.getChannel('nav_channel')?.id || null,\n                        navMessageUrl: interaction.options.getString('nav_message_url') || null,\n                        amount: interaction.options.getInteger('amount') || 50,\n                        dmText: interaction.options.getString('dm_text') || null,\n                        replyText: interaction.options.getString('reply_text') || null,\n                        cooldownSec: interaction.options.getInteger('cooldown') || 0,\n                        maxUses: interaction.options.getInteger('max_uses') || 0,\n                        oneTime: Boolean(interaction.options.getBoolean('one_time')),\n                        functions: interaction.options.getString('style') === 'link' ? ['nav_link'] : [],\n                        roleIds: [],\n                        requiredRoleIds: [],\n                        requiredUserIds: [],\n                        dmUserIds: [],\n                        reqMode: 'any',\n                        userPickerMode: 'req'\n                    };\n                    customButtonDrafts.set(id, draft);\n                    return interaction.reply({ ...buildCustomBtnBuilderPayload(vGuild, id, draft), flags: MessageFlags.Ephemeral });\n                }\n                if (sub === 'attach') {\n                    const btnId = interaction.options.getString('button_id');\n                    const msgId = interaction.options.getString('message_id');\n                    const btnCfg = vData.customButtons?.[btnId];\n                    if (!btnCfg) return interaction.reply({ content: `\u274c Custom Button \\`${btnId}\\` not found.`, flags: MessageFlags.Ephemeral });\n                    const targetMsg = await interaction.channel.messages.fetch(msgId).catch(() => null);\n                    if (!targetMsg || targetMsg.author.id !== client.user.id) {\n                        return interaction.reply({ content: '\u274c Message not found in this channel or was not sent by this bot.', flags: MessageFlags.Ephemeral });\n                    }\n                    const rows = (targetMsg.components || []).map(r => ActionRowBuilder.from(r));\n                    const newBtn = buildCustomBtnComponent(btnCfg);\n                    if (rows.length && rows[rows.length - 1].components.length < 5) {\n                        rows[rows.length - 1].addComponents(newBtn);\n                    } else if (rows.length < 5) {\n                        rows.push(new ActionRowBuilder().addComponents(newBtn));\n                    } else {\n                        return interaction.reply({ content: '\u274c That message already has the maximum 25 buttons (5 rows \u00d7 5).', flags: MessageFlags.Ephemeral });\n                    }\n                    await targetMsg.edit({ components: rows });\n                    return interaction.reply({ content: `\u2705 Attached custom button **${btnCfg.label}** (\\`${btnId}\\`) to message \\`${msgId}\\`!`, flags: MessageFlags.Ephemeral });\n                }\n                if (sub === 'list') {\n                    const entries = Object.values(vData.customButtons || {});\n                    if (!entries.length) return interaction.reply({ content: '\u2139\ufe0f No custom buttons created in this server yet. Use `/custombutton create`.', flags: MessageFlags.Ephemeral });\n                    const lines = entries.slice(0, 20).map(b => `\u2022 \\`${b.id}\\` \u2014 **${b.label}** (${(b.functions || []).join(', ') || b.style}) \u2022 Uses: **${b.uses || 0}**`);\n                    return interaction.reply({\n                        embeds: [new EmbedBuilder().setColor(0x00d4ff).setTitle(`\ud83c\udf9b\ufe0f Custom Buttons (${entries.length})`).setDescription(lines.join('\\n')).setTimestamp()],\n                        flags: MessageFlags.Ephemeral\n                    });\n                }\n                if (sub === 'delete') {\n                    const btnId = interaction.options.getString('button_id');\n                    if (!vData.customButtons?.[btnId]) return interaction.reply({ content: `\u274c Button \\`${btnId}\\` not found.`, flags: MessageFlags.Ephemeral });\n                    delete vData.customButtons[btnId];\n                    saveDB(db);\n                    return interaction.reply({ content: `\ud83d\uddd1\ufe0f Deleted custom button \\`${btnId}\\`.`, flags: MessageFlags.Ephemeral });\n                }\n            }\n\n            if (vCmd === 'ticket') {\n                const sub = interaction.options.getSubcommand();\n                const ts = vData.ticketSystem;\n                const isStaff = isMod(vMember) || (ts.supportRoleId && vMember.roles.cache.has(ts.supportRoleId));\n\n                if (sub === 'setup') {\n                    if (!hasPerm(vMember, PERM_ADMIN, PERM_MANAGE_GUILD)) return denyMissingPerm(interaction, 'Administrator / Manage Server');\n                    const cat = interaction.options.getChannel('category');\n                    const sup = interaction.options.getRole('support_role');\n                    const log = interaction.options.getChannel('log_channel');\n                    const maxP = interaction.options.getInteger('max_per_user');\n                    const ping = interaction.options.getBoolean('ping_support');\n                    const welc = interaction.options.getString('welcome_message');\n                    if (cat) ts.categoryId = cat.id;\n                    if (sup) ts.supportRoleId = sup.id;\n                    if (log) ts.logChannelId = log.id;\n                    if (maxP) ts.maxPerUser = maxP;\n                    if (typeof ping === 'boolean') ts.pingSupport = ping;\n                    if (welc) ts.welcomeMessage = welc;\n                    saveDB(db);\n                    return interaction.reply({\n                        embeds: [new EmbedBuilder()\n                            .setColor(0x00d4ff)\n                            .setTitle('\ud83c\udfab Enhanced Ticket System Configured')\n                            .addFields(\n                                { name: 'Category', value: ts.categoryId ? `<#${ts.categoryId}>` : 'None', inline: true },\n                                { name: 'Support Role', value: ts.supportRoleId ? `<@&${ts.supportRoleId}>` : 'None', inline: true },\n                                { name: 'Transcript Log', value: ts.logChannelId ? `<#${ts.logChannelId}>` : 'None', inline: true },\n                                { name: 'Max Per User', value: String(ts.maxPerUser), inline: true },\n                                { name: 'Ping Support', value: ts.pingSupport ? 'ON' : 'OFF', inline: true }\n                            ).setTimestamp()],\n                        flags: MessageFlags.Ephemeral\n                    });\n                }\n                if (sub === 'panel') {\n                    if (!hasPerm(vMember, PERM_MANAGE_GUILD, PERM_ADMIN)) return denyMissingPerm(interaction, 'Manage Server');\n                    const ch = interaction.options.getChannel('channel') || interaction.channel;\n                    const title = interaction.options.getString('title') || '\ud83c\udfab Support & Ticket Center';\n                    const desc = (interaction.options.getString('description') || 'Need help, want to report an issue, or appeal an action?\\nSelect a category from the dropdown below or click **Open Support Ticket**!').replace(/\\\\n/g, '\\n');\n                    const color = parseColor(interaction.options.getString('color'), 0x00d4ff);\n\n                    const catMenu = new StringSelectMenuBuilder()\n                        .setCustomId('eticket_cat_select')\n                        .setPlaceholder('\ud83d\udcc2 Choose a Ticket Category...')\n                        .addOptions(\n                            (ts.categories || []).map(c =>\n                                new StringSelectMenuOptionBuilder().setLabel(c.label).setDescription(c.desc).setValue(c.id).setEmoji(c.emoji)\n                            )\n                        );\n                    const btnRow = new ActionRowBuilder().addComponents(\n                        new ButtonBuilder().setCustomId('eticket_quickopen').setLabel('\ud83c\udfab Open Support Ticket').setStyle(ButtonStyle.Primary)\n                    );\n                    await ch.send({\n                        embeds: [new EmbedBuilder().setColor(color).setTitle(title).setDescription(desc).setFooter({ text: `${vGuild.name} \u2022 Enhanced Ticket Management` }).setTimestamp()],\n                        components: [new ActionRowBuilder().addComponents(catMenu), btnRow]\n                    });\n                    return interaction.reply({ content: `\u2705 Enhanced Ticket Panel posted in <#${ch.id}>!`, flags: MessageFlags.Ephemeral });\n                }\n                if (sub === 'stats') {\n                    const openCount = Object.values(ts.tickets || {}).filter(t => !t.closed && vGuild.channels.cache.has(t.channelId)).length;\n                    return interaction.reply({\n                        embeds: [new EmbedBuilder()\n                            .setColor(0x00d4ff)\n                            .setTitle(`\ud83d\udcca Ticket Stats \u2014 ${vGuild.name}`)\n                            .addFields(\n                                { name: '\ud83d\udfe2 Currently Open', value: `**${openCount}**`, inline: true },\n                                { name: '\ud83c\udfab Total Created', value: `**${ts.stats?.created || 0}**`, inline: true },\n                                { name: '\ud83d\udd12 Total Closed', value: `**${ts.stats?.closed || 0}**`, inline: true }\n                            ).setTimestamp()]\n                    });\n                }\n\n                const meta = ts.tickets?.[interaction.channelId];\n                if (!meta) return interaction.reply({ content: '\u274c Run this command inside an active Enhanced Ticket channel.', flags: MessageFlags.Ephemeral });\n\n                if (sub === 'add') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    const u = interaction.options.getUser('user');\n                    await interaction.channel.permissionOverwrites.edit(u.id, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });\n                    return interaction.reply({ content: `\u2705 Added <@${u.id}> to this ticket.` });\n                }\n                if (sub === 'remove') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    const u = interaction.options.getUser('user');\n                    await interaction.channel.permissionOverwrites.delete(u.id).catch(() => {});\n                    return interaction.reply({ content: `\u2796 Removed <@${u.id}> from this ticket.` });\n                }\n                if (sub === 'claim') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    meta.claimedBy = vUser.id;\n                    saveDB(db);\n                    return interaction.reply({ content: `\ud83d\ude4b Ticket claimed by <@${vUser.id}>!` });\n                }\n                if (sub === 'unclaim') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    meta.claimedBy = null;\n                    saveDB(db);\n                    return interaction.reply({ content: `\ud83d\udd13 Ticket unclaimed by <@${vUser.id}>.` });\n                }\n                if (sub === 'rename') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    const n = interaction.options.getString('name').toLowerCase().replace(/[^a-z0-9-_]/g, '-').slice(0, 80);\n                    await interaction.channel.setName(n);\n                    return interaction.reply({ content: `\u270f\ufe0f Renamed ticket to **#${n}**.` });\n                }\n                if (sub === 'priority') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    const lvl = interaction.options.getString('level');\n                    const pMap = { low: '\ud83d\udfe2 Low', medium: '\ud83d\udfe1 Medium', high: '\ud83d\udfe0 High', urgent: '\ud83d\udd34 URGENT' };\n                    meta.priority = lvl;\n                    saveDB(db);\n                    return interaction.reply({ content: `\ud83d\udccc Ticket priority updated to **${pMap[lvl]}**.` });\n                }\n                if (sub === 'transcript') {\n                    await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n                    const buf = await generateTicketTranscript(interaction.channel, meta, vGuild);\n                    return interaction.editReply({ content: '\ud83d\udcc4 Ticket transcript generated:', files: [new AttachmentBuilder(buf, { name: `transcript-${meta.number}.txt` })] });\n                }\n                if (sub === 'close') {\n                    if (!isStaff && vUser.id !== meta.ownerId) return denyMissingPerm(interaction, 'Ticket Owner or Staff');\n                    const reason = interaction.options.getString('reason') || 'No reason provided';\n                    meta.closed = true;\n                    ts.stats.closed = (ts.stats.closed || 0) + 1;\n                    saveDB(db);\n                    await interaction.channel.permissionOverwrites.edit(meta.ownerId, { SendMessages: false, ViewChannel: true }).catch(() => {});\n                    const buf = await generateTicketTranscript(interaction.channel, meta, vGuild);\n                    if (ts.logChannelId) {\n                        const logCh = vGuild.channels.cache.get(ts.logChannelId);\n                        if (logCh?.isTextBased()) {\n                            await logCh.send({\n                                embeds: [new EmbedBuilder().setColor(0xe67e22).setTitle(`\ud83d\udd12 Ticket #${meta.number} Closed`).setDescription(`Closed by <@${vUser.id}> \u2022 Reason: ${reason}`).setTimestamp()],\n                                files: [new AttachmentBuilder(buf, { name: `transcript-${meta.number}.txt` })]\n                            }).catch(() => {});\n                        }\n                    }\n                    return interaction.reply({ content: `\ud83d\udd12 Ticket closed by <@${vUser.id}>. Reason: **${reason}**`, components: buildTicketControlRows(meta.id, meta) });\n                }\n                if (sub === 'reopen') {\n                    if (!isStaff) return denyMissingPerm(interaction, 'Staff / Support Role');\n                    meta.closed = false;\n                    saveDB(db);\n                    await interaction.channel.permissionOverwrites.edit(meta.ownerId, { SendMessages: true, ViewChannel: true }).catch(() => {});\n                    return interaction.reply({ content: `\ud83d\udd13 Ticket reopened by <@${vUser.id}>!` });\n                }\n            }\n\n            if (vCmd === 'moddmtest') {\n                const action = interaction.options.getString('action');\n                if (action === 'ban' && !hasPerm(vMember, PERM_BAN, PERM_ADMIN)) return denyMissingPerm(interaction, 'Ban Members');\n                if (action === 'kick' && !hasPerm(vMember, PERM_KICK, PERM_ADMIN)) return denyMissingPerm(interaction, 'Kick Members');\n                if (!hasPerm(vMember, PERM_MOD_MEMBERS, PERM_KICK, PERM_BAN, PERM_ADMIN)) return denyMissingPerm(interaction, 'Moderate Members');\n\n                await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n                const sampleReason = `[TEST PREVIEW] ${interaction.options.getString('reason') || 'This is a live test of your Moderation DM template.'}`;\n                const sampleDuration = interaction.options.getString('duration') || '10 min';\n                const sampleWarnings = interaction.options.getInteger('warnings') || 2;\n                const actionsToTest = action === 'all' ? ['warn', 'mute', 'kick', 'ban'] : [action];\n\n                const results = [];\n                for (const act of actionsToTest) {\n                    const ok = await sendModerationDM(vGuild, vUser, act, {\n                        reason: sampleReason,\n                        duration: act === 'mute' ? sampleDuration : undefined,\n                        moderator: `${vUser.tag} (Test)`,\n                        warnings: sampleWarnings\n                    });\n                    results.push(`\u2022 **${act.toUpperCase()} DM:** ${ok ? '\u2705 Sent to your DMs!' : '\u274c Failed (your DMs may be closed)'}`);\n                }\n                return interaction.editReply({\n                    embeds: [new EmbedBuilder()\n                        .setColor(0x00d4ff)\n                        .setTitle('\ud83e\uddea Moderation DM Test Results')\n                        .setDescription(`Sent live test preview(s) directly to **<@${vUser.id}>** using this server's \\`/moddm\\` format (\\`${vData.modDMs?.mode || 'embed'}\\`):\\n\\n${results.join('\\n')}`)\n                        .setTimestamp()]\n                });\n            }\n\n            if (vCmd === 'botdm') {\n                if (vGuild.id !== MINE_SERVER_ID) {\n                    return interaction.reply({\n                        content: '\u26d4 **Server Restricted!** `/botdm` is exclusively available to Admins inside the **Mine!** server.',\n                        flags: MessageFlags.Ephemeral\n                    });\n                }\n                if (vMember.id !== vGuild.ownerId && !hasPerm(vMember, PERM_ADMIN)) {\n                    return denyMissingPerm(interaction, 'Administrator (Mine! Server Only)');\n                }\n\n                const mode = interaction.options.getString('mode');\n                const targetMember = interaction.options.getUser('member');\n                const rawIds = interaction.options.getString('user_id') || '';\n                const targetIds = new Set();\n                if (targetMember) targetIds.add(targetMember.id);\n                for (const tok of rawIds.split(/[\\s,;]+/).filter(Boolean)) {\n                    const m = tok.match(/(\\d{17,22})/);\n                    if (m) targetIds.add(m[1]);\n                }\n                if (targetIds.size === 0) {\n                    return interaction.reply({ content: '\u274c Provide a `member` or at least one valid `user_id`.', flags: MessageFlags.Ephemeral });\n                }\n\n                await interaction.deferReply({ flags: MessageFlags.Ephemeral });\n\n                const btnLabel = interaction.options.getString('button_label');\n                const btnUrl = interaction.options.getString('button_url');\n                const components = [];\n                if (btnLabel && btnUrl && /^https?:\\/\\//i.test(btnUrl)) {\n                    components.push(new ActionRowBuilder().addComponents(\n                        new ButtonBuilder().setLabel(btnLabel.slice(0, 80)).setStyle(ButtonStyle.Link).setURL(btnUrl)\n                    ));\n                }\n\n                const showSender = Boolean(interaction.options.getBoolean('show_sender'));\n                let payload;\n\n                if (mode === 'text') {\n                    const txt = (interaction.options.getString('text') || interaction.options.getString('description') || interaction.options.getString('title') || '').replace(/\\\\n/g, '\\n').trim();\n                    if (!txt) return interaction.editReply({ content: '\u274c For **Pure Text** mode, provide the `text` option!' });\n                    payload = {\n                        content: (txt + (showSender ? `\\n\\n*\u2014 Sent by ${vUser.tag} (${vGuild.name})*` : '')).slice(0, 2000),\n                        components\n                    };\n                } else {\n                    const title = interaction.options.getString('title');\n                    const desc = interaction.options.getString('description')?.replace(/\\\\n/g, '\\n');\n                    const colorHex = interaction.options.getString('color') || '#00D4FF';\n                    const headerText = interaction.options.getString('header_text');\n                    const headerIcon = interaction.options.getString('header_icon');\n                    const footerText = interaction.options.getString('footer_text');\n                    const footerIcon = interaction.options.getString('footer_icon');\n                    const thumb = interaction.options.getString('thumbnail');\n                    const img = interaction.options.getString('image');\n                    const showTs = interaction.options.getBoolean('show_timestamp') !== false;\n\n                    if (!title && !desc) {\n                        return interaction.editReply({ content: '\u274c For **Embed** mode, provide at least `title` or `description`!' });\n                    }\n                    const emb = new EmbedBuilder().setColor(parseColor(colorHex, 0x00d4ff));\n                    if (title) emb.setTitle(title.slice(0, 256));\n                    if (desc) emb.setDescription(desc.slice(0, 4096));\n                    if (headerText || headerIcon) {\n                        emb.setAuthor({\n                            name: (headerText || vGuild.name).slice(0, 256),\n                            iconURL: (headerIcon && /^https?:\\/\\//i.test(headerIcon)) ? headerIcon : undefined\n                        });\n                    }\n                    if (footerText || footerIcon || showSender) {\n                        emb.setFooter({\n                            text: (footerText || (showSender ? `Sent by ${vUser.tag} \u2022 ${vGuild.name}` : vGuild.name)).slice(0, 2048),\n                            iconURL: (footerIcon && /^https?:\\/\\//i.test(footerIcon)) ? footerIcon : undefined\n                        });\n                    }\n                    if (thumb && /^https?:\\/\\//i.test(thumb)) emb.setThumbnail(thumb);\n                    if (img && /^https?:\\/\\//i.test(img)) emb.setImage(img);\n                    if (showTs) emb.setTimestamp();\n                    payload = { embeds: [emb], components };\n                }\n\n                const sentList = [], failedList = [];\n                for (const uid of [...targetIds].slice(0, 15)) {\n                    const u = await client.users.fetch(uid).catch(() => null);\n                    if (!u) { failedList.push(`\\`${uid}\\` (not found)`); continue; }\n                    const ok = await u.send(payload).then(() => true).catch(() => false);\n                    if (ok) sentList.push(`<@${uid}> (\\`${u.tag}\\`)`);\n                    else failedList.push(`<@${uid}> (DMs closed)`);\n                }\n                return interaction.editReply({\n                    embeds: [new EmbedBuilder()\n                        .setColor(0x00d4ff)\n                        .setTitle('\ud83d\udce8 Bot DM Delivery Report')\n                        .addFields(\n                            { name: `\u2705 Sent (${sentList.length})`, value: sentList.join('\\n') || 'None', inline: true },\n                            { name: `\u274c Failed (${failedList.length})`, value: failedList.join('\\n') || 'None', inline: true }\n                        ).setTimestamp()]\n                });\n            }\n        }\n        // === PARLEY_V27_INTERACTIONS_END ===\n";
 
-  const $ = (id) => document.getElementById(id);
-  const dropzone = $("dropzone");
-  const fileInput = $("fileInput");
-  const loadedMeta = $("loadedMeta");
-  const pasteAreaWrap = $("pasteAreaWrap");
-  const pasteInput = $("pasteInput");
-  const patchBtn = $("patchBtn");
-  const downloadBtn = $("downloadBtn");
-  const copyBtn = $("copyBtn");
-  const diffDownloadBtn = $("diffDownloadBtn");
-  const outFileName = $("outFileName");
-  const resultSection = $("resultSection");
-  const statusBanner = $("statusBanner");
-  const tokenWarning = $("tokenWarning");
-  const diffContainer = $("diffContainer");
-  const auditList = $("auditList");
+let loadedCode = null;
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const patchBtn = document.getElementById('patchBtn');
+const logBox = document.getElementById('logBox');
 
-  function suggestOutputName(name) {
-    const clean = (name || "index.js").trim();
-    const dot = clean.lastIndexOf(".");
-    const base = dot > 0 ? clean.slice(0, dot) : clean;
-    const ext = dot > 0 ? clean.slice(dot) : ".js";
-    if (base.endsWith("-nicklockfix")) return `${base}${ext}`;
-    if (base.endsWith("-nickfix")) return `${base}2${ext}`;
-    return `${base}-nicklockfix${ext}`;
-  }
+function log(msg, cls = '') {
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = msg;
+  logBox.appendChild(div);
+  logBox.scrollTop = logBox.scrollHeight;
+}
 
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  function detectLineEnding(str) {
-    const crlf = (str.match(/\r\n/g) || []).length;
-    const lfOnly = (str.match(/(?<!\r)\n/g) || []).length;
-    return crlf > lfOnly ? "\r\n" : "\n";
-  }
-
-  function escapeRegExp(s) {
-    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  // Conservative strip of single-line and block comments while keeping line indices aligned
-  function maskCommentsPreserveLines(code) {
-    const lines = code.split(/\r?\n/);
-    let inBlock = false;
-    return lines.map((line) => {
-      let out = "";
-      let i = 0;
-      let quote = null;
-      while (i < line.length) {
-        const ch = line[i];
-        const next = line[i + 1];
-        if (inBlock) {
-          if (ch === "*" && next === "/") {
-            inBlock = false;
-            out += "  ";
-            i += 2;
-          } else {
-            out += " ";
-            i += 1;
-          }
-          continue;
-        }
-        if (quote) {
-          out += ch;
-          if (ch === "\\") {
-            out += next || "";
-            i += 2;
-            continue;
-          }
-          if (ch === quote) quote = null;
-          i += 1;
-          continue;
-        }
-        if (ch === "/" && next === "/") break;
-        if (ch === "/" && next === "*") {
-          inBlock = true;
-          out += "  ";
-          i += 2;
-          continue;
-        }
-        if (ch === "'" || ch === '"' || ch === "`") {
-          quote = ch;
-        }
-        out += ch;
-        i += 1;
-      }
-      return out;
-    });
-  }
-
-  function findVarMethodUsages(maskedLines, varName) {
-    const rx = new RegExp(`\\b${escapeRegExp(varName)}\\s*\\.\\s*(add|has|delete|get|set|clear|keys|values|entries|forEach)\\b`, "g");
-    const methods = {};
-    const refs = [];
-    maskedLines.forEach((line, idx) => {
-      let m;
-      rx.lastIndex = 0;
-      while ((m = rx.exec(line)) !== null) {
-        const method = m[1];
-        methods[method] = (methods[method] || 0) + 1;
-        refs.push({ line: idx + 1, method, text: line.trim().slice(0, 140) });
-      }
-    });
-    return { methods, refs };
-  }
-
-  function scanAllCollections(maskedLines) {
-    const declRx = /\b(const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*new\s+(Map|Set)\s*\(\s*\)\s*;?/g;
-    const found = [];
-    const seen = new Set();
-    maskedLines.forEach((line, idx) => {
-      declRx.lastIndex = 0;
-      let m;
-      while ((m = declRx.exec(line)) !== null) {
-        const [, kw, name, type] = m;
-        if (seen.has(name)) continue;
-        seen.add(name);
-        const usage = findVarMethodUsages(maskedLines, name);
-        found.push({ line: idx + 1, kw, name, type, usage });
-      }
-    });
-    return found;
-  }
-
-  function validateSyntax(code) {
-    let testCode = code.replace(/^#![^\r\n]*\r?\n/, "\n");
-    try {
-      // Parses without executing code
-      new Function(testCode);
-      return { ok: true, label: "PASS", detail: "Valid JavaScript (parsed cleanly with new Function)." };
-    } catch (err) {
-      const msg = String(err && err.message || err);
-      if (/Cannot use import statement|Unexpected token 'export'|await is only valid/i.test(msg)) {
-        return { ok: null, label: "SKIP (ESM)", detail: "File uses ESM/top-level await syntax: " + msg };
-      }
-      return { ok: false, label: "FAIL", detail: msg };
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    loadedCode = String(reader.result || '');
+    logBox.innerHTML = '';
+    log(`📄 Loaded: ${file.name} (${(loadedCode.length / 1024).toFixed(1)} KB)`, 'info');
+    if (loadedCode.includes('PARLEY_V27_SUPER_PATCH_ENGINE_START')) {
+      log('⚠️ This file is already patched with V27!', 'err');
+      patchBtn.disabled = true;
+      return;
     }
-  }
-
-  function hasHardcodedBotToken(code) {
-    const m = code.match(/"botToken"\s*:\s*"([^"]*)"/);
-    if (!m) return false;
-    const val = m[1].trim();
-    return val.length > 25 && val !== "PASTE_YOUR_DISCORD_BOT_TOKEN_HERE";
-  }
-
-  function buildLineDiffHunks(origLines, nextLines, context = 2) {
-    const maxLen = Math.max(origLines.length, nextLines.length);
-    const changed = [];
-    for (let i = 0; i < maxLen; i++) {
-      if (origLines[i] !== nextLines[i]) changed.push(i);
+    const anchors = [
+      '    if (changed) saveDB(db);',
+      '// === PARLEY_ULTIMATE_PATCH_ENGINE_END ===',
+      '].map(cmd => cmd.toJSON());',
+      '// === PARLEY_ULTIMATE_PATCH_INTERACTIONS ==='
+    ];
+    const missing = anchors.filter(a => !loadedCode.includes(a));
+    if (missing.length) {
+      log('❌ Missing required anchor(s): ' + missing.join(', '), 'err');
+      patchBtn.disabled = true;
+      return;
     }
-    if (!changed.length) return [];
-    const hunks = [];
-    let start = Math.max(0, changed[0] - context);
-    let end = Math.min(maxLen - 1, changed[0] + context);
-    for (let k = 1; k < changed.length; k++) {
-      const idx = changed[k];
-      if (idx - context <= end + 1) {
-        end = Math.min(maxLen - 1, idx + context);
-      } else {
-        hunks.push({ start, end });
-        start = Math.max(0, idx - context);
-        end = Math.min(maxLen - 1, idx + context);
-      }
-    }
-    hunks.push({ start, end });
-    return hunks;
-  }
+    log('✅ All 4 anchors verified! Ready for 1-shot patch.', 'ok');
+    patchBtn.disabled = false;
+  };
+  reader.readAsText(file);
+}
 
-  function setLoadedSource(code, name) {
-    sourceCode = code;
-    sourceName = name || "index 25-patched-nickfix.js";
-    patchedCode = "";
-    reportText = "";
-    const lineCount = code.split(/\r?\n/).length;
-    const kb = (new Blob([code]).size / 1024).toFixed(1);
-    loadedMeta.innerHTML = `Loaded <strong>${escapeHtml(sourceName)}</strong> — ${lineCount.toLocaleString()} lines (${kb} KB)`;
-    outFileName.value = suggestOutputName(sourceName);
-    patchBtn.disabled = !code.trim();
-    downloadBtn.disabled = true;
-    copyBtn.disabled = true;
-    diffDownloadBtn.disabled = true;
-    if (code.trim()) runPatch();
-  }
+dropZone.addEventListener('click', (e) => { if (e.target !== patchBtn) fileInput.click(); });
+fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('over');
+  handleFile(e.dataTransfer.files[0]);
+});
 
-  function runPatch() {
-    if (!sourceCode.trim()) return;
-    const eol = detectLineEnding(sourceCode);
-    const origLines = sourceCode.split(/\r?\n/);
-    const nextLines = [...origLines];
-    const maskedLines = maskCommentsPreserveLines(sourceCode);
-    const optPrimary = $("optPrimary").checked;
-    const optAutoOther = $("optAutoOther").checked;
-    const optTag = $("optTag").checked;
-    const optSyntax = $("optSyntax").checked;
+patchBtn.addEventListener('click', () => {
+  if (!loadedCode) return;
+  try {
+    let out = loadedCode;
+    out = out.replace('    if (changed) saveDB(db);', DB_INIT_SNIPPET + '    if (changed) saveDB(db);');
+    log('✅ [1/4] Injected V27 DB schema (customButtons + ticketSystem)', 'ok');
 
-    const auditLogs = [];
-    const changeSummary = [];
-    let auditIssues = 0;
+    out = out.replace('// === PARLEY_ULTIMATE_PATCH_ENGINE_END ===', '// === PARLEY_ULTIMATE_PATCH_ENGINE_END ===\n' + ENGINE_SNIPPET);
+    log('✅ [2/4] Injected Custom Buttons, Enhanced Tickets, Mod DM Test & Mine! Bot DM engines', 'ok');
 
-    // 1. Scan all Map/Set collections
-    const collections = scanAllCollections(maskedLines);
-    const targetUsage = findVarMethodUsages(maskedLines, "guildInviteNickSyncLocks");
-    const targetCol = collections.find((c) => c.name === "guildInviteNickSyncLocks");
-    const hasGetOrSetOnTarget = Boolean(targetUsage.methods.get || targetUsage.methods.set);
+    out = out.replace('].map(cmd => cmd.toJSON());', COMMANDS_SNIPPET + '\n].map(cmd => cmd.toJSON());');
+    log('✅ [3/4] Registered /custombutton, /ticket, /moddmtest, /botdm slash commands', 'ok');
 
-    let targetStatus = "missing";
-    if (targetCol) {
-      if (targetCol.type === "Set") {
-        targetStatus = "already_set";
-        auditLogs.push(`✅ <code>guildInviteNickSyncLocks</code> (line ${targetCol.line}) is already declared as <code>new Set()</code>.`);
-      } else if (targetCol.type === "Map") {
-        auditIssues += 1;
-        if (!optPrimary) {
-          targetStatus = "found_unpatched";
-          auditLogs.push(`⚠️ Found bug: <code>guildInviteNickSyncLocks</code> (line ${targetCol.line}) is <code>new Map()</code> but primary patch is unchecked.`);
-        } else if (!hasGetOrSetOnTarget) {
-          // Exact minimal fix: Map -> Set (matches statsUpdateLocks = new Set())
-          const idx = targetCol.line - 1;
-          const markerTxt = optTag && !nextLines[idx].includes(MARKER) ? ` /* ${MARKER} */` : "";
-          const replaced = nextLines[idx].replace(
-            /(\b(?:const|let|var)\s+guildInviteNickSyncLocks\s*=\s*)new\s+Map\s*\(\s*\)(\s*;?)/,
-            `$1new Set()$2${markerTxt}`
-          );
-          if (replaced !== nextLines[idx]) {
-            nextLines[idx] = replaced;
-            targetStatus = "patched_set";
-            changeSummary.push(`Line ${targetCol.line}: guildInviteNickSyncLocks = new Map() → new Set()`);
-            auditLogs.push(`🛠️ Fixed <strong>guildInviteNickSyncLocks</strong> at line ${targetCol.line}: converted <code>new Map()</code> → <code>new Set()</code> (used methods: <code>${Object.keys(targetUsage.methods).join(", ") || "none"}</code>).`);
-          }
-        } else {
-          // Defensive compatibility: full file also uses .get() or .set(), so keep Map and convert .add(arg) -> .set(arg, true)
-          let addPatched = 0;
-          const addRx = /\bguildInviteNickSyncLocks\s*\.\s*add\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
-          targetUsage.refs.filter((r) => r.method === "add").forEach((r) => {
-            const idx = r.line - 1;
-            const before = nextLines[idx];
-            const after = before.replace(addRx, (m, arg) => `guildInviteNickSyncLocks.set(${arg.trim()}, true)`);
-            if (after !== before) {
-              nextLines[idx] = optTag && !after.includes(MARKER) ? after.replace(/(;?)(\s*(?:\/\/.*)?)$/, `$1 /* ${MARKER} */$2`) : after;
-              addPatched += 1;
-              changeSummary.push(`Line ${r.line}: guildInviteNickSyncLocks.add(...) → .set(..., true)`);
-            }
-          });
-          targetStatus = addPatched > 0 ? "patched_map_calls" : "found_unpatched";
-          auditLogs.push(`🛡️ Detected <code>.get()</code>/<code>.set()</code> on <code>guildInviteNickSyncLocks</code> in your file — kept <code>new Map()</code> and converted ${addPatched} <code>.add()</code> call(s) to <code>.set(..., true)</code>.`);
-        }
-      }
-    } else if (targetUsage.refs.length > 0) {
-      auditIssues += 1;
-      auditLogs.push(`⚠️ Found ${targetUsage.refs.length} usage(s) of <code>guildInviteNickSyncLocks</code>, but no standard declaration line matched <code>const/let/var guildInviteNickSyncLocks = new Map();</code>.`);
-      if (optPrimary && targetUsage.methods.add) {
-        let fallbackCount = 0;
-        const addRx = /\bguildInviteNickSyncLocks\s*\.\s*add\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
-        targetUsage.refs.filter((r) => r.method === "add").forEach((r) => {
-          const idx = r.line - 1;
-          const before = nextLines[idx];
-          const after = before.replace(addRx, (m, arg) => `guildInviteNickSyncLocks.set(${arg.trim()}, true)`);
-          if (after !== before) {
-            nextLines[idx] = optTag && !after.includes(MARKER) ? after.replace(/(;?)(\s*(?:\/\/.*)?)$/, `$1 /* ${MARKER} */$2`) : after;
-            fallbackCount += 1;
-            changeSummary.push(`Line ${r.line}: fallback guildInviteNickSyncLocks.add(...) → .set(..., true)`);
-          }
-        });
-        if (fallbackCount > 0) {
-          targetStatus = "patched_map_calls";
-          auditLogs.push(`🛠️ Applied fallback fix: converted ${fallbackCount} <code>guildInviteNickSyncLocks.add(...)</code> call(s) to <code>.set(..., true)</code>.`);
-        }
-      }
-    } else {
-      auditLogs.push(`ℹ️ <code>guildInviteNickSyncLocks</code> was not found in this file. Make sure you loaded the full <code>index 25-patched-nickfix.js</code>.`);
-    }
+    out = out.replace('// === PARLEY_ULTIMATE_PATCH_INTERACTIONS ===', '// === PARLEY_ULTIMATE_PATCH_INTERACTIONS ===\n' + INTERACTIONS_SNIPPET);
+    log('✅ [4/4] Wired all interactive buttons, multi-select menus & slash command handlers', 'ok');
 
-    // 2. Audit ALL other Map / Set variables across the full file
-    collections.forEach((c) => {
-      if (c.name === "guildInviteNickSyncLocks") return;
-      const m = c.usage.methods;
-      if (c.type === "Map" && m.add) {
-        auditIssues += 1;
-        const canConvertToSet = !m.get && !m.set && !m.entries;
-        if (optAutoOther && canConvertToSet) {
-          const idx = c.line - 1;
-          const markerTxt = optTag && !nextLines[idx].includes(MARKER) ? ` /* ${MARKER} */` : "";
-          const replaced = nextLines[idx].replace(
-            new RegExp(`(\\b(?:const|let|var)\\s+${escapeRegExp(c.name)}\\s*=\\s*)new\\s+Map\\s*\\(\\s*\\)(\\s*;?)`),
-            `$1new Set()$2${markerTxt}`
-          );
-          if (replaced !== nextLines[idx]) {
-            nextLines[idx] = replaced;
-            changeSummary.push(`Line ${c.line}: ${c.name} = new Map() → new Set()`);
-            auditLogs.push(`🛠️ Auto-fixed extra mismatch <code>${escapeHtml(c.name)}</code> (line ${c.line}): <code>new Map()</code> → <code>new Set()</code>.`);
-            return;
-          }
-        }
-        auditLogs.push(`⚠️ Extra mismatch detected: <code>${escapeHtml(c.name)}</code> (line ${c.line}) is a <code>Map</code> calling <code>.add()</code> (${m.add}x).`);
-      } else if (c.type === "Set" && (m.get || m.set)) {
-        auditIssues += 1;
-        const canConvertToMap = !m.add;
-        if (optAutoOther && canConvertToMap) {
-          const idx = c.line - 1;
-          const markerTxt = optTag && !nextLines[idx].includes(MARKER) ? ` /* ${MARKER} */` : "";
-          const replaced = nextLines[idx].replace(
-            new RegExp(`(\\b(?:const|let|var)\\s+${escapeRegExp(c.name)}\\s*=\\s*)new\\s+Set\\s*\\(\\s*\\)(\\s*;?)`),
-            `$1new Map()$2${markerTxt}`
-          );
-          if (replaced !== nextLines[idx]) {
-            nextLines[idx] = replaced;
-            changeSummary.push(`Line ${c.line}: ${c.name} = new Set() → new Map()`);
-            auditLogs.push(`🛠️ Auto-fixed extra mismatch <code>${escapeHtml(c.name)}</code> (line ${c.line}): <code>new Set()</code> → <code>new Map()</code>.`);
-            return;
-          }
-        }
-        auditLogs.push(`⚠️ Extra mismatch detected: <code>${escapeHtml(c.name)}</code> (line ${c.line}) is a <code>Set</code> calling <code>.get()</code>/<code>.set()</code>.`);
-      }
-    });
-
-    if (collections.length > 0) {
-      auditLogs.push(`🔎 Audited <strong>${collections.length}</strong> <code>Map</code>/<code>Set</code> declaration(s) across the entire file.`);
-    }
-
-    // Check target reference lines for user clarity
-    if (targetUsage.refs.length > 0) {
-      const refSummary = targetUsage.refs.map((r) => `L${r.line}:.${r.method}()`).join(", ");
-      auditLogs.push(`📍 <code>guildInviteNickSyncLocks</code> method calls: <code>${escapeHtml(refSummary)}</code>.`);
-    }
-
-    // Check presence of syncAllInviterNicknames try/finally lock release
-    const syncFnIdx = maskedLines.findIndex((l) => /async\s+function\s+syncAllInviterNicknames\s*\(/.test(l));
-    if (syncFnIdx >= 0) {
-      const tailSlice = maskedLines.slice(syncFnIdx, syncFnIdx + 95).join("\n");
-      const hasFinallyDel = /finally\s*\{[\s\S]*?guildInviteNickSyncLocks\s*\.\s*delete\s*\(/.test(tailSlice);
-      auditLogs.push(hasFinallyDel
-        ? `✅ <code>syncAllInviterNicknames()</code> (line ${syncFnIdx + 1}) already releases the lock safely inside <code>finally { ... }</code>.`
-        : `ℹ️ Check that <code>syncAllInviterNicknames()</code> (line ${syncFnIdx + 1}) releases <code>guildInviteNickSyncLocks.delete(guild.id)</code> inside a <code>finally</code> block.`
-      );
-    }
-
-    // Check invite_sync_nicks_ button handler
-    const btnLineIdx = maskedLines.findIndex((l) => l.includes('"invite_sync_nicks_"') || l.includes("'invite_sync_nicks_'"));
-    if (btnLineIdx >= 0) {
-      auditLogs.push(`✅ Located button handler <code>invite_sync_nicks_*</code> at line ${btnLineIdx + 1} (calls <code>syncAllInviterNicknames()</code>).`);
-    }
-
-    patchedCode = nextLines.join(eol);
-
-    // 3. Syntax check
-    const syn = optSyntax ? validateSyntax(patchedCode) : { ok: null, label: "SKIPPED", detail: "Disabled by user option." };
-    auditLogs.push(
-      syn.ok === true
-        ? `✅ Syntax verification passed: ${escapeHtml(syn.detail)}`
-        : syn.ok === false
-          ? `❌ Syntax verification error: ${escapeHtml(syn.detail)}`
-          : `ℹ️ Syntax verification: ${escapeHtml(syn.detail)}`
-    );
-
-    // 4. Token warning check (never reveals token)
-    tokenWarning.classList.toggle("hidden", !hasHardcodedBotToken(sourceCode));
-
-    // 5. Status Banner & KPIs
-    resultSection.classList.remove("hidden");
-    $("kpiChanges").textContent = String(changeSummary.length);
-    $("kpiRefs").textContent = String(targetUsage.refs.length);
-    $("kpiAudit").textContent = String(auditIssues);
-    $("kpiSyntax").textContent = syn.label;
-    $("kpiSyntax").style.color = syn.ok === true ? "var(--green)" : syn.ok === false ? "var(--red)" : "var(--amber)";
-
-    if (syn.ok === false) {
-      statusBanner.className = "status-banner status-err";
-      statusBanner.innerHTML = `<strong>Syntax check failed!</strong> Review the error below before deploying.`;
-    } else if (changeSummary.length > 0) {
-      statusBanner.className = "status-banner status-ok";
-      statusBanner.innerHTML = `<strong>Patch applied cleanly (${changeSummary.length} change${changeSummary.length === 1 ? "" : "s"}).</strong> Ready to download <code>${escapeHtml(outFileName.value)}</code> and upload to Wispbyte.`;
-    } else if (targetStatus === "already_set") {
-      statusBanner.className = "status-banner status-info";
-      statusBanner.innerHTML = `<strong>Already patched!</strong> <code>guildInviteNickSyncLocks</code> is already a <code>Set</code> — no changes needed.`;
-    } else {
-      statusBanner.className = "status-banner status-warn";
-      statusBanner.innerHTML = `<strong>No changes made.</strong> Check the Full-File Audit Log below for details.`;
-    }
-
-    // 6. Diff preview
-    const hunks = buildLineDiffHunks(origLines, nextLines, 2);
-    if (!hunks.length) {
-      diffContainer.innerHTML = `<div class="diff-hdr">No line differences</div><div class="diff-line diff-ctx"><span class="ln">—</span><span>Source and output are identical.</span></div>`;
-    } else {
-      let html = "";
-      const plainDiff = [`Patch Report — ${sourceName} -> ${outFileName.value}`, `Marker: ${MARKER}`, ""];
-      hunks.forEach((h) => {
-        html += `<div class="diff-hdr">@@ Lines ${h.start + 1}–${h.end + 1} @@</div>`;
-        plainDiff.push(`@@ Lines ${h.start + 1}-${h.end + 1} @@`);
-        for (let i = h.start; i <= h.end; i++) {
-          const o = origLines[i];
-          const n = nextLines[i];
-          if (o === n) {
-            html += `<div class="diff-line diff-ctx"><span class="ln">${i + 1}</span><span>  ${escapeHtml(o ?? "")}</span></div>`;
-            plainDiff.push(`  ${i + 1}: ${o ?? ""}`);
-          } else {
-            if (o !== undefined) {
-              html += `<div class="diff-line diff-del"><span class="ln">${i + 1}</span><span>- ${escapeHtml(o)}</span></div>`;
-              plainDiff.push(`- ${i + 1}: ${o}`);
-            }
-            if (n !== undefined) {
-              html += `<div class="diff-line diff-add"><span class="ln">${i + 1}</span><span>+ ${escapeHtml(n)}</span></div>`;
-              plainDiff.push(`+ ${i + 1}: ${n}`);
-            }
-          }
-        }
-        plainDiff.push("");
-      });
-      diffContainer.innerHTML = html;
-      reportText = [
-        ...plainDiff,
-        "Changes Summary:",
-        ...changeSummary.map((c) => "  * " + c),
-        "",
-        `Syntax Check: ${syn.label} — ${syn.detail}`,
-        `Total Map/Set declarations audited: ${collections.length}`
-      ].join("\n");
-    }
-    if (!reportText) {
-      reportText = `Patch Report — ${sourceName}\nChanges: 0\nStatus: ${targetStatus}\nSyntax Check: ${syn.label} — ${syn.detail}\n`;
-    }
-
-    auditList.innerHTML = auditLogs.map((item) => `<li>${item}</li>`).join("");
-
-    const canExport = syn.ok !== false && patchedCode.length > 0;
-    downloadBtn.disabled = !canExport;
-    copyBtn.disabled = !canExport;
-    diffDownloadBtn.disabled = !reportText;
-  }
-
-  function downloadText(content, filename, mime = "text/javascript;charset=utf-8") {
-    const blob = new Blob([content], { type: mime });
+    const blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = 'index 27.js';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    URL.revokeObjectURL(url);
+    log('🎉 Downloaded index 27.js! Upload it to your host and restart the bot.', 'info');
+  } catch (err) {
+    log('❌ Patch failed: ' + err.message, 'err');
   }
-
-  // Wire UI events
-  dropzone.addEventListener("click", () => fileInput.click());
-  dropzone.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
-  });
-  ["dragenter", "dragover"].forEach((evt) => {
-    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
-  });
-  ["dragleave", "drop"].forEach((evt) => {
-    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); });
-  });
-  dropzone.addEventListener("drop", (e) => {
-    const file = e.dataTransfer?.files?.[0];
-    if (!file) return;
-    file.text().then((txt) => setLoadedSource(txt, file.name));
-  });
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    file.text().then((txt) => setLoadedSource(txt, file.name));
-    fileInput.value = "";
-  });
-
-  $("togglePasteBtn").addEventListener("click", () => pasteAreaWrap.classList.toggle("hidden"));
-  $("applyPasteBtn").addEventListener("click", () => {
-    if (pasteInput.value.trim()) setLoadedSource(pasteInput.value, "index 25-patched-nickfix.js");
-  });
-  $("loadDemoBtn").addEventListener("click", () => {
-    const sample = [
-      "const guildInviteCache = new Map();",
-      "const guildInviteNickSyncLocks = new Map();",
-      "",
-      "async function syncAllInviterNicknames(guild, gData, mode = 'sync') {",
-      "    if (guildInviteNickSyncLocks.has(guild.id)) return { skipped: true };",
-      "    guildInviteNickSyncLocks.add(guild.id);",
-      "    try {",
-      "        return { ok: true, mode };",
-      "    } finally {",
-      "        guildInviteNickSyncLocks.delete(guild.id);",
-      "    }",
-      "}",
-      ""
-    ].join("\n");
-    pasteAreaWrap.classList.remove("hidden");
-    pasteInput.value = sample;
-    setLoadedSource(sample, "demo-nickfix-snippet.js");
-  });
-
-  ["optPrimary", "optAutoOther", "optTag", "optSyntax"].forEach((id) => {
-    $(id).addEventListener("change", () => { if (sourceCode.trim()) runPatch(); });
-  });
-
-  patchBtn.addEventListener("click", runPatch);
-  downloadBtn.addEventListener("click", () => downloadText(patchedCode, (outFileName.value || "index-patched.js").trim()));
-  diffDownloadBtn.addEventListener("click", () => downloadText(reportText, (outFileName.value || "index-patched").replace(/\.[^.]+$/, "") + "-report.txt", "text/plain;charset=utf-8"));
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(patchedCode);
-      const old = copyBtn.textContent;
-      copyBtn.textContent = "✅ Copied!";
-      setTimeout(() => { copyBtn.textContent = old; }, 1400);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = patchedCode;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
-  });
-})();
+});
 </script>
 </body>
 </html>
