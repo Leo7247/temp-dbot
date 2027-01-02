@@ -1,1732 +1,260 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot v28 Mega Upgrader — Wispbyte Edition</title>
-<style>
-  :root {
-    --bg: #070b14;
-    --card: #0f172a;
-    --card2: #111c33;
-    --border: #1e293b;
-    --accent: #00d4ff;
-    --accent2: #38bdf8;
-    --green: #22c55e;
-    --amber: #f59e0b;
-    --red: #ef4444;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 28px 16px 60px;
-    background: radial-gradient(circle at top right, #0b2538 0%, var(--bg) 52%);
-    color: var(--text);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.5;
-  }
-  .wrap { max-width: 960px; margin: 0 auto; }
-  .hero {
-    background: linear-gradient(135deg, rgba(0,212,255,.14), rgba(56,189,248,.05));
-    border: 1px solid rgba(0,212,255,.32);
-    border-radius: 18px;
-    padding: 24px 28px;
-    margin-bottom: 20px;
-  }
-  .hero h1 { margin: 0 0 6px; font-size: 26px; color: #fff; letter-spacing: -.3px; }
-  .hero p { margin: 0; color: var(--muted); font-size: 14px; }
-  .badge {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    background: rgba(0,212,255,.16); color: var(--accent);
-    font-size: 12px; font-weight: 700; margin-bottom: 10px;
-  }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 20px;
-  }
-  .card h2 { margin: 0 0 12px; font-size: 16px; color: #fff; }
-  .dropzone {
-    border: 2px dashed rgba(0,212,255,.45);
-    background: rgba(0,212,255,.04);
-    border-radius: 14px; padding: 30px 18px; text-align: center;
-    cursor: pointer; transition: .18s ease;
-  }
-  .dropzone:hover, .dropzone.drag { background: rgba(0,212,255,.11); border-color: var(--accent); }
-  .dropzone strong { display: block; font-size: 16px; color: #fff; margin-bottom: 4px; }
-  .dropzone span { font-size: 13px; color: var(--muted); }
-  input[type="file"] { display: none; }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-  .field input[type="number"], .field input[type="text"] {
-    width: 100%; padding: 9px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: #091020; color: #fff; font-size: 14px;
-  }
-  .check {
-    display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px;
-    font-size: 13.5px; cursor: pointer;
-  }
-  .check input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
-  .check small { display: block; color: var(--muted); font-size: 12px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-  button {
-    border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 700;
-    font-size: 14px; cursor: pointer; transition: .15s ease;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #06101c;
-  }
-  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-secondary { background: #1e293b; color: #e2e8f0; }
-  .log {
-    margin-top: 16px; background: #050811; border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12.5px; max-height: 320px; overflow: auto; white-space: pre-wrap;
-  }
-  .ok { color: var(--green); }
-  .warn { color: var(--amber); }
-  .err { color: var(--red); }
-  .info { color: var(--accent2); }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parley Bot v28.1 Syntax Fixer</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121933;
+      --border: #243056;
+      --accent: #00d4ff;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #fff;
+    }
+    .sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .drop {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .drop.over {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, 0.08);
+    }
+    .drop strong { color: var(--accent); }
+    input[type="file"] { display: none; }
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #06101f;
+      transition: opacity 0.2s;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .log {
+      margin-top: 18px;
+      background: #080c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .info { color: var(--accent); }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hero">
-    <div class="badge">PARLEY BOT v28 • WISPBYTE 562MB RAM / 35% CPU EDITION</div>
-    <h1>🚀 Parley Bot Single-File HTML Upgrader</h1>
-    <p>Upload your current <code>index.js</code> to safely upgrade Bot DM (all servers + attribution), Full Modmail Workflow, DM-only Commands, Easy Custom Buttons Wizard, and Ultra-Low RAM/CPU Eco Music.</p>
-  </div>
+  <div class="wrap">
+    <h1>Parley Bot v28.1 — Syntax Fixer</h1>
+    <p class="sub">Fixes all unescaped backtick template-literal errors in <code>PARLEY_V28_UPGRADE_ENGINE</code> and validates JS syntax before export.</p>
 
-  <div class="grid">
-    <div class="card">
-      <h2>1. Upload Your Current <code>index.js</code></h2>
-      <div class="dropzone" id="dropzone">
-        <strong>📄 Drop <code>index.js</code> here or click to browse</strong>
-        <span id="fileMeta">No file loaded yet</span>
-      </div>
-      <input type="file" id="fileInput" accept=".js,text/javascript,application/javascript" />
+    <label class="drop" id="dropZone">
+      <input type="file" id="fileInput" accept=".js" />
+      <div><strong>Click to select</strong> or drag &amp; drop your <code>index.js</code> here</div>
+    </label>
 
-      <div class="actions">
-        <button class="btn-primary" id="upgradeBtn" disabled>⚡ Upgrade &amp; Download index.js</button>
-        <button class="btn-secondary" id="dryRunBtn" disabled>🔍 Verify Patch Anchors</button>
-      </div>
+    <div class="actions">
+      <button id="downloadBtn" disabled>Download Fixed index.js</button>
     </div>
 
-    <div class="card">
-      <h2>2. Upgrade Options</h2>
-      <label class="check">
-        <input type="checkbox" id="optBotDm" checked />
-        <div><strong>All-Server /botdm + Attribution Footer</strong><small>Works on all servers for admins/staff with small bottom footer: "Date &amp; Time", Sent By Parley Bot On "Server Name" ("Server ID").</small></div>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="optModmail" checked />
-        <div><strong>Modmail System + DM Command Isolation</strong><small>DM prompt ("Do you need to create a modmail?"), server picker (joined/left/kicked/banned), 30m cooldown, staff block/reply, /modmailsetup, /modmail, /help, /dmstatus.</small></div>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="optButtons" checked />
-        <div><strong>Easy Custom Buttons (/custombutton quick, manage, panelbuilder)</strong><small>1-step preset creator, dropdown manager (no IDs to memorize), multi-select panel builder &amp; v27_cb routing fix.</small></div>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="optEcoMusic" checked />
-        <div><strong>Wispbyte Eco-Mode Music (562MB RAM / 35% CPU)</strong><small>32KB stream buffers, skips JS volume transform at 100%, 30s empty-VC disconnect, concurrency cap, 460MB RSS cache watchdog.</small></div>
-      </label>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-        <div class="field">
-          <label>Default Modmail Cooldown (minutes)</label>
-          <input type="number" id="cfgCooldownMin" value="30" min="1" max="1440" />
-        </div>
-        <div class="field">
-          <label>Max Concurrent Music Streams</label>
-          <input type="number" id="cfgMaxStreams" value="2" min="1" max="10" />
-        </div>
-        <div class="field">
-          <label>Wispbyte RAM Watchdog (MB)</label>
-          <input type="number" id="cfgRamCapMb" value="460" min="256" max="2048" />
-        </div>
-        <div class="field">
-          <label>Empty VC Auto-Leave (seconds)</label>
-          <input type="number" id="cfgEmptySec" value="30" min="10" max="300" />
-        </div>
-      </div>
-    </div>
+    <div class="log" id="logBox">Waiting for index.js...</div>
   </div>
 
-  <div class="card">
-    <h2>3. Upgrade Log &amp; Verification Report</h2>
-    <div class="log" id="logBox"><span class="info">Ready. Upload your index.js to begin.</span></div>
-  </div>
-</div>
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const logBox = document.getElementById('logBox');
 
-<script>
-(() => {
-  const dropzone = document.getElementById('dropzone');
-  const fileInput = document.getElementById('fileInput');
-  const fileMeta = document.getElementById('fileMeta');
-  const upgradeBtn = document.getElementById('upgradeBtn');
-  const dryRunBtn = document.getElementById('dryRunBtn');
-  const logBox = document.getElementById('logBox');
+    let fixedCode = '';
+    let outputName = 'index.js';
 
-  let originalSource = '';
-  let originalFilename = 'index.js';
-
-  function clearLog() { logBox.innerHTML = ''; }
-  function log(msg, cls = '') {
-    const line = document.createElement('div');
-    if (cls) line.className = cls;
-    line.textContent = msg;
-    logBox.appendChild(line);
-    logBox.scrollTop = logBox.scrollHeight;
-  }
-
-  function loadFile(file) {
-    if (!file) return;
-    originalFilename = file.name || 'index.js';
-    const reader = new FileReader();
-    reader.onload = () => {
-      originalSource = String(reader.result || '');
-      const lines = originalSource.split(/\r?\n/).length;
-      fileMeta.textContent = `Loaded ${originalFilename} — ${(originalSource.length / 1024).toFixed(1)} KB (${lines.toLocaleString()} lines)`;
-      upgradeBtn.disabled = false;
-      dryRunBtn.disabled = false;
-      clearLog();
-      log(`✅ Loaded ${originalFilename} (${lines.toLocaleString()} lines). Click "Verify Patch Anchors" or "Upgrade & Download index.js".`, 'ok');
-    };
-    reader.readAsText(file, 'utf-8');
-  }
-
-  dropzone.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
-  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
-  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
-  dropzone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropzone.classList.remove('drag');
-    loadFile(e.dataTransfer.files[0]);
-  });
-
-  function stripMarkerBlock(src, startMarker, endMarker) {
-    const sIdx = src.indexOf(startMarker);
-    if (sIdx === -1) return src;
-    const eIdx = src.indexOf(endMarker, sIdx);
-    if (eIdx === -1) return src;
-    return src.slice(0, sIdx) + src.slice(eIdx + endMarker.length);
-  }
-
-  function buildV28EngineCode(cfg) {
-    return `
-// === PARLEY_V28_UPGRADE_ENGINE_START ===
-// Parley Bot v28 Engine: All-Server BotDM Attribution, Full Modmail + DM Isolation, Easy Custom Buttons, Wispbyte Eco Music
-const PARLEY_V28_CONFIG = {
-  defaultModmailCooldownMs: ${cfg.cooldownMin * 60 * 1000},
-  maxConcurrentMusicStreams: ${cfg.maxStreams},
-  ramWatchdogMb: ${cfg.ramCapMb},
-  emptyVcLeaveMs: ${cfg.emptySec * 1000},
-  pausedStopMs: 5 * 60 * 1000,
-  dmAllowedCommands: new Set(['modmail', 'help', 'dmstatus'])
-};
-
-// Runtime state maps (auto-pruned for Wispbyte 562MB RAM safety)
-const v28ModmailDrafts = new Map(); // userId -> { step, guildId, guildName, status, content, attachments, startedAt }
-const v28PanelBuilderState = new Map(); // userId -> { guildId, buttonIds, channelId, title, description, color }
-
-function v28FormatDateTime(guildId = null) {
-  let tz = 'UTC';
-  try {
-    const g = guildId && db?.guilds?.[guildId];
-    if (g?.serverStatus?.timezone) tz = g.serverStatus.timezone;
-  } catch {}
-  try {
-    return new Date().toLocaleString('en-US', {
-      timeZone: tz,
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-      timeZoneName: 'short'
-    });
-  } catch {
-    return new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-  }
-}
-
-function v28BuildBotDmAttribution(guild) {
-  const dt = v28FormatDateTime(guild?.id);
-  const gName = guild?.name || 'Unknown Server';
-  const gId = guild?.id || '0';
-  return \`"\${dt}", Sent By Parley Bot On "\${gName}" ("\${gId}")\`;
-}
-
-function v28EnsureGlobalModmail() {
-  if (!db.modmailUserHistory || typeof db.modmailUserHistory !== 'object') db.modmailUserHistory = {};
-  if (!db.modmailCooldowns || typeof db.modmailCooldowns !== 'object') db.modmailCooldowns = {};
-  return db;
-}
-
-function v28EnsureGuildModmail(guildId) {
-  const g = ensureGuild(guildId);
-  let dirty = false;
-  if (!g.modmail || typeof g.modmail !== 'object') {
-    g.modmail = {
-      enabled: false,
-      channelId: null,
-      pingRoleId: null,
-      cooldownMs: PARLEY_V28_CONFIG.defaultModmailCooldownMs,
-      promptText: 'Type your message clearly for our staff team. Include any relevant details or screenshots.',
-      blockedUsers: {},
-      counter: 0,
-      logs: []
-    };
-    dirty = true;
-  }
-  if (!g.modmail.blockedUsers || typeof g.modmail.blockedUsers !== 'object') { g.modmail.blockedUsers = {}; dirty = true; }
-  if (!Array.isArray(g.modmail.logs)) { g.modmail.logs = []; dirty = true; }
-  if (!Number.isFinite(Number(g.modmail.cooldownMs)) || g.modmail.cooldownMs < 60000) {
-    g.modmail.cooldownMs = PARLEY_V28_CONFIG.defaultModmailCooldownMs;
-    dirty = true;
-  }
-  if (dirty) saveDB(db);
-  return g.modmail;
-}
-
-function recordV28UserGuildStatus(userId, guild, status) {
-  if (!userId || !guild || !guild.id) return;
-  v28EnsureGlobalModmail();
-  if (!db.modmailUserHistory[userId] || typeof db.modmailUserHistory[userId] !== 'object') {
-    db.modmailUserHistory[userId] = {};
-  }
-  const prev = db.modmailUserHistory[userId][guild.id];
-  if (prev && prev.status === status && prev.guildName === guild.name && Date.now() - (prev.updatedAt || 0) < 3600000) {
-    return;
-  }
-  db.modmailUserHistory[userId][guild.id] = {
-    guildId: guild.id,
-    guildName: guild.name,
-    status,
-    updatedAt: Date.now()
-  };
-  saveDB(db);
-}
-
-function v28StatusBadge(status) {
-  if (status === 'banned') return { emoji: '🔨', label: 'Banned' };
-  if (status === 'kicked') return { emoji: '👢', label: 'Kicked' };
-  if (status === 'left') return { emoji: '🚪', label: 'Left Server' };
-  return { emoji: '🟢', label: 'Member' };
-}
-
-async function v28GetEligibleModmailServers(userId) {
-  v28EnsureGlobalModmail();
-  const hist = db.modmailUserHistory[userId] || {};
-  const list = [];
-  const seen = new Set();
-
-  for (const guild of client.guilds.cache.values()) {
-    const mm = v28EnsureGuildModmail(guild.id);
-    if (!mm.enabled || !mm.channelId) continue;
-
-    let relation = null;
-    if (guild.members.cache.has(userId)) {
-      relation = 'member';
-      recordV28UserGuildStatus(userId, guild, 'member');
-    } else if (hist[guild.id]?.status) {
-      relation = hist[guild.id].status;
-    } else {
-      // Lightweight live check (member or ban) only for servers that actually enabled modmail
-      const fetchedMember = await guild.members.fetch(userId).catch(() => null);
-      if (fetchedMember) {
-        relation = 'member';
-        recordV28UserGuildStatus(userId, guild, 'member');
-      } else {
-        const banInfo = await guild.bans.fetch(userId).catch(() => null);
-        if (banInfo) {
-          relation = 'banned';
-          recordV28UserGuildStatus(userId, guild, 'banned');
-        }
-      }
+    function log(msg, cls = '') {
+      const line = document.createElement('div');
+      if (cls) line.className = cls;
+      line.textContent = msg;
+      logBox.appendChild(line);
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
-    if (relation && !seen.has(guild.id)) {
-      seen.add(guild.id);
-      const isBlocked = Boolean(mm.blockedUsers?.[userId]);
-      const cdKey = \`\${userId}:\${guild.id}\`;
-      const lastSent = Number(db.modmailCooldowns?.[cdKey] || 0);
-      const cdMs = mm.cooldownMs || PARLEY_V28_CONFIG.defaultModmailCooldownMs;
-      const remMs = Math.max(0, lastSent + cdMs - Date.now());
-      list.push({
-        guildId: guild.id,
-        guildName: guild.name,
-        status: relation,
-        isBlocked,
-        remMs,
-        cooldownMs: cdMs,
-        promptText: mm.promptText
-      });
+    function clearLog() {
+      logBox.innerHTML = '';
     }
-  }
-  return list.slice(0, 25);
-}
 
-function v28BuildDmWelcomePayload() {
-  const embed = new EmbedBuilder()
-    .setColor(0x00D4FF)
-    .setTitle('📩 Do you need to create a modmail?')
-    .setDescription([
-      '**What is Modmail?**',
-      'Modmail lets you send a private message directly to a server\\'s staff team through Parley Bot — great for support questions, reports, or ban/kick appeals.',
-      '',
-      '**How to use it:**',
-      '1. Click **📩 Create Modmail** below (or run \`/modmail\`).',
-      '2. Choose the server you want to contact (servers you joined, left, were kicked from, or were banned from).',
-      '3. Type your message, review the preview, and click **✅ Confirm & Send**.',
-      '',
-      '⏳ *Modmail has a **30-minute cooldown** per server. Server staff can also turn off modmail for a user if needed.*'
-    ].join('\\n'))
-    .setFooter({ text: 'Parley Bot Direct Messages • Use /help for DM commands' })
-    .setTimestamp();
+    const BT = String.fromCharCode(96);
 
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('v28_mm_start').setLabel('📩 Create Modmail').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('v28_mm_dmhelp').setLabel('❓ How to Use Bot DM').setStyle(ButtonStyle.Secondary)
-  );
-  return { embeds: [embed], components: [row] };
-}
-
-function v28BuildDmHelpPayload() {
-  const embed = new EmbedBuilder()
-    .setColor(0x38BDF8)
-    .setTitle('📖 Parley Bot — Direct Message (DM) Guide')
-    .setDescription([
-      'Server slash commands are disabled inside Direct Messages. Here are the **DM Commands** you can use here:',
-      '',
-      '• \`/modmail\` — Open the server selection menu to send a Modmail to a server\\'s staff team.',
-      '• \`/help\` — Show this Bot DM usage guide.',
-      '• \`/dmstatus\` — View your tracked servers, active cooldowns, and Modmail access status.',
-      '',
-      '**Modmail Workflow:**',
-      '1️⃣ Message anything or run \`/modmail\` -> click **Create Modmail**.',
-      '2️⃣ Pick a server where Modmail is enabled (shows your status: Member / Left / Kicked / Banned).',
-      '3️⃣ Type your message (text + optional attachments/links).',
-      '4️⃣ Confirm and send -> receive a delivery receipt right here in DM!'
-    ].join('\\n'))
-    .setFooter({ text: 'Parley Bot DM Assistant' })
-    .setTimestamp();
-
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('v28_mm_start').setLabel('📩 Create Modmail').setStyle(ButtonStyle.Primary)
-  );
-  return { embeds: [embed], components: [row] };
-}
-
-async function v28BuildServerSelectPayload(userId) {
-  const servers = await v28GetEligibleModmailServers(userId);
-  if (!servers.length) {
-    return {
-      embeds: [
-        new EmbedBuilder()
-          .setColor(0xF59E0B)
-          .setTitle('📭 No Modmail-Enabled Servers Found')
-          .setDescription(
-            'None of the servers you have joined, left, been kicked from, or been banned from currently have **Parley Modmail** enabled.\\n\\n' +
-            '*Server admins can enable it anytime using \`/modmailsetup enable\`.*'
-          )
-          .setTimestamp()
+    // Exact broken -> fixed pairs from PARLEY_V28_UPGRADE_ENGINE
+    const PATCHES = [
+      [
+        '`**Target Server:** ${draft.guildName} (`${draft.guildId}`)\\n` +',
+        '`**Target Server:** ${draft.guildName} (\\`${draft.guildId}\\`)\\n` +'
       ],
-      components: [
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('v28_mm_start').setLabel('🔄 Refresh Server List').setStyle(ButtonStyle.Secondary)
-        )
+      [
+        '`• **${b.label}** (`${b.id}`) — ${(b.functions || []).length} action(s) • ${b.totalClicks || 0} clicks`',
+        '`• **${b.label}** (\\`${b.id}\\`) — ${(b.functions || []).length} action(s) • ${b.totalClicks || 0} clicks`'
+      ],
+      [
+        '`To send a private Modmail to **${interaction.guild.name}** staff, **Direct Message (DM) me** directly and type anything or run `/modmail` inside our DM!\\n\\n` +',
+        '`To send a private Modmail to **${interaction.guild.name}** staff, **Direct Message (DM) me** directly and type anything or run \\`/modmail\\` inside our DM!\\n\\n` +'
+      ],
+      [
+        '`🚫 Turned off Modmail for <@${uid}> (`${uid}`). Reason: *${reason}*`',
+        '`🚫 Turned off Modmail for <@${uid}> (\\`${uid}\\`). Reason: *${reason}*`'
+      ],
+      [
+        '`✅ Re-enabled Modmail for <@${uid}> (`${uid}`).`',
+        '`✅ Re-enabled Modmail for <@${uid}> (\\`${uid}\\`).`'
+      ],
+      [
+        '`• <@${uid}> (`${uid}`) — ${info.reason || \'Blocked\'}`',
+        '`• <@${uid}> (\\`${uid}\\`) — ${info.reason || \'Blocked\'}`'
+      ],
+      [
+        '`✅ Quick Button **${label}** (`${id}`) created${publishNow ? ` & published in <#${ch.id}>` : \'\'}! Use the button below to tweak anything anytime.`',
+        '`✅ Quick Button **${label}** (\\`${id}\\`) created${publishNow ? ` & published in <#${ch.id}>` : \'\'}! Use the button below to tweak anything anytime.`'
+      ],
+      [
+        '`⚡ Quick Actions for **${btn.label}** (`${btn.id}`):`',
+        '`⚡ Quick Actions for **${btn.label}** (\\`${btn.id}\\`):`'
+      ],
+      [
+        '`📋 Cloned as **${copy.label}** (`${newId}`)!`',
+        '`📋 Cloned as **${copy.label}** (\\`${newId}\\`)!`'
+      ],
+      [
+        '`<@${uid}> (`${uid}`)`',
+        '`<@${uid}> (\\`${uid}\\`)`'
+      ],
+      [
+        '`• **Modmail ID:** `#${mmId}`\\n` +',
+        '`• **Modmail ID:** \\`#${mmId}\\`\\n` +'
+      ],
+      [
+        '`✅ Re-enabled Modmail for <@${targetUid}> (`${targetUid}`).`',
+        '`✅ Re-enabled Modmail for <@${targetUid}> (\\`${targetUid}\\`).`'
+      ],
+      [
+        '`🚫 Turned off Modmail for <@${targetUid}> (`${targetUid}`). Click again or use `/modmailsetup unblock` to re-enable.`',
+        '`🚫 Turned off Modmail for <@${targetUid}> (\\`${targetUid}\\`). Click again or use \\`/modmailsetup unblock\\` to re-enable.`'
       ]
-    };
-  }
+    ];
 
-  const lines = servers.map(s => {
-    const b = v28StatusBadge(s.status);
-    const note = s.isBlocked
-      ? ' — 🚫 *Modmail Disabled for You*'
-      : (s.remMs > 0 ? \` — ⏳ *Cooldown (\${Math.ceil(s.remMs / 60000)}m left)*\` : ' — ✅ *Ready*');
-    return \`• **\${s.guildName}** (\${b.emoji} \${b.label})\${note}\`;
-  });
+    function processFile(file) {
+      if (!file) return;
+      outputName = file.name || 'index.js';
+      clearLog();
+      log(`Loaded: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`, 'info');
 
-  const embed = new EmbedBuilder()
-    .setColor(0x00D4FF)
-    .setTitle('📬 Select a Server to Modmail')
-    .setDescription(
-      'Choose which server you want to contact from the menu below:\\n\\n' +
-      lines.join('\\n').slice(0, 3800)
-    )
-    .setFooter({ text: \`Showing \${servers.length} eligible server(s) • 30-minute cooldown applies\` })
-    .setTimestamp();
+      const reader = new FileReader();
+      reader.onload = () => {
+        let code = String(reader.result || '');
+        let applied = 0;
 
-  const select = new StringSelectMenuBuilder()
-    .setCustomId('v28_mm_pickserver')
-    .setPlaceholder('Choose a server to send Modmail to...')
-    .addOptions(
-      servers.map(s => {
-        const b = v28StatusBadge(s.status);
-        const desc = s.isBlocked
-          ? 'Modmail turned off for you on this server'
-          : (s.remMs > 0 ? \`Cooldown active (\${Math.ceil(s.remMs / 60000)}m left)\` : \`Status: \${b.label} • Click to compose\`);
-        return new StringSelectMenuOptionBuilder()
-          .setLabel(s.guildName.slice(0, 100))
-          .setValue(s.guildId)
-          .setDescription(desc.slice(0, 100))
-          .setEmoji(b.emoji);
-      })
-    );
-
-  const btnRow = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('v28_mm_start').setLabel('🔄 Refresh').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId('v28_mm_cancel').setLabel('❌ Cancel').setStyle(ButtonStyle.Danger)
-  );
-
-  return {
-    embeds: [embed],
-    components: [new ActionRowBuilder().addComponents(select), btnRow]
-  };
-}
-
-function v28BuildComposePromptPayload(draft) {
-  const b = v28StatusBadge(draft.status);
-  const embed = new EmbedBuilder()
-    .setColor(0x38BDF8)
-    .setTitle(\`✍️ Compose Modmail — \${draft.guildName}\`)
-    .setDescription([
-      \`You selected **\${draft.guildName}** (\${b.emoji} \${b.label}).\`,
-      '',
-      \`**Instructions:** \${draft.promptText || 'Type what you want to tell the server staff right here in this DM.'}\`,
-      '',
-      '➡️ **Reply in this DM now** with your message (you may include images/attachments), or click **📝 Type in Popup** below.'
-    ].join('\\n'))
-    .setFooter({ text: 'Your message will NOT be sent until you confirm it in the next step.' })
-    .setTimestamp();
-
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(\`v28_mm_modal_\${draft.guildId}\`).setLabel('📝 Type in Popup').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('v28_mm_start').setLabel('↩️ Change Server').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId('v28_mm_cancel').setLabel('❌ Cancel').setStyle(ButtonStyle.Danger)
-  );
-  return { embeds: [embed], components: [row] };
-}
-
-function v28BuildConfirmPayload(draft) {
-  const b = v28StatusBadge(draft.status);
-  const attText = draft.attachments?.length
-    ? \`\\n\\n**Attachments (\${draft.attachments.length}):**\\n\${draft.attachments.map((u, i) => \`• [Attachment \${i + 1}](\${u})\`).join('\\n')}\`
-    : '';
-  const embed = new EmbedBuilder()
-    .setColor(0x22C55E)
-    .setTitle(\`📨 Confirm Modmail to \${draft.guildName}\`)
-    .setDescription(
-      \`**Target Server:** \${draft.guildName} (\`\${draft.guildId}\`)\\n\` +
-      \`**Your Status:** \${b.emoji} \${b.label}\\n\\n\` +
-      \`**Message Preview:**\\n\${(draft.content || '*(No text)*').slice(0, 3200)}\${attText}\`
-    )
-    .setFooter({ text: 'Click Confirm & Send to deliver this message to server staff.' })
-    .setTimestamp();
-
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('v28_mm_confirm').setLabel('✅ Confirm & Send').setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId('v28_mm_edit').setLabel('✏️ Edit Message').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId('v28_mm_cancel').setLabel('❌ Cancel').setStyle(ButtonStyle.Danger)
-  );
-  return { embeds: [embed], components: [row] };
-}
-
-async function handleParleyV28DirectMessage(message) {
-  if (!message || message.author?.bot || message.guild) return;
-  const uid = message.author.id;
-  const draft = v28ModmailDrafts.get(uid);
-
-  // Expire drafts older than 15 minutes
-  if (draft && Date.now() - draft.startedAt > 15 * 60 * 1000) {
-    v28ModmailDrafts.delete(uid);
-  }
-
-  const liveDraft = v28ModmailDrafts.get(uid);
-  if (liveDraft && liveDraft.step === 'awaiting_message') {
-    const text = (message.content || '').trim();
-    const attachments = [...message.attachments.values()].map(a => a.url).slice(0, 5);
-    if (!text && !attachments.length) {
-      await message.reply('⚠️ Please type a message or attach a file, or click **Cancel**.').catch(() => {});
-      return;
-    }
-    liveDraft.content = text.slice(0, 3500);
-    liveDraft.attachments = attachments;
-    liveDraft.step = 'awaiting_confirm';
-    liveDraft.startedAt = Date.now();
-    await message.reply(v28BuildConfirmPayload(liveDraft)).catch(() => {});
-    return;
-  }
-
-  // Default: ask user "Do you need to create a modmail?"
-  await message.reply(v28BuildDmWelcomePayload()).catch(() => {});
-}
-
-// --- EASY CUSTOM BUTTONS PRESETS & STUDIO HELPERS ---
-const V28_CB_PRESETS = {
-  role_toggle: { label: 'Role Toggle', functions: ['toggle_roles'], style: 'Primary', reply: '✅ Your role has been updated!' },
-  link: { label: 'External Link', functions: ['nav_link'], style: 'Link', reply: '🔗 Here is your link!' },
-  reward: { label: 'Daily XP & Coins Reward', functions: ['add_xp', 'add_coins'], style: 'Success', xp: 50, coins: 100, cooldown: 86400, reply: '🎁 Reward claimed!' },
-  ticket: { label: 'Open Support Ticket', functions: ['open_ticket'], style: 'Primary', reply: '🎫 Creating your support ticket...' },
-  dm_info: { label: 'Send DM Info', functions: ['dm_clicker'], style: 'Secondary', reply: '📩 Check your DMs!' },
-  custom_reply: { label: 'Rich Embed Reply', functions: ['custom_embed_reply'], style: 'Primary', reply: '✨ Thanks for clicking!' }
-};
-
-function v28BuildEasyButtonManagerPayload(guildId) {
-  const g = v27EnsureData(guildId);
-  const btns = Object.values(g.customButtons || {});
-  if (!btns.length) {
-    return {
-      embeds: [
-        new EmbedBuilder()
-          .setColor(0x00D4FF)
-          .setTitle('🎛️ Easy Custom Button Manager')
-          .setDescription('You have no custom buttons yet! Run \`/custombutton quick\` to create one in seconds.')
-      ],
-      components: []
-    };
-  }
-  const embed = new EmbedBuilder()
-    .setColor(0x00D4FF)
-    .setTitle(\`🎛️ Easy Custom Button Manager (\${btns.length} Buttons)\`)
-    .setDescription('Pick any button below to open its Visual Studio — no need to copy or remember Button IDs!')
-    .addFields({
-      name: 'Recent Buttons',
-      value: btns.slice(0, 12).map(b => \`• **\${b.label}** (\`\${b.id}\`) — \${(b.functions || []).length} action(s) • \${b.totalClicks || 0} clicks\`).join('\\n').slice(0, 1024)
-    });
-
-  const menu = new StringSelectMenuBuilder()
-    .setCustomId('v28_cb_pickmanage')
-    .setPlaceholder('Select a custom button to configure, publish, clone or delete...')
-    .addOptions(
-      btns.slice(0, 25).map(b =>
-        new StringSelectMenuOptionBuilder()
-          .setLabel((b.label || 'Button').slice(0, 100))
-          .setValue(b.id)
-          .setDescription(\`Style: \${b.style || 'Primary'} • Actions: \${(b.functions || []).length} • Clicks: \${b.totalClicks || 0}\`.slice(0, 100))
-      )
-    );
-  return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu)] };
-}
-
-function v28BuildPanelBuilderPayload(guildId, state) {
-  const g = v27EnsureData(guildId);
-  const btns = Object.values(g.customButtons || {});
-  const selectedLabels = (state.buttonIds || [])
-    .map(id => g.customButtons[id]?.label || id)
-    .map((lbl, i) => \`\${i + 1}. **\${lbl}**\`);
-
-  const embed = new EmbedBuilder()
-    .setColor(v27ResolveColor(state.color || '#00D4FF'))
-    .setTitle('🧩 Interactive Multi-Button Panel Builder')
-    .setDescription([
-      \`**Title:** \${state.title || 'Custom Button Panel'}\`,
-      \`**Description:** \${state.description || 'Click a button below!'}\`,
-      \`**Target Channel:** \${state.channelId ? \`<#\${state.channelId}>\` : 'Current Channel'}\`,
-      '',
-      \`**Selected Buttons (\${selectedLabels.length}/25):**\`,
-      selectedLabels.length ? selectedLabels.join('\\n').slice(0, 900) : '*Select 1–25 buttons from the dropdown below.*'
-    ].join('\\n'));
-
-  const rows = [];
-  if (btns.length) {
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId('v28_pb_buttons')
-          .setPlaceholder('Select 1 to 25 buttons to include in this panel...')
-          .setMinValues(1)
-          .setMaxValues(Math.min(25, btns.length))
-          .addOptions(
-            btns.slice(0, 25).map(b =>
-              new StringSelectMenuOptionBuilder()
-                .setLabel((b.label || 'Button').slice(0, 100))
-                .setValue(b.id)
-                .setDescription(\`\${b.style || 'Primary'} • \${(b.functions || []).length} fn(s)\`)
-                .setDefault((state.buttonIds || []).includes(b.id))
-            )
-          )
-      )
-    );
-  }
-  rows.push(
-    new ActionRowBuilder().addComponents(
-      new ChannelSelectMenuBuilder()
-        .setCustomId('v28_pb_channel')
-        .setPlaceholder('Choose target channel (optional, defaults to here)')
-        .setMinValues(1)
-        .setMaxValues(1)
-    )
-  );
-  rows.push(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('v28_pb_edit').setLabel('📝 Edit Title / Desc / Color').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId('v28_pb_post').setLabel('🚀 Post Panel Live').setStyle(ButtonStyle.Success).setDisabled(!state.buttonIds?.length)
-    )
-  );
-  return { embeds: [embed], components: rows };
-}
-
-// --- WISPBYTE 562MB RAM / 35% CPU WATCHDOG ---
-setInterval(() => {
-  const now = Date.now();
-  // Prune expired modmail drafts & panel builder states
-  for (const [k, v] of v28ModmailDrafts) { if (now - (v.startedAt || 0) > 15 * 60 * 1000) v28ModmailDrafts.delete(k); }
-  for (const [k, v] of v28PanelBuilderState) { if (now - (v.updatedAt || 0) > 20 * 60 * 1000) v28PanelBuilderState.delete(k); }
-  // Auto-stop music streams paused for > 5 minutes to save Wispbyte RAM & CPU
-  if (typeof guildMusicSessions !== 'undefined') {
-    for (const [gid, sess] of guildMusicSessions.entries()) {
-      if (sess.paused && sess.pausedAt && now - sess.pausedAt > PARLEY_V28_CONFIG.pausedStopMs) {
-        stopGuildMusic(gid, sess);
-      }
-    }
-  }
-  // Memory watchdog for 562MB Wispbyte container
-  const rssMb = process.memoryUsage().rss / 1024 / 1024;
-  if (rssMb >= PARLEY_V28_CONFIG.ramWatchdogMb) {
-    console.warn(\`[WISPBYTE-ECO] High RAM (\${rssMb.toFixed(1)} MB / 562 MB) — trimming caches!\`);
-    try { snipes?.clear?.(); } catch {}
-    try { editSnipes?.clear?.(); } catch {}
-    try { parleyConversations?.clear?.(); } catch {}
-    try { guildRecentMessages?.clear?.(); } catch {}
-  }
-}, 60 * 1000).unref?.();
-
-// --- MASTER V28 INTERACTION ROUTER ---
-async function handleParleyV28Interaction(interaction) {
-  try {
-    // 1. STRICT DM vs SERVER COMMAND GUARD
-    if (!interaction.guild && interaction.isChatInputCommand()) {
-      const cmd = interaction.commandName;
-      if (!PARLEY_V28_CONFIG.dmAllowedCommands.has(cmd)) {
-        await interaction.reply({
-          content: '⛔ **Server commands cannot be used in Bot DMs.**\\nUse \`/modmail\` to contact a server\\'s staff or \`/help\` to see available DM commands.'
-        });
-        return true;
-      }
-      if (cmd === 'help') {
-        await interaction.reply(v28BuildDmHelpPayload());
-        return true;
-      }
-      if (cmd === 'modmail') {
-        await interaction.deferReply();
-        const payload = await v28BuildServerSelectPayload(interaction.user.id);
-        await interaction.editReply(payload);
-        return true;
-      }
-      if (cmd === 'dmstatus') {
-        await interaction.deferReply();
-        const servers = await v28GetEligibleModmailServers(interaction.user.id);
-        const lines = servers.map(s => {
-          const b = v28StatusBadge(s.status);
-          const st = s.isBlocked ? '🚫 Turned Off by Staff' : (s.remMs > 0 ? \`⏳ Cooldown (\${Math.ceil(s.remMs / 60000)}m)\` : '✅ Available');
-          return \`• **\${s.guildName}** — \${b.emoji} \${b.label} | \${st}\`;
-        });
-        const embed = new EmbedBuilder()
-          .setColor(0x00D4FF)
-          .setTitle('📊 Your Bot DM & Modmail Status')
-          .setDescription(lines.length ? lines.join('\\n').slice(0, 3900) : 'No Modmail-enabled servers linked to your account yet.')
-          .setTimestamp();
-        await interaction.editReply({ embeds: [embed] });
-        return true;
-      }
-      return true;
-    }
-
-    // 2. SERVER SLASH COMMANDS (/modmailsetup, /modmail in guild, /custombutton quick|manage|panelbuilder)
-    if (interaction.guild && interaction.isChatInputCommand()) {
-      recordV28UserGuildStatus(interaction.user.id, interaction.guild, 'member');
-      const cmd = interaction.commandName;
-
-      if (cmd === 'modmail') {
-        const mm = v28EnsureGuildModmail(interaction.guildId);
-        await interaction.reply({
-          embeds: [
-            new EmbedBuilder()
-              .setColor(0x00D4FF)
-              .setTitle('📩 How to Use Parley Modmail')
-              .setDescription(
-                \`To send a private Modmail to **\${interaction.guild.name}** staff, **Direct Message (DM) me** directly and type anything or run \`/modmail\` inside our DM!\\n\\n\` +
-                \`• **Server Modmail Status:** \${mm.enabled && mm.channelId ? '🟢 Enabled' : '🔴 Not Configured Yet'}\\n\` +
-                \`• **Cooldown:** \${Math.round((mm.cooldownMs || 1800000) / 60000)} minutes\`
-              )
-          ],
-          flags: MessageFlags.Ephemeral
-        });
-        return true;
-      }
-
-      if (cmd === 'dmstatus') {
-        await interaction.reply({
-          content: 'ℹ️ Run \`/dmstatus\` inside my Direct Messages (DM) to check your Modmail status across servers.',
-          flags: MessageFlags.Ephemeral
-        });
-        return true;
-      }
-
-      if (cmd === 'modmailsetup') {
-        if (!hasPerm(interaction.member, PERM_ADMIN, PERM_MANAGE_GUILD, PERM_MOD_MEMBERS)) {
-          return denyMissingPerm(interaction, 'Administrator / Manage Server / Moderate Members'), true;
-        }
-        const mm = v28EnsureGuildModmail(interaction.guildId);
-        const sub = interaction.options.getSubcommand();
-
-        if (sub === 'enable') {
-          const ch = interaction.options.getChannel('channel', true);
-          const pingRole = interaction.options.getRole('ping_role');
-          const cdMin = interaction.options.getInteger('cooldown_minutes');
-          const promptTxt = interaction.options.getString('instructions');
-          mm.enabled = true;
-          mm.channelId = ch.id;
-          if (pingRole) mm.pingRoleId = pingRole.id;
-          if (cdMin) mm.cooldownMs = cdMin * 60 * 1000;
-          if (promptTxt) mm.promptText = promptTxt.slice(0, 600);
-          saveDB(db);
-          await interaction.reply({
-            embeds: [
-              new EmbedBuilder()
-                .setColor(0x22C55E)
-                .setTitle('✅ Server Modmail Enabled!')
-                .addFields(
-                  { name: 'Staff Channel', value: \`<#\${mm.channelId}>\`, inline: true },
-                  { name: 'Ping Role', value: mm.pingRoleId ? \`<@&\${mm.pingRoleId}>\` : 'None', inline: true },
-                  { name: 'Cooldown', value: \`\${Math.round(mm.cooldownMs / 60000)} min\`, inline: true },
-                  { name: 'User Instructions', value: mm.promptText || 'Default', inline: false }
-                )
-                .setTimestamp()
-            ],
-            flags: MessageFlags.Ephemeral
-          });
-          return true;
-        }
-
-        if (sub === 'disable') {
-          mm.enabled = false;
-          saveDB(db);
-          await interaction.reply({ content: '🔴 Modmail has been **disabled** for this server.', flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'block') {
-          const targetUser = interaction.options.getUser('user');
-          const rawId = (interaction.options.getString('user_id') || '').replace(/[^0-9]/g, '');
-          const uid = targetUser?.id || rawId;
-          if (!uid) {
-            await interaction.reply({ content: '❌ Please specify a \`user\` or \`user_id\`.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          const reason = interaction.options.getString('reason') || 'Modmail disabled by staff';
-          mm.blockedUsers[uid] = { by: interaction.user.id, at: Date.now(), reason };
-          saveDB(db);
-          await interaction.reply({ content: \`🚫 Turned off Modmail for <@\${uid}> (\`\${uid}\`). Reason: *\${reason}*\`, flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'unblock') {
-          const targetUser = interaction.options.getUser('user');
-          const rawId = (interaction.options.getString('user_id') || '').replace(/[^0-9]/g, '');
-          const uid = targetUser?.id || rawId;
-          if (!uid || !mm.blockedUsers[uid]) {
-            await interaction.reply({ content: '❌ That user is not currently blocked from Modmail.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          delete mm.blockedUsers[uid];
-          saveDB(db);
-          await interaction.reply({ content: \`✅ Re-enabled Modmail for <@\${uid}> (\`\${uid}\`).\`, flags: MessageFlags.Ephemeral });
-          return true;
-        }
-
-        if (sub === 'status') {
-          const blockedList = Object.entries(mm.blockedUsers || {})
-            .slice(0, 15)
-            .map(([uid, info]) => \`• <@\${uid}> (\`\${uid}\`) — \${info.reason || 'Blocked'}\`);
-          const embed = new EmbedBuilder()
-            .setColor(mm.enabled ? 0x00D4FF : 0x94A3B8)
-            .setTitle(\`📬 Modmail Settings — \${interaction.guild.name}\`)
-            .addFields(
-              { name: 'Status', value: mm.enabled ? '🟢 Enabled' : '🔴 Disabled', inline: true },
-              { name: 'Staff Channel', value: mm.channelId ? \`<#\${mm.channelId}>\` : 'Not set', inline: true },
-              { name: 'Ping Role', value: mm.pingRoleId ? \`<@&\${mm.pingRoleId}>\` : 'None', inline: true },
-              { name: 'Cooldown', value: \`\${Math.round((mm.cooldownMs || 1800000) / 60000)} minutes\`, inline: true },
-              { name: 'Total Received', value: \`\${mm.counter || 0}\`, inline: true },
-              { name: \`Blocked Users (\${Object.keys(mm.blockedUsers || {}).length})\`, value: blockedList.length ? blockedList.join('\\n').slice(0, 1024) : 'None', inline: false }
-            )
-            .setTimestamp();
-          await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
-          return true;
-        }
-        return true;
-      }
-
-      // --- EASY CUSTOM BUTTONS SUBCOMMANDS ---
-      if (cmd === 'custombutton') {
-        const sub = interaction.options.getSubcommand();
-        if (['quick', 'manage', 'panelbuilder'].includes(sub)) {
-          if (!hasPerm(interaction.member, PERM_ADMIN, PERM_MANAGE_GUILD, PERM_MANAGE_ROLES)) {
-            return denyMissingPerm(interaction, 'Administrator / Manage Server / Manage Roles'), true;
-          }
-          const g = v27EnsureData(interaction.guildId);
-
-          if (sub === 'quick') {
-            const presetKey = interaction.options.getString('preset', true);
-            const preset = V28_CB_PRESETS[presetKey] || V28_CB_PRESETS.custom_reply;
-            const label = interaction.options.getString('label', true).slice(0, 80);
-            const role = interaction.options.getRole('role');
-            const url = interaction.options.getString('url') || '';
-            const ch = interaction.options.getChannel('channel') || interaction.channel;
-            const emoji = interaction.options.getString('emoji') || null;
-            const replyText = interaction.options.getString('reply_text') || preset.reply;
-            const publishNow = interaction.options.getBoolean('publish_now') ?? true;
-
-            const id = \`btn_\${Date.now().toString(36)}_\${Math.random().toString(36).slice(2, 6)}\`;
-            const btn = {
-              id,
-              creatorId: interaction.user.id,
-              label,
-              style: preset.style,
-              emoji,
-              panelTitle: interaction.options.getString('panel_title') || label,
-              panelDescription: interaction.options.getString('panel_description') || \`Click **\${label}** below!\`,
-              panelColor: interaction.options.getString('color') || '#00D4FF',
-              publishChannelId: ch.id,
-              attachMessageId: null,
-              url: url || null,
-              cooldownSeconds: preset.cooldown || 0,
-              maxUsesPerUser: 0,
-              ephemeralReply: true,
-              functions: [...preset.functions],
-              reqRoles: [],
-              reqRoleMode: 'ANY',
-              allowedUsers: [],
-              blacklistRoles: [],
-              targetRoles: role ? [role.id] : [],
-              targetUsers: [],
-              targetChannelId: ch.id,
-              xpAmount: preset.xp || 0,
-              coinsAmount: preset.coins || 0,
-              repAmount: 0,
-              dmTemplate: replyText,
-              customReply: replyText,
-              jumpUrl: '',
-              totalClicks: 0,
-              userUses: {},
-              userCooldowns: {}
-            };
-            g.customButtons[id] = btn;
-            saveDB(db);
-
-            if (publishNow && ch?.isTextBased?.()) {
-              const comp = v27BuildCustomButtonComponent(btn);
-              const pubEmbed = new EmbedBuilder()
-                .setColor(v27ResolveColor(btn.panelColor))
-                .setTitle(btn.panelTitle)
-                .setDescription(btn.panelDescription.replace(/\\\\n/g, '\\n'));
-              await ch.send({ embeds: [pubEmbed], components: [new ActionRowBuilder().addComponents(comp)] });
-            }
-
-            const studioRow = new ActionRowBuilder().addComponents(
-              new ButtonBuilder().setCustomId(\`cb_studio_tab_\${id}_functions\`).setLabel('🎛️ Customize in Studio').setStyle(ButtonStyle.Primary),
-              new ButtonBuilder().setCustomId(\`v28_cb_clone_\${id}\`).setLabel('📋 Clone').setStyle(ButtonStyle.Secondary)
-            );
-            await interaction.reply({
-              content: \`✅ Quick Button **\${label}** (\`\${id}\`) created\${publishNow ? \` & published in <#\${ch.id}>\` : ''}! Use the button below to tweak anything anytime.\`,
-              components: [studioRow],
-              flags: MessageFlags.Ephemeral
-            });
-            return true;
-          }
-
-          if (sub === 'manage') {
-            await interaction.reply({ ...v28BuildEasyButtonManagerPayload(interaction.guildId), flags: MessageFlags.Ephemeral });
-            return true;
-          }
-
-          if (sub === 'panelbuilder') {
-            const state = {
-              guildId: interaction.guildId,
-              buttonIds: [],
-              channelId: interaction.channelId,
-              title: '🎛️ Interactive Button Panel',
-              description: 'Click a button below!',
-              color: '#00D4FF',
-              updatedAt: Date.now()
-            };
-            v28PanelBuilderState.set(interaction.user.id, state);
-            await interaction.reply({ ...v28BuildPanelBuilderPayload(interaction.guildId, state), flags: MessageFlags.Ephemeral });
-            return true;
+        for (let i = 0; i < PATCHES.length; i++) {
+          const [bad, good] = PATCHES[i];
+          if (code.includes(bad)) {
+            code = code.split(bad).join(good);
+            applied++;
+            log(`[Fixed #${applied}] Escaped backticks in v28 template literal`, 'ok');
           }
         }
-      }
-    }
 
-    // 3. FIX v27_cb: PANEL BUTTON EXECUTION
-    const cid = interaction.customId || '';
-    if (interaction.guild && interaction.isButton() && cid.startsWith('v27_cb:')) {
-      await v27ExecuteCustomButton(interaction, cid.slice('v27_cb:'.length));
-      return true;
-    }
+        if (applied === 0) {
+          log('No matching unescaped v28 backtick patterns found (file may already be patched).', 'info');
+        } else {
+          log(`Applied ${applied} syntax fix(es). Verifying JavaScript syntax...`, 'info');
+        }
 
-    // 4. EASY CUSTOM BUTTON MANAGER & PANEL BUILDER INTERACTIONS
-    if (interaction.guild && cid.startsWith('v28_cb_')) {
-      const g = v27EnsureData(interaction.guildId);
-      if (interaction.isStringSelectMenu() && cid === 'v28_cb_pickmanage') {
-        const btn = g.customButtons[interaction.values[0]];
-        if (!btn) return interaction.reply({ content: '❌ Button not found.', flags: MessageFlags.Ephemeral }), true;
-        const payload = v27BuildStudioPayload(btn, 'functions');
-        payload.components.push(
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId(\`v28_cb_clone_\${btn.id}\`).setLabel('📋 Clone Button').setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId(\`v28_cb_del_\${btn.id}\`).setLabel('🗑️ Delete Button').setStyle(ButtonStyle.Danger)
-          )
-        );
-        await interaction.update(payload);
-        return true;
-      }
-      if (interaction.isButton() && cid.startsWith('v28_cb_clone_')) {
-        const orig = g.customButtons[cid.slice('v28_cb_clone_'.length)];
-        if (!orig) return interaction.reply({ content: '❌ Button not found.', flags: MessageFlags.Ephemeral }), true;
-        const newId = \`btn_\${Date.now().toString(36)}_\${Math.random().toString(36).slice(2, 6)}\`;
-        const copy = JSON.parse(JSON.stringify(orig));
-        copy.id = newId;
-        copy.label = (orig.label + ' Copy').slice(0, 80);
-        copy.totalClicks = 0; copy.userUses = {}; copy.userCooldowns = {};
-        g.customButtons[newId] = copy;
-        saveDB(db);
-        await interaction.reply({ content: \`📋 Cloned as **\${copy.label}** (\`\${newId}\`)!\`, ...v27BuildStudioPayload(copy, 'functions'), flags: MessageFlags.Ephemeral });
-        return true;
-      }
-      if (interaction.isButton() && cid.startsWith('v28_cb_del_')) {
-        const delId = cid.slice('v28_cb_del_'.length);
-        delete g.customButtons[delId];
-        saveDB(db);
-        await interaction.update(v28BuildEasyButtonManagerPayload(interaction.guildId));
-        return true;
-      }
-    }
-
-    if (interaction.guild && cid.startsWith('v28_pb_')) {
-      const state = v28PanelBuilderState.get(interaction.user.id) || {
-        guildId: interaction.guildId, buttonIds: [], channelId: interaction.channelId,
-        title: '🎛️ Interactive Button Panel', description: 'Click a button below!', color: '#00D4FF', updatedAt: Date.now()
+        // Verify syntax in-browser (Node-compatible JS parse check)
+        try {
+          new Function(code);
+          log('Syntax check PASSED: 0 SyntaxErrors detected!', 'ok');
+          fixedCode = code;
+          downloadBtn.disabled = false;
+        } catch (err) {
+          log('Syntax check FAILED: ' + err.message, 'err');
+          fixedCode = code;
+          downloadBtn.disabled = false;
+        }
       };
-      state.updatedAt = Date.now();
-      v28PanelBuilderState.set(interaction.user.id, state);
-
-      if (interaction.isStringSelectMenu() && cid === 'v28_pb_buttons') {
-        state.buttonIds = interaction.values.slice(0, 25);
-        await interaction.update(v28BuildPanelBuilderPayload(interaction.guildId, state));
-        return true;
-      }
-      if (interaction.isChannelSelectMenu() && cid === 'v28_pb_channel') {
-        state.channelId = interaction.values[0];
-        await interaction.update(v28BuildPanelBuilderPayload(interaction.guildId, state));
-        return true;
-      }
-      if (interaction.isButton() && cid === 'v28_pb_edit') {
-        const modal = new ModalBuilder().setCustomId('v28_pb_modal').setTitle('📝 Panel Appearance');
-        modal.addComponents(
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('title').setLabel('Panel Title').setValue(state.title || '').setStyle(TextInputStyle.Short).setRequired(true)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('desc').setLabel('Panel Description').setValue(state.description || '').setStyle(TextInputStyle.Paragraph).setRequired(true)),
-          new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('color').setLabel('Hex Color (e.g. #00D4FF)').setValue(state.color || '#00D4FF').setStyle(TextInputStyle.Short).setRequired(false))
-        );
-        await interaction.showModal(modal);
-        return true;
-      }
-      if (interaction.isModalSubmit() && cid === 'v28_pb_modal') {
-        state.title = interaction.fields.getTextInputValue('title').slice(0, 256);
-        state.description = interaction.fields.getTextInputValue('desc').slice(0, 4000);
-        state.color = interaction.fields.getTextInputValue('color').trim() || '#00D4FF';
-        await interaction.reply({ ...v28BuildPanelBuilderPayload(interaction.guildId, state), flags: MessageFlags.Ephemeral });
-        return true;
-      }
-      if (interaction.isButton() && cid === 'v28_pb_post') {
-        const g = v27EnsureData(interaction.guildId);
-        const targetCh = interaction.guild.channels.cache.get(state.channelId) || interaction.channel;
-        if (!targetCh?.isTextBased?.()) return interaction.reply({ content: '❌ Invalid target channel.', flags: MessageFlags.Ephemeral }), true;
-        const comps = state.buttonIds.map(id => g.customButtons[id]).filter(Boolean).map(b => v27BuildCustomButtonComponent(b));
-        if (!comps.length) return interaction.reply({ content: '❌ Select at least one valid button.', flags: MessageFlags.Ephemeral }), true;
-        const rows = [];
-        for (let i = 0; i < comps.length && rows.length < 5; i += 5) {
-          rows.push(new ActionRowBuilder().addComponents(comps.slice(i, i + 5)));
-        }
-        const embed = new EmbedBuilder()
-          .setColor(v27ResolveColor(state.color))
-          .setTitle(state.title)
-          .setDescription(state.description);
-        await targetCh.send({ embeds: [embed], components: rows });
-        v28PanelBuilderState.delete(interaction.user.id);
-        await interaction.update({ content: \`🚀 Posted panel with **\${comps.length}** button(s) to <#\${targetCh.id}>!\`, embeds: [], components: [] });
-        return true;
-      }
+      reader.readAsText(file);
     }
 
-    // 5. MODMAIL INTERACTIVE FLOW (DM + STAFF ACTIONS)
-    if (cid.startsWith('v28_mm_')) {
-      const uid = interaction.user.id;
-
-      if (interaction.isButton() && cid === 'v28_mm_dmhelp') {
-        await interaction.reply(v28BuildDmHelpPayload());
-        return true;
-      }
-
-      if (interaction.isButton() && cid === 'v28_mm_start') {
-        await interaction.deferUpdate();
-        const payload = await v28BuildServerSelectPayload(uid);
-        await interaction.editReply(payload);
-        return true;
-      }
-
-      if (interaction.isButton() && cid === 'v28_mm_cancel') {
-        v28ModmailDrafts.delete(uid);
-        await interaction.update({ content: '❌ Modmail cancelled.', embeds: [], components: [] });
-        return true;
-      }
-
-      if (interaction.isStringSelectMenu() && cid === 'v28_mm_pickserver') {
-        const targetGid = interaction.values[0];
-        const guild = client.guilds.cache.get(targetGid);
-        if (!guild) {
-          await interaction.reply({ content: '❌ That server is no longer reachable.' });
-          return true;
-        }
-        const mm = v28EnsureGuildModmail(targetGid);
-        if (!mm.enabled || !mm.channelId) {
-          await interaction.reply({ content: '❌ Modmail is currently disabled on that server.' });
-          return true;
-        }
-        if (mm.blockedUsers?.[uid]) {
-          await interaction.reply({
-            embeds: [
-              new EmbedBuilder()
-                .setColor(0xEF4444)
-                .setTitle('🚫 Modmail Disabled for Your Account')
-                .setDescription(\`Staff in **\${guild.name}** have turned off Modmail for your account.\`)
-            ]
-          });
-          return true;
-        }
-        v28EnsureGlobalModmail();
-        const cdKey = \`\${uid}:\${targetGid}\`;
-        const lastSent = Number(db.modmailCooldowns?.[cdKey] || 0);
-        const cdMs = mm.cooldownMs || PARLEY_V28_CONFIG.defaultModmailCooldownMs;
-        const nextAllowed = lastSent + cdMs;
-        if (Date.now() < nextAllowed) {
-          await interaction.reply({
-            embeds: [
-              new EmbedBuilder()
-                .setColor(0xF59E0B)
-                .setTitle('⏳ Modmail Cooldown Active')
-                .setDescription(\`You can send another Modmail to **\${guild.name}** <t:\${Math.floor(nextAllowed / 1000)}:R>.\`)
-            ]
-          });
-          return true;
-        }
-
-        const histStatus = db.modmailUserHistory?.[uid]?.[targetGid]?.status || (guild.members.cache.has(uid) ? 'member' : 'left');
-        const draft = {
-          step: 'awaiting_message',
-          guildId: guild.id,
-          guildName: guild.name,
-          status: histStatus,
-          promptText: mm.promptText,
-          content: '',
-          attachments: [],
-          startedAt: Date.now()
-        };
-        v28ModmailDrafts.set(uid, draft);
-        await interaction.update(v28BuildComposePromptPayload(draft));
-        return true;
-      }
-
-      if (interaction.isButton() && cid.startsWith('v28_mm_modal_')) {
-        const gid = cid.slice('v28_mm_modal_'.length);
-        const modal = new ModalBuilder().setCustomId(\`v28_mm_modalsub_\${gid}\`).setTitle('📩 Write Your Modmail Message');
-        modal.addComponents(
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId('mm_body')
-              .setLabel('What would you like to tell the server staff?')
-              .setStyle(TextInputStyle.Paragraph)
-              .setMaxLength(3500)
-              .setRequired(true)
-          )
-        );
-        await interaction.showModal(modal);
-        return true;
-      }
-
-      if (interaction.isModalSubmit() && cid.startsWith('v28_mm_modalsub_')) {
-        const gid = cid.slice('v28_mm_modalsub_'.length);
-        const guild = client.guilds.cache.get(gid);
-        const existing = v28ModmailDrafts.get(uid) || {
-          guildId: gid,
-          guildName: guild?.name || 'Server',
-          status: db.modmailUserHistory?.[uid]?.[gid]?.status || 'member',
-          attachments: []
-        };
-        existing.content = interaction.fields.getTextInputValue('mm_body').trim();
-        existing.step = 'awaiting_confirm';
-        existing.startedAt = Date.now();
-        v28ModmailDrafts.set(uid, existing);
-        await interaction.reply(v28BuildConfirmPayload(existing));
-        return true;
-      }
-
-      if (interaction.isButton() && cid === 'v28_mm_edit') {
-        const draft = v28ModmailDrafts.get(uid);
-        if (!draft) return interaction.update({ content: '❌ Draft expired. Run \`/modmail\` to start again.', embeds: [], components: [] }), true;
-        draft.step = 'awaiting_message';
-        draft.startedAt = Date.now();
-        await interaction.update(v28BuildComposePromptPayload(draft));
-        return true;
-      }
-
-      if (interaction.isButton() && cid === 'v28_mm_confirm') {
-        const draft = v28ModmailDrafts.get(uid);
-        if (!draft) return interaction.update({ content: '❌ Draft expired. Run \`/modmail\` to start again.', embeds: [], components: [] }), true;
-        const guild = client.guilds.cache.get(draft.guildId);
-        if (!guild) return interaction.update({ content: '❌ Target server unavailable.', embeds: [], components: [] }), true;
-        const mm = v28EnsureGuildModmail(guild.id);
-        if (!mm.enabled || !mm.channelId) {
-          v28ModmailDrafts.delete(uid);
-          return interaction.update({ content: '❌ Modmail was disabled on that server.', embeds: [], components: [] }), true;
-        }
-        if (mm.blockedUsers?.[uid]) {
-          v28ModmailDrafts.delete(uid);
-          return interaction.update({ content: '🚫 Staff on that server have turned off Modmail for your account.', embeds: [], components: [] }), true;
-        }
-
-        v28EnsureGlobalModmail();
-        const cdKey = \`\${uid}:\${guild.id}\`;
-        const cdMs = mm.cooldownMs || PARLEY_V28_CONFIG.defaultModmailCooldownMs;
-        const nextAllowed = Number(db.modmailCooldowns?.[cdKey] || 0) + cdMs;
-        if (Date.now() < nextAllowed) {
-          return interaction.reply({ content: \`⏳ Cooldown active! You can send again <t:\${Math.floor(nextAllowed / 1000)}:R>.\` }), true;
-        }
-
-        const staffCh = guild.channels.cache.get(mm.channelId) || await guild.channels.fetch(mm.channelId).catch(() => null);
-        if (!staffCh?.isTextBased?.()) {
-          return interaction.update({ content: '❌ The server\\'s Modmail staff channel could not be reached. Please inform an admin.', embeds: [], components: [] }), true;
-        }
-
-        mm.counter = (mm.counter || 0) + 1;
-        const mmId = String(mm.counter).padStart(4, '0');
-        const b = v28StatusBadge(draft.status);
-        const attLines = (draft.attachments || []).map((u, i) => \`• [Attachment \${i + 1}](\${u})\`).join('\\n');
-
-        const staffEmbed = new EmbedBuilder()
-          .setColor(0x00D4FF)
-          .setTitle(\`📬 New Modmail #\${mmId}\`)
-          .setAuthor({ name: \`\${interaction.user.tag} (\${uid})\`, iconURL: interaction.user.displayAvatarURL() })
-          .setDescription((draft.content || '*(Attachment only)*').slice(0, 3800) + (attLines ? \`\\n\\n**Attachments:**\\n\${attLines}\` : ''))
-          .addFields(
-            { name: 'Sender', value: \`<@\${uid}> (\`\${uid}\`)\`, inline: true },
-            { name: 'Server Status', value: \`\${b.emoji} **\${b.label}**\`, inline: true },
-            { name: 'Account Created', value: \`<t:\${Math.floor(interaction.user.createdTimestamp / 1000)}:R>\`, inline: true }
-          )
-          .setFooter({ text: \`Modmail #\${mmId} • \${guild.name}\` })
-          .setTimestamp();
-
-        if (draft.attachments?.[0] && /\\.(png|jpe?g|gif|webp)(\\?.*)?$/i.test(draft.attachments[0])) {
-          staffEmbed.setImage(draft.attachments[0]);
-        }
-
-        const staffRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId(\`v28_mm_staff_reply_\${guild.id}_\${uid}_\${mmId}\`).setLabel('💬 Reply to User').setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId(\`v28_mm_staff_block_\${guild.id}_\${uid}\`).setLabel('🚫 Turn Off Modmail for User').setStyle(ButtonStyle.Danger),
-          new ButtonBuilder().setCustomId(\`v28_mm_staff_resolve_\${mmId}\`).setLabel('✅ Mark Resolved').setStyle(ButtonStyle.Success)
-        );
-
-        await staffCh.send({
-          content: mm.pingRoleId ? \`<@&\${mm.pingRoleId}> New Modmail #\${mmId}\` : undefined,
-          embeds: [staffEmbed],
-          components: [staffRow]
-        });
-
-        db.modmailCooldowns[cdKey] = Date.now();
-        mm.logs.unshift({ id: mmId, userId: uid, userTag: interaction.user.tag, status: draft.status, at: Date.now() });
-        if (mm.logs.length > 50) mm.logs.length = 50;
-        saveDB(db);
-        v28ModmailDrafts.delete(uid);
-
-        const nextTs = Math.floor((Date.now() + cdMs) / 1000);
-        const resultEmbed = new EmbedBuilder()
-          .setColor(0x22C55E)
-          .setTitle(\`✅ Modmail #\${mmId} Delivered!\`)
-          .setDescription(
-            \`Your message has been delivered to **\${guild.name}** staff.\\n\\n\` +
-            \`• **Modmail ID:** \`#\${mmId}\`\\n\` +
-            \`• **Next Modmail Available:** <t:\${nextTs}:R>\`
-          )
-          .setFooter({ text: v28BuildBotDmAttribution(guild) })
-          .setTimestamp();
-
-        await interaction.update({ embeds: [resultEmbed], components: [] });
-        return true;
-      }
-
-      // --- STAFF BUTTONS IN SERVER CHANNEL ---
-      if (interaction.guild && cid.startsWith('v28_mm_staff_')) {
-        if (!hasPerm(interaction.member, PERM_ADMIN, PERM_MANAGE_GUILD, PERM_MOD_MEMBERS)) {
-          return denyMissingPerm(interaction, 'Administrator / Manage Server / Moderate Members'), true;
-        }
-
-        if (interaction.isButton() && cid.startsWith('v28_mm_staff_reply_')) {
-          const parts = cid.slice('v28_mm_staff_reply_'.length).split('_');
-          const [gid, targetUid, mmId] = parts;
-          const modal = new ModalBuilder()
-            .setCustomId(\`v28_mm_staff_replysub_\${gid}_\${targetUid}_\${mmId}\`)
-            .setTitle(\`💬 Reply to Modmail #\${mmId}\`);
-          modal.addComponents(
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder()
-                .setCustomId('reply_text')
-                .setLabel('Staff Reply Message')
-                .setStyle(TextInputStyle.Paragraph)
-                .setMaxLength(3500)
-                .setRequired(true)
-            )
-          );
-          await interaction.showModal(modal);
-          return true;
-        }
-
-        if (interaction.isModalSubmit() && cid.startsWith('v28_mm_staff_replysub_')) {
-          const parts = cid.slice('v28_mm_staff_replysub_'.length).split('_');
-          const [gid, targetUid, mmId] = parts;
-          const replyText = interaction.fields.getTextInputValue('reply_text').trim();
-          const targetUser = await client.users.fetch(targetUid).catch(() => null);
-          if (!targetUser) {
-            await interaction.reply({ content: '❌ Could not find that user.', flags: MessageFlags.Ephemeral });
-            return true;
-          }
-          const dmEmbed = new EmbedBuilder()
-            .setColor(0x00D4FF)
-            .setTitle(\`💬 Staff Reply to Modmail #\${mmId}\`)
-            .setDescription(replyText)
-            .setFooter({ text: v28BuildBotDmAttribution(interaction.guild) })
-            .setTimestamp();
-          try {
-            await targetUser.send({ embeds: [dmEmbed] });
-            await interaction.reply({
-              embeds: [
-                new EmbedBuilder()
-                  .setColor(0x22C55E)
-                  .setTitle(\`✅ Reply Sent to \${targetUser.tag} (Modmail #\${mmId})\`)
-                  .setDescription(replyText)
-                  .setFooter({ text: \`Replied by \${interaction.user.tag}\` })
-                  .setTimestamp()
-              ]
-            });
-          } catch (err) {
-            await interaction.reply({ content: \`❌ Failed to DM user (their DMs may be closed): \${err.message}\`, flags: MessageFlags.Ephemeral });
-          }
-          return true;
-        }
-
-        if (interaction.isButton() && cid.startsWith('v28_mm_staff_block_')) {
-          const [, targetUid] = cid.slice('v28_mm_staff_block_'.length).split('_');
-          const mm = v28EnsureGuildModmail(interaction.guildId);
-          if (mm.blockedUsers[targetUid]) {
-            delete mm.blockedUsers[targetUid];
-            saveDB(db);
-            await interaction.reply({ content: \`✅ Re-enabled Modmail for <@\${targetUid}> (\`\${targetUid}\`).\`, flags: MessageFlags.Ephemeral });
-          } else {
-            mm.blockedUsers[targetUid] = { by: interaction.user.id, at: Date.now(), reason: 'Turned off via staff button' };
-            saveDB(db);
-            await interaction.reply({ content: \`🚫 Turned off Modmail for <@\${targetUid}> (\`\${targetUid}\`). Click again or use \`/modmailsetup unblock\` to re-enable.\`, flags: MessageFlags.Ephemeral });
-          }
-          return true;
-        }
-
-        if (interaction.isButton() && cid.startsWith('v28_mm_staff_resolve_')) {
-          const mmId = cid.slice('v28_mm_staff_resolve_'.length);
-          const origEmbed = interaction.message.embeds?.[0] ? EmbedBuilder.from(interaction.message.embeds[0]) : new EmbedBuilder();
-          origEmbed.setColor(0x22C55E).setFooter({ text: \`Modmail #\${mmId} • Resolved by \${interaction.user.tag}\` });
-          await interaction.update({ embeds: [origEmbed], components: [] });
-          return true;
-        }
-      }
-    }
-  } catch (err) {
-    console.error('[PARLEY V28 ERROR]', err);
-    if (!interaction.replied && !interaction.deferred) {
-      await interaction.reply({ content: \`⚠️ Error: \${err.message}\`, flags: interaction.guild ? MessageFlags.Ephemeral : undefined }).catch(() => {});
-    }
-    return true;
-  }
-  return false;
-}
-// === PARLEY_V28_UPGRADE_ENGINE_END ===
-`;
-  }
-
-  function applyUpgrades(source, dryRun = false) {
-    clearLog();
-    let src = source;
-    const optBotDm = document.getElementById('optBotDm').checked;
-    const optModmail = document.getElementById('optModmail').checked;
-    const optButtons = document.getElementById('optButtons').checked;
-    const optEcoMusic = document.getElementById('optEcoMusic').checked;
-    const cfg = {
-      cooldownMin: Math.max(1, parseInt(document.getElementById('cfgCooldownMin').value, 10) || 30),
-      maxStreams: Math.max(1, parseInt(document.getElementById('cfgMaxStreams').value, 10) || 2),
-      ramCapMb: Math.max(256, parseInt(document.getElementById('cfgRamCapMb').value, 10) || 460),
-      emptySec: Math.max(10, parseInt(document.getElementById('cfgEmptySec').value, 10) || 30)
-    };
-
-    let okCount = 0;
-    let warnCount = 0;
-
-    // Clean any previous v28 engine block for idempotent re-upgrades
-    src = stripMarkerBlock(src, '// === PARLEY_V28_UPGRADE_ENGINE_START ===', '// === PARLEY_V28_UPGRADE_ENGINE_END ===');
-    src = stripMarkerBlock(src, '// === PARLEY_V28_COMMANDS_START ===', '// === PARLEY_V28_COMMANDS_END ===');
-
-    // 1. Add AuditLogEvent import
-    if (src.includes('ChannelSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle,')) {
-      if (!src.includes('AuditLogEvent')) {
-        src = src.replace(
-          'ChannelSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle,',
-          'ChannelSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, AuditLogEvent,'
-        );
-      }
-      log('✅ [1/9] AuditLogEvent import verified (for Kick vs Leave detection).', 'ok');
-      okCount++;
-    } else {
-      log('⚠️ [1/9] Could not find V27 import anchor; skipping AuditLogEvent import.', 'warn');
-      warnCount++;
-    }
-
-    // 2. Add DirectMessages Intent + Wispbyte RAM Cache Tuning
-    if (src.includes('GatewayIntentBits.GuildInvites')) {
-      if (!src.includes('GatewayIntentBits.DirectMessages')) {
-        src = src.replace(
-          'GatewayIntentBits.GuildInvites',
-          'GatewayIntentBits.GuildInvites,\n        GatewayIntentBits.DirectMessages'
-        );
-      }
-      if (optEcoMusic) {
-        src = src.replace('MessageManager: 60,', 'MessageManager: 35,');
-        src = src.replace('ReactionManager: 40,', 'ReactionManager: 20,');
-      }
-      log('✅ [2/9] Added DirectMessages intent & Wispbyte RAM cache limits.', 'ok');
-      okCount++;
-    } else {
-      log('⚠️ [2/9] Could not find GuildInvites intent anchor.', 'warn');
-      warnCount++;
-    }
-
-    // 3. Inject V28 Engine right after V27 Engine
-    const v27End = '// === PARLEY_V27_MEGA_PATCH_ENGINE_END ===';
-    if (src.includes(v27End)) {
-      src = src.replace(v27End, v27End + '\n' + buildV28EngineCode(cfg));
-      log('✅ [3/9] Injected Parley v28 Mega Engine (Modmail + Easy Buttons + DM Guard + Watchdog).', 'ok');
-      okCount++;
-    } else {
-      log('❌ [3/9] Missing PARLEY_V27_MEGA_PATCH_ENGINE_END anchor!', 'err');
-      warnCount++;
-    }
-
-    // 4. Upgrade /botdm to ALL servers + Attribution Footer
-    if (optBotDm) {
-      const checkFnRe = /function v27CheckMineServerAdmin\(interaction\)\s*\{[\s\S]*?\n\}/;
-      const buildFnRe = /function v27BuildBotDmPayload\(cfg,\s*guild,\s*targetUser\)\s*\{[\s\S]*?\n\}/;
-      if (checkFnRe.test(src) && buildFnRe.test(src)) {
-        src = src.replace(checkFnRe, `function v27CheckMineServerAdmin(interaction) {
-  if (!interaction.guild) return false;
-  return Boolean(
-    interaction.guild?.ownerId === interaction.user.id ||
-    interaction.member?.permissions?.has(PermissionsBitField.Flags.Administrator) ||
-    interaction.member?.permissions?.has(PermissionsBitField.Flags.ManageGuild)
-  );
-}`);
-        src = src.replace(buildFnRe, `function v27BuildBotDmPayload(cfg, guild, targetUser) {
-  const components = [];
-  if (cfg.buttonLabel && cfg.buttonUrl && /^https?:\\/\\//i.test(cfg.buttonUrl)) {
-    components.push(
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setLabel(cfg.buttonLabel.slice(0, 80)).setStyle(ButtonStyle.Link).setURL(cfg.buttonUrl)
-      )
-    );
-  }
-  const attribution = typeof v28BuildBotDmAttribution === 'function'
-    ? v28BuildBotDmAttribution(guild)
-    : \`"\${new Date().toISOString()}", Sent By Parley Bot On "\${guild?.name || 'Server'}" ("\${guild?.id || '0'}")\`;
-
-  const body = (cfg.message || '').replace(/\\\\n/g, '\\n');
-  if (cfg.mode === 'text') {
-    const textWithFooter = \`\${body || '*(Empty message)*'}\\n-# \${attribution}\`.slice(0, 2000);
-    return { content: textWithFooter, components };
-  }
-
-  const embed = new EmbedBuilder()
-    .setColor(v27ResolveColor(cfg.color || PARLEY_V27_CONFIG.defaultBotDmColor))
-    .setDescription(body || '*(No description provided)*');
-
-  if (cfg.title) embed.setTitle(cfg.title.slice(0, 256));
-  if (cfg.headerText) {
-    embed.setAuthor({
-      name: cfg.headerText.slice(0, 256),
-      iconURL: v27ResolveIconUrl(cfg.headerIcon, guild, targetUser) || undefined
+    fileInput.addEventListener('change', (e) => processFile(e.target.files[0]));
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('over');
+      processFile(e.dataTransfer.files[0]);
     });
-  }
-  const mergedFooter = cfg.footerText ? \`\${cfg.footerText} • \${attribution}\` : attribution;
-  embed.setFooter({
-    text: mergedFooter.slice(0, 2048),
-    iconURL: v27ResolveIconUrl(cfg.footerIcon || 'server', guild, targetUser) || undefined
-  });
-  const thumb = v27ResolveIconUrl(cfg.thumbnail, guild, targetUser);
-  if (thumb) embed.setThumbnail(thumb);
-  const img = v27ResolveIconUrl(cfg.image, guild, targetUser);
-  if (img) embed.setImage(img);
-  if (cfg.timestamp !== false) embed.setTimestamp();
 
-  return { embeds: [embed], components };
-}`);
-        src = src.replace(
-          '💎 Mine! Server Admins Only — Send Bot DMs to members or User IDs',
-          '📩 Server Admins — Send Bot DMs with server attribution footer'
-        );
-        src = src.replaceAll(
-          '⛔ Access Denied: \`/botdm\` is restricted strictly to Administrators inside Mine! Server (\`${PARLEY_V27_CONFIG.mineServerId}\`).',
-          '⛔ Access Denied: \`/botdm\` requires Administrator or Manage Server permission.'
-        );
-        log('✅ [4/9] Upgraded /botdm to work on ALL servers with small bottom attribution footer.', 'ok');
-        okCount++;
-      } else {
-        log('⚠️ [4/9] Could not locate v27CheckMineServerAdmin / v27BuildBotDmPayload.', 'warn');
-        warnCount++;
-      }
-    }
-
-    // 5. Wispbyte Eco-Mode Music Engine (562MB RAM / 35% CPU)
-    if (optEcoMusic) {
-      const streamFnRe = /async function createStreamAudioResource\(streamUrl,\s*volumePct = 80\)\s*\{[\s\S]*?\n\}/;
-      if (streamFnRe.test(src)) {
-        src = src.replace(streamFnRe, `async function createStreamAudioResource(streamUrl, volumePct = 80) {
-    if (!VoiceLib) return null;
-    // Wispbyte 562MB RAM / 35% CPU Eco-Mode: 32KB PassThrough + skip JS VolumeTransformer at 100%
-    const abortController = new AbortController();
-    const connectTimer = setTimeout(() => {
-        abortController.abort(new Error('Stream connection timed out'));
-    }, 15000);
-    connectTimer.unref?.();
-
-    let res;
-    try {
-        res = await fetch(streamUrl, {
-            headers: { 'User-Agent': 'ParleyBot-EcoMusic/2.8', 'Icy-MetaData': '0' },
-            redirect: 'follow',
-            signal: abortController.signal
-        });
-    } finally {
-        clearTimeout(connectTimer);
-    }
-    if (!res.ok || !res.body) {
-        try { abortController.abort(); } catch {}
-        throw new Error(\`Stream unavailable (HTTP \${res.status})\`);
-    }
-
-    const { Readable, PassThrough } = require('stream');
-    const sourceStream = Readable.fromWeb(res.body);
-    const pass = new PassThrough({ highWaterMark: 1 << 15 }); // 32KB low-RAM buffer
-    sourceStream.on('error', () => { try { pass.destroy(); } catch {} });
-    pass.on('close', () => { try { abortController.abort(); } catch {} try { sourceStream.destroy(); } catch {} });
-    pass.on('error', () => { try { abortController.abort(); } catch {} });
-    sourceStream.pipe(pass);
-
-    const cleanVol = Math.min(Math.max(Number(volumePct) || 100, 1), 150);
-    const needInlineVol = cleanVol !== 100; // Skip CPU-heavy JS PCM volume transform at 100%
-    const resource = VoiceLib.createAudioResource(pass, { inlineVolume: needInlineVol });
-    if (needInlineVol && resource.volume) {
-        resource.volume.setVolume(cleanVol / 100);
-    }
-    return { resource, abortController, streamNode: pass };
-}`);
-        // Reduce ytdl-core highWaterMark from 8MB (1<<23) to 512KB (1<<19)
-        src = src.replace('highWaterMark: 1 << 23', 'highWaterMark: 1 << 19');
-        // Add concurrency cap inside startGuildMusicPlayback
-        const startMusicAnchor = 'async function startGuildMusicPlayback({ guild, voiceChannel, styleKey = \'lofi\', customQuery = null, volume = 80, requestedBy }) {';
-        if (src.includes(startMusicAnchor) && !src.includes('PARLEY_V28_MUSIC_CAP')) {
-          src = src.replace(startMusicAnchor, startMusicAnchor + `\n    /* PARLEY_V28_MUSIC_CAP */\n    if (!guildMusicSessions.has(guild.id) && guildMusicSessions.size >= (PARLEY_V28_CONFIG?.maxConcurrentMusicStreams || 2)) {\n        throw new Error('⚡ Wispbyte Eco-Mode: Max concurrent voice streams reached. Please try again shortly!');\n    }`);
-        }
-        // Shorten empty VC disconnect timer from 90000ms to configured eco seconds
-        src = src.replace('}, 90000);', `}, ${cfg.emptySec * 1000});`);
-        log('✅ [5/9] Applied Wispbyte Eco-Mode Music optimizations (32KB buffers, 100% zero-transform bypass, stream cap, 30s auto-leave).', 'ok');
-        okCount++;
-      } else {
-        log('⚠️ [5/9] Could not locate createStreamAudioResource.', 'warn');
-        warnCount++;
-      }
-    }
-
-    // 6. Add /modmail, /modmailsetup, /dmstatus + Easy /custombutton subcommands + DM vs Server Contexts
-    const cmdEndAnchor = '// === PARLEY_V27_MEGA_PATCH_COMMANDS_END ===';
-    const cbDeleteAnchor = `.addSubcommand(s => s.setName('delete').setDescription('Delete a custom button')
-        .addStringOption(o => o.setName('button_id').setDescription('Custom button ID').setRequired(true)))`;
-
-    if (optButtons && src.includes(cbDeleteAnchor) && !src.includes("s.setName('quick')")) {
-      src = src.replace(cbDeleteAnchor, cbDeleteAnchor + `
-      .addSubcommand(s => s.setName('quick').setDescription('⚡ Easiest 1-step Custom Button Creator with Presets')
-        .addStringOption(o => o.setName('preset').setDescription('Choose a ready-made button preset').setRequired(true).addChoices(
-          { name: '🎭 Role Toggle Button', value: 'role_toggle' },
-          { name: '🔗 External Link Button', value: 'link' },
-          { name: '🎁 Daily XP & Coins Reward', value: 'reward' },
-          { name: '🎫 Open Support Ticket', value: 'ticket' },
-          { name: '📩 Send DM Info', value: 'dm_info' },
-          { name: '🎨 Custom Rich Embed Reply', value: 'custom_reply' }
-        ))
-        .addStringOption(o => o.setName('label').setDescription('Button text label').setRequired(true))
-        .addRoleOption(o => o.setName('role').setDescription('Role to toggle (for Role Toggle preset)'))
-        .addStringOption(o => o.setName('url').setDescription('URL (for External Link preset)'))
-        .addStringOption(o => o.setName('emoji').setDescription('Optional emoji'))
-        .addStringOption(o => o.setName('reply_text').setDescription('Custom reply or DM message'))
-        .addStringOption(o => o.setName('panel_title').setDescription('Panel embed title'))
-        .addStringOption(o => o.setName('panel_description').setDescription('Panel embed description'))
-        .addStringOption(o => o.setName('color').setDescription('Embed hex color (default #00D4FF)'))
-        .addChannelOption(o => o.setName('channel').setDescription('Channel to publish in'))
-        .addBooleanOption(o => o.setName('publish_now').setDescription('Publish immediately (default true)')))
-      .addSubcommand(s => s.setName('manage').setDescription('🎛️ Easy visual dropdown to configure, clone, or delete buttons'))
-      .addSubcommand(s => s.setName('panelbuilder').setDescription('🧩 Interactive multi-select builder to combine up to 25 buttons'))`);
-    }
-
-    if (optModmail && src.includes(cmdEndAnchor)) {
-      const v28Cmds = `
-  // === PARLEY_V28_COMMANDS_START ===
-  new SlashCommandBuilder()
-    .setName('modmail')
-    .setDescription('📩 Open the Modmail server menu (works in Bot DM!)'),
-  new SlashCommandBuilder()
-    .setName('dmstatus')
-    .setDescription('📊 Check your Bot DM Modmail servers & cooldown status'),
-  new SlashCommandBuilder()
-    .setName('modmailsetup')
-    .setDescription('🛠️ Configure Server Modmail (Admins / Mods)')
-    .addSubcommand(s => s.setName('enable').setDescription('Enable Modmail and set the staff channel')
-      .addChannelOption(o => o.setName('channel').setDescription('Staff channel to receive Modmail embeds').setRequired(true).addChannelTypes(ChannelType.GuildText))
-      .addRoleOption(o => o.setName('ping_role').setDescription('Optional staff role to ping on new Modmail'))
-      .addIntegerOption(o => o.setName('cooldown_minutes').setDescription('Cooldown per user in minutes (default 30)').setMinValue(1).setMaxValue(1440))
-      .addStringOption(o => o.setName('instructions').setDescription('Custom instructions shown to users composing Modmail')))
-    .addSubcommand(s => s.setName('disable').setDescription('Disable Modmail for this server'))
-    .addSubcommand(s => s.setName('block').setDescription('Turn off Modmail for a specific user on this server')
-      .addUserOption(o => o.setName('user').setDescription('Select user'))
-      .addStringOption(o => o.setName('user_id').setDescription('Or enter raw User ID'))
-      .addStringOption(o => o.setName('reason').setDescription('Optional reason')))
-    .addSubcommand(s => s.setName('unblock').setDescription('Re-enable Modmail for a blocked user')
-      .addUserOption(o => o.setName('user').setDescription('Select user'))
-      .addStringOption(o => o.setName('user_id').setDescription('Or enter raw User ID')))
-    .addSubcommand(s => s.setName('status').setDescription('View current server Modmail configuration & blocked users')),
-  // === PARLEY_V28_COMMANDS_END ===
-`;
-      src = src.replace(cmdEndAnchor, v28Cmds + '  ' + cmdEndAnchor);
-      // Enforce Discord API contexts: DM-allowed commands get contexts [0,1], server commands get contexts [0]
-      src = src.replace(
-        '].map(cmd => cmd.toJSON());',
-        `].map(cmd => {
-  const j = cmd.toJSON();
-  const isDmCmd = ['modmail', 'help', 'dmstatus'].includes(j.name);
-  j.dm_permission = isDmCmd;
-  j.contexts = isDmCmd ? [0, 1] : [0];
-  return j;
-});`
-      );
-      log('✅ [6/9] Registered /modmail, /modmailsetup, /dmstatus, easy /custombutton subcommands & DM command isolation.', 'ok');
-      okCount++;
-    } else {
-      log('⚠️ [6/9] Could not find command registration anchor.', 'warn');
-      warnCount++;
-    }
-
-    // 7. Wire InteractionCreate to V28 router first
-    const icAnchor = 'if (await handleParleyV27Interaction(interaction)) return;';
-    if (src.includes(icAnchor)) {
-      if (!src.includes('handleParleyV28Interaction')) {
-        src = src.replace(icAnchor, 'if (await handleParleyV28Interaction(interaction)) return;\n  ' + icAnchor);
-      }
-      log('✅ [7/9] Hooked V28 Interaction Router into Events.InteractionCreate.', 'ok');
-      okCount++;
-    } else {
-      log('⚠️ [7/9] Could not find InteractionCreate anchor.', 'warn');
-      warnCount++;
-    }
-
-    // 8. Wire MessageCreate for Bot DM Modmail prompt & message capture
-    const msgAnchor = 'if (!message.guild || message.author.bot) return;';
-    if (optModmail && src.includes(msgAnchor)) {
-      src = src.replace(msgAnchor, `if (message.author.bot) return;
-        if (!message.guild) {
-            await handleParleyV28DirectMessage(message);
-            return;
-        }
-        recordV28UserGuildStatus(message.author.id, message.guild, 'member');`);
-      log('✅ [8/9] Hooked Bot DM Modmail workflow into Events.MessageCreate.', 'ok');
-      okCount++;
-    } else {
-      log('⚠️ [8/9] Could not find MessageCreate anchor.', 'warn');
-      warnCount++;
-    }
-
-    // 9. Track Member Join, Leave, Kick & Ban for Modmail server picker
-    let trackHits = 0;
-    const joinAnchor = 'targetClient.on(Events.GuildMemberAdd, async (member) => {';
-    if (src.includes(joinAnchor)) {
-      src = src.replace(joinAnchor, joinAnchor + `\n        if (!member.user?.bot) recordV28UserGuildStatus(member.id, member.guild, 'member');`);
-      trackHits++;
-    }
-    const leaveAnchor = 'targetClient.on(Events.GuildMemberRemove, async (member) => {';
-    if (src.includes(leaveAnchor)) {
-      src = src.replace(leaveAnchor, leaveAnchor + `\n        if (!member.user?.bot) {
-            let leaveStatus = 'left';
-            try {
-                if (typeof AuditLogEvent !== 'undefined' && member.guild.members.me?.permissions?.has(PermissionsBitField.Flags.ViewAuditLog)) {
-                    const logs = await member.guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick, limit: 3 });
-                    const kickEntry = logs.entries.find(e => e.target?.id === member.id && Date.now() - e.createdTimestamp < 12000);
-                    if (kickEntry) leaveStatus = 'kicked';
-                }
-            } catch {}
-            recordV28UserGuildStatus(member.id, member.guild, leaveStatus);
-        }`);
-      trackHits++;
-    }
-    const banAnchor = 'targetClient.on(Events.GuildBanAdd, async (ban) => {';
-    if (src.includes(banAnchor)) {
-      src = src.replace(banAnchor, banAnchor + `\n        if (!ban.user?.bot) recordV28UserGuildStatus(ban.user.id, ban.guild, 'banned');`);
-      trackHits++;
-    }
-    log(`✅ [9/9] Hooked Member Join / Leave / Kick / Ban trackers (${trackHits}/3 events).`, trackHits === 3 ? 'ok' : 'warn');
-    if (trackHits === 3) okCount++; else warnCount++;
-
-    log('------------------------------------------------------------', 'info');
-    if (warnCount === 0) {
-      log(`🎉 All ${okCount}/9 upgrade modules verified cleanly!`, 'ok');
-    } else {
-      log(`⚠️ Completed with ${okCount} passed and ${warnCount} warning(s).`, 'warn');
-    }
-
-    if (!dryRun) {
-      const blob = new Blob([src], { type: 'text/javascript;charset=utf-8' });
+    downloadBtn.addEventListener('click', () => {
+      if (!fixedCode) return;
+      const blob = new Blob([fixedCode], { type: 'application/javascript;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = originalFilename;
-      document.body.appendChild(a);
+      a.download = outputName;
       a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      log(`💾 Downloaded upgraded ${originalFilename} (${(src.length / 1024).toFixed(1)} KB). Upload it to Wispbyte and restart!`, 'ok');
-    }
-  }
-
-  dryRunBtn.addEventListener('click', () => applyUpgrades(originalSource, true));
-  upgradeBtn.addEventListener('click', () => applyUpgrades(originalSource, false));
-})();
-</script>
+      URL.revokeObjectURL(url);
+    });
+  </script>
 </body>
 </html>
