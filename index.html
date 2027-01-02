@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot — Modmail &amp; Watchdog Fix Patcher (v28.4)</title>
+<title>Parley Bot — Modmail &amp; Watchdog Fix Patcher (v28.5)</title>
 <style>
   :root {
     --bg: #070b14;
@@ -29,7 +29,7 @@
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     padding: 28px 16px 60px;
   }
-  .wrap { max-width: 920px; margin: 0 auto; }
+  .wrap { max-width: 940px; margin: 0 auto; }
   .header {
     background: linear-gradient(135deg, rgba(0,212,255,0.14), rgba(56,189,248,0.06));
     border: 1px solid rgba(0,212,255,0.3);
@@ -50,6 +50,7 @@
     margin-bottom: 10px;
   }
   h1 { margin: 0 0 8px; font-size: 23px; line-height: 1.25; }
+  h2 { margin: 0 0 10px; font-size: 15px; color: #bae6fd; }
   .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .card {
     background: var(--card);
@@ -92,9 +93,10 @@
   .btn-green:hover:not(:disabled) { filter: brightness(1.08); }
   .btn-ghost { background: #1e293b; color: var(--text); border: 1px solid #334155; }
   .btn-ghost:hover:not(:disabled) { background: #273549; }
+  .btn-sm { padding: 7px 12px; font-size: 12.5px; }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: 12px;
     margin-bottom: 16px;
   }
@@ -125,6 +127,27 @@
   .log-item.ok { border-left-color: var(--green); }
   .log-item.warn { border-left-color: var(--amber); }
   .log-item.err { border-left-color: var(--red); }
+  .inspect-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  pre {
+    margin: 0;
+    background: #060a12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    max-height: 300px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    white-space: pre;
+  }
   .hidden { display: none; }
   .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
   code {
@@ -140,31 +163,41 @@
 <body>
 <div class="wrap">
   <div class="header">
-    <span class="badge">PARLEY BOT • WATCHDOG &amp; MODMAIL FIXER v28.4</span>
-    <h1>Fix <code>[CMD-WATCHDOG] /modmailsetup</code> 2.6s Timeout &amp; Unresponsive Modmail</h1>
+    <span class="badge">PARLEY BOT • SMART LISTENER &amp; WATCHDOG FIXER v28.5</span>
+    <h1>Fix <code>No InteractionCreate listener matched</code> &amp; <code>[CMD-WATCHDOG]</code> Timeout</h1>
     <p class="sub">
-      Upload your current <code>index.js</code> (original or v28.3-patched). This patcher injects an
-      <strong>instant &lt;5ms ACK + Reply/Defer Bridge + Self-Healing Fallback</strong> directly into every
-      <code>InteractionCreate</code> listener so <code>/modmailsetup</code>, <code>/modmail</code>, <code>/dmstatus</code>,
-      and all Modmail buttons respond immediately every time.
+      Detects inline listeners (any client variable, <code>Discord.Events</code>, <code>.addListener</code>, sync or async),
+      named handler references, custom object loaders, and falls back to the exact function enclosing <code>[CMD-WATCHDOG]</code>.
+      Includes a built-in Line Inspector so you can copy the matched snippet in one click.
     </p>
   </div>
 
   <div class="card">
     <label class="dropzone" id="dropzone" for="fileInput">
       <strong id="dropTitle">📂 Click or Drag &amp; Drop your Parley Bot JS file here</strong>
-      <span id="dropSub">100% local in browser • Auto-diagnoses listeners &amp; verifies JS syntax before download</span>
+      <span id="dropSub">100% local in browser • Inspects lines immediately &amp; verifies JS syntax before download</span>
     </label>
-    <input type="file" id="fileInput" accept=".js,.txt" />
+    <input type="file" id="fileInput" accept=".js,.mjs,.cjs,.txt" />
 
     <div class="actions">
-      <button class="btn-primary" id="btnPatch" disabled>⚡ Apply v28.4 Watchdog &amp; Modmail Fix</button>
+      <button class="btn-primary" id="btnPatch" disabled>⚡ Apply v28.5 Watchdog &amp; Modmail Fix</button>
       <button class="btn-green" id="btnDownload" disabled>⬇️ Download Patched JS</button>
       <button class="btn-ghost" id="btnCopy" disabled>📋 Copy Patched Code</button>
       <button class="btn-ghost" id="btnReset" disabled>↺ Reset</button>
     </div>
     <div class="note">
-      Idempotent: safe to run on your original file OR on a file already patched by v28.3.
+      Idempotent: cleanly replaces any prior v28.3 / v28.4 / v28.5 injected router block.
+    </div>
+  </div>
+
+  <div class="card hidden" id="inspectCard">
+    <div class="inspect-head">
+      <h2 style="margin:0;">🔎 Line Inspector (auto-extracted from your file)</h2>
+      <button class="btn-ghost btn-sm" id="btnCopyDiag">📋 Copy Diagnostics</button>
+    </div>
+    <pre id="inspectPre"></pre>
+    <div class="note">
+      If patching ever needs a manual tweak, click <strong>Copy Diagnostics</strong> and paste the output into chat. (Tokens are masked automatically.)
     </div>
   </div>
 
@@ -175,12 +208,12 @@
         <div class="v" id="stFile" style="font-size:13px;word-break:break-all;">—</div>
       </div>
       <div class="stat">
-        <div class="k">Listeners Patched</div>
-        <div class="v ok" id="stListeners">0</div>
+        <div class="k">Match Strategy</div>
+        <div class="v ok" id="stStrategy" style="font-size:14px;">—</div>
       </div>
       <div class="stat">
-        <div class="k">Total Fixes</div>
-        <div class="v ok" id="stFixes">0</div>
+        <div class="k">Handlers Patched</div>
+        <div class="v ok" id="stListeners">0</div>
       </div>
       <div class="stat">
         <div class="k">JS Syntax Check</div>
@@ -201,16 +234,20 @@
   const btnDownload = document.getElementById('btnDownload');
   const btnCopy = document.getElementById('btnCopy');
   const btnReset = document.getElementById('btnReset');
+  const inspectCard = document.getElementById('inspectCard');
+  const inspectPre = document.getElementById('inspectPre');
+  const btnCopyDiag = document.getElementById('btnCopyDiag');
   const reportCard = document.getElementById('reportCard');
   const logList = document.getElementById('logList');
   const stFile = document.getElementById('stFile');
+  const stStrategy = document.getElementById('stStrategy');
   const stListeners = document.getElementById('stListeners');
-  const stFixes = document.getElementById('stFixes');
   const stSyntax = document.getElementById('stSyntax');
 
   let sourceCode = '';
   let sourceName = 'index.js';
   let patchedCode = '';
+  let diagText = '';
 
   function addLog(type, text) {
     const div = document.createElement('div');
@@ -218,6 +255,66 @@
     const icon = type === 'ok' ? '✅' : type === 'warn' ? '⚠️' : type === 'err' ? '❌' : 'ℹ️';
     div.innerHTML = '<span>' + icon + '</span><div>' + text + '</div>';
     logList.appendChild(div);
+  }
+
+  function redactSecrets(line) {
+    return line
+      .replace(/([A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,})/g, '<REDACTED_TOKEN>')
+      .replace(/((?:botToken|token|password|apiKey|secret)\s*[:=]\s*['"`])[^'"`]+(['"`])/gi, '$1<REDACTED>$2');
+  }
+
+  function buildDiagnostics(code) {
+    const lines = code.split(/\r?\n/);
+    const sections = [];
+
+    const wdLines = [];
+    const icLines = [];
+    const hLines = [];
+    const mmLines = [];
+
+    lines.forEach((raw, idx) => {
+      const ln = idx + 1;
+      if (raw.includes('[CMD-WATCHDOG]') || /CMD-WATCHDOG/i.test(raw)) wdLines.push(ln);
+      if (/InteractionCreate|interactionCreate/.test(raw)) icLines.push(ln);
+      if (/function\s+handleParleyV28Interaction/.test(raw)) hLines.push(ln);
+      if (/modmailsetup/.test(raw)) mmLines.push(ln);
+    });
+
+    if (wdLines.length) {
+      sections.push('=== Around [CMD-WATCHDOG] ===');
+      wdLines.slice(0, 2).forEach((ln) => {
+        const start = Math.max(1, ln - 18);
+        const end = Math.min(lines.length, ln + 4);
+        for (let i = start; i <= end; i++) {
+          const mark = i === ln ? '>>' : '  ';
+          sections.push(`${mark} ${String(i).padStart(5, ' ')}: ${redactSecrets(lines[i - 1]).slice(0, 180)}`);
+        }
+        sections.push('');
+      });
+    } else {
+      sections.push('=== [CMD-WATCHDOG] ===\nNot found in this file.\n');
+    }
+
+    sections.push('=== Lines matching InteractionCreate / interactionCreate ===');
+    if (icLines.length) {
+      icLines.slice(0, 15).forEach((ln) => {
+        sections.push(`   ${String(ln).padStart(5, ' ')}: ${redactSecrets(lines[ln - 1]).slice(0, 180)}`);
+      });
+    } else {
+      sections.push('None found! Check if this is the right entry file.');
+    }
+
+    sections.push('\n=== handleParleyV28Interaction ===');
+    if (hLines.length) {
+      hLines.slice(0, 5).forEach((ln) => {
+        sections.push(`   ${String(ln).padStart(5, ' ')}: ${redactSecrets(lines[ln - 1]).slice(0, 180)}`);
+      });
+    } else {
+      sections.push('Not found in this file.');
+    }
+
+    sections.push(`\n=== modmailsetup matches: ${mmLines.length} (lines: ${mmLines.slice(0, 10).join(', ') || 'none'}) ===`);
+    return sections.join('\n');
   }
 
   function findMatchingBrace(code, openBraceIdx) {
@@ -239,11 +336,11 @@
         continue;
       }
       if (ch === "'" || ch === '"' || ch === '`') {
-        const quote = ch;
+        const q = ch;
         i++;
         while (i < len) {
           if (code[i] === '\\') { i += 2; continue; }
-          if (code[i] === quote) { i++; break; }
+          if (code[i] === q) { i++; break; }
           i++;
         }
         continue;
@@ -256,6 +353,41 @@
       i++;
     }
     return -1;
+  }
+
+  function getEnclosingBlocks(code, targetIdx) {
+    const stack = [];
+    let i = 0;
+    const len = code.length;
+    while (i < targetIdx && i < len) {
+      const ch = code[i];
+      const next = code[i + 1];
+      if (ch === '/' && next === '/') {
+        i += 2;
+        while (i < len && code[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === '/' && next === '*') {
+        i += 2;
+        while (i < len && !(code[i] === '*' && code[i + 1] === '/')) i++;
+        i += 2;
+        continue;
+      }
+      if (ch === "'" || ch === '"' || ch === '`') {
+        const q = ch;
+        i++;
+        while (i < len) {
+          if (code[i] === '\\') { i += 2; continue; }
+          if (code[i] === q) { i++; break; }
+          i++;
+        }
+        continue;
+      }
+      if (ch === '{') stack.push(i);
+      else if (ch === '}') stack.pop();
+      i++;
+    }
+    return stack;
   }
 
   function replaceFunctionByName(code, fnSignatureRegex, replacement) {
@@ -272,99 +404,98 @@
     };
   }
 
-  function buildV284Router(v) {
+  function buildV285Router(v) {
     return `
-    /* PARLEY_V28_4_MODMAIL_ROUTER_START */
-    try {
-      const __mmCid = String(${v}?.customId || '');
-      const __mmIsCmd = typeof ${v}?.isChatInputCommand === 'function' && ${v}.isChatInputCommand();
-      const __mmCmd = __mmIsCmd ? String(${v}.commandName || '') : '';
-      const __mmIsTargetCmd = __mmCmd === 'modmailsetup' || __mmCmd === 'modmail' || __mmCmd === 'dmstatus';
-      const __mmIsTargetComp = __mmCid.startsWith('v28_mm_');
-      const __mmIsModalTrigger = __mmCid.startsWith('v28_mm_modal_') || __mmCid.startsWith('v28_mm_staff_reply_');
-      const __mmIsDm = !${v}?.guild;
+    /* PARLEY_V28_5_MODMAIL_ROUTER_START */
+    if (!${v}?.__v285Entered) {
+      if (${v} && typeof ${v} === 'object') ${v}.__v285Entered = true;
+      try {
+        const __mmCid = String(${v}?.customId || '');
+        const __mmIsCmd = typeof ${v}?.isChatInputCommand === 'function' && ${v}.isChatInputCommand();
+        const __mmCmd = __mmIsCmd ? String(${v}.commandName || '') : '';
+        const __mmIsTargetCmd = __mmCmd === 'modmailsetup' || __mmCmd === 'modmail' || __mmCmd === 'dmstatus';
+        const __mmIsTargetComp = __mmCid.startsWith('v28_mm_');
+        const __mmIsModalTrigger = __mmCid.startsWith('v28_mm_modal_') || __mmCid.startsWith('v28_mm_staff_reply_');
+        const __mmIsDm = !${v}?.guild;
 
-      if (__mmIsTargetCmd || __mmIsTargetComp || __mmIsDm) {
-        const __ephemOpts = (typeof MessageFlags !== 'undefined' && MessageFlags.Ephemeral)
-          ? { flags: MessageFlags.Ephemeral }
-          : { ephemeral: true };
+        if (__mmIsTargetCmd || __mmIsTargetComp || __mmIsDm) {
+          const __ephemOpts = (typeof MessageFlags !== 'undefined' && MessageFlags.Ephemeral)
+            ? { flags: MessageFlags.Ephemeral }
+            : { ephemeral: true };
 
-        const __cleanEditPayload = (p) => {
-          if (typeof p === 'string') return { content: p };
-          if (!p || typeof p !== 'object') return { content: '✅ Done.' };
-          const out = Object.assign({}, p);
-          delete out.ephemeral;
-          delete out.fetchReply;
-          if (out.flags === 64 || (typeof MessageFlags !== 'undefined' && out.flags === MessageFlags.Ephemeral)) {
-            delete out.flags;
-          }
-          return out;
-        };
+          const __cleanEditPayload = (p) => {
+            if (typeof p === 'string') return { content: p };
+            if (!p || typeof p !== 'object') return { content: '✅ Done.' };
+            const out = Object.assign({}, p);
+            delete out.ephemeral;
+            delete out.fetchReply;
+            if (out.flags === 64 || (typeof MessageFlags !== 'undefined' && out.flags === MessageFlags.Ephemeral)) {
+              delete out.flags;
+            }
+            return out;
+          };
 
-        // 1) INSTANT ACK (<5ms) so [CMD-WATCHDOG] and Discord 3s timeout NEVER fire
-        let __mmAutoDeferred = false;
-        if (!__mmIsModalTrigger && !${v}.deferred && !${v}.replied) {
-          if (__mmIsTargetCmd) {
-            await ${v}.deferReply(${v}.guild ? __ephemOpts : {}).catch((e) => console.error('[MODMAIL-V28.4 deferReply]', e?.message || e));
-            __mmAutoDeferred = Boolean(${v}.deferred);
-          } else if (__mmIsTargetComp) {
-            if (typeof ${v}.isModalSubmit === 'function' && ${v}.isModalSubmit()) {
-              await ${v}.deferReply().catch(() => {});
+          // 1) INSTANT ACK (<5ms) so [CMD-WATCHDOG] and Discord 3s timeout NEVER fire
+          let __mmAutoDeferred = false;
+          if (!__mmIsModalTrigger && !${v}.deferred && !${v}.replied) {
+            if (__mmIsTargetCmd) {
+              await ${v}.deferReply(${v}.guild ? __ephemOpts : {}).catch((e) => console.error('[MODMAIL-V28.5 deferReply]', e?.message || e));
               __mmAutoDeferred = Boolean(${v}.deferred);
-            } else if (typeof ${v}.deferUpdate === 'function') {
-              await ${v}.deferUpdate().catch(() => {});
-              __mmAutoDeferred = Boolean(${v}.deferred);
+            } else if (__mmIsTargetComp) {
+              if (typeof ${v}.isModalSubmit === 'function' && ${v}.isModalSubmit()) {
+                await ${v}.deferReply().catch(() => {});
+                __mmAutoDeferred = Boolean(${v}.deferred);
+              } else if (typeof ${v}.deferUpdate === 'function') {
+                await ${v}.deferUpdate().catch(() => {});
+                __mmAutoDeferred = Boolean(${v}.deferred);
+              }
             }
           }
-        }
 
-        // 2) SMART REPLY/DEFER BRIDGE: prevents InteractionAlreadyReplied in existing handlers
-        let __mmResponded = false;
-        if (__mmAutoDeferred && !${v}.__v284Bridged) {
-          ${v}.__v284Bridged = true;
-          const __origReply = ${v}.reply?.bind(${v});
-          const __origEdit = ${v}.editReply?.bind(${v});
-          const __origUpdate = ${v}.update?.bind(${v});
-          const __origFollowUp = ${v}.followUp?.bind(${v});
-          const __origDeferReply = ${v}.deferReply?.bind(${v});
-          const __origDeferUpdate = ${v}.deferUpdate?.bind(${v});
+          // 2) SMART REPLY/DEFER BRIDGE: prevents InteractionAlreadyReplied inside downstream handlers
+          let __mmResponded = false;
+          if (__mmAutoDeferred && !${v}.__v285Bridged) {
+            ${v}.__v285Bridged = true;
+            const __origReply = ${v}.reply?.bind(${v});
+            const __origEdit = ${v}.editReply?.bind(${v});
+            const __origUpdate = ${v}.update?.bind(${v});
+            const __origFollowUp = ${v}.followUp?.bind(${v});
 
-          ${v}.deferReply = async () => (${v}.fetchReply ? ${v}.fetchReply().catch(() => null) : null);
-          ${v}.deferUpdate = async () => (${v}.fetchReply ? ${v}.fetchReply().catch(() => null) : null);
-          ${v}.reply = async (payload) => {
-            __mmResponded = true;
-            if (${v}.deferred && __origEdit) return __origEdit(__cleanEditPayload(payload));
-            return __origReply ? __origReply(payload) : null;
-          };
-          ${v}.update = async (payload) => {
-            __mmResponded = true;
-            if (${v}.deferred && __origEdit) return __origEdit(__cleanEditPayload(payload));
-            return __origUpdate ? __origUpdate(payload) : null;
-          };
-          ${v}.editReply = async (payload) => {
-            __mmResponded = true;
-            return __origEdit ? __origEdit(__cleanEditPayload(payload)) : null;
-          };
-          ${v}.followUp = async (payload) => {
-            __mmResponded = true;
-            return __origFollowUp ? __origFollowUp(payload) : null;
-          };
-        }
+            ${v}.deferReply = async () => (${v}.fetchReply ? ${v}.fetchReply().catch(() => null) : null);
+            ${v}.deferUpdate = async () => (${v}.fetchReply ? ${v}.fetchReply().catch(() => null) : null);
+            ${v}.reply = async (payload) => {
+              __mmResponded = true;
+              if (${v}.deferred && __origEdit) return __origEdit(__cleanEditPayload(payload));
+              return __origReply ? __origReply(payload) : null;
+            };
+            ${v}.update = async (payload) => {
+              __mmResponded = true;
+              if (${v}.deferred && __origEdit) return __origEdit(__cleanEditPayload(payload));
+              return __origUpdate ? __origUpdate(payload) : null;
+            };
+            ${v}.editReply = async (payload) => {
+              __mmResponded = true;
+              return __origEdit ? __origEdit(__cleanEditPayload(payload)) : null;
+            };
+            ${v}.followUp = async (payload) => {
+              __mmResponded = true;
+              return __origFollowUp ? __origFollowUp(payload) : null;
+            };
+          }
 
-        console.log('[MODMAIL-V28.4] Routing', __mmCmd ? ('/' + __mmCmd) : (__mmCid || 'DM'), '| deferred:', Boolean(${v}.deferred));
+          console.log('[MODMAIL-V28.5] Routing', __mmCmd ? ('/' + __mmCmd) : (__mmCid || 'DM'), '| deferred:', Boolean(${v}.deferred));
 
-        // 3) Run existing Parley v28 handler if available
-        let __mmHandled = false;
-        if (typeof handleParleyV28Interaction === 'function') {
-          __mmHandled = Boolean(await handleParleyV28Interaction(${v}));
-        }
+          // 3) Run existing Parley v28 handler if available
+          let __mmHandled = false;
+          if (typeof handleParleyV28Interaction === 'function') {
+            __mmHandled = Boolean(await handleParleyV28Interaction(${v}));
+          }
 
-        // 4) SELF-HEALING FALLBACK: if existing handler returned without sending a message
-        if ((__mmIsTargetCmd || __mmIsTargetComp) && !__mmResponded && !${v}.replied) {
-          console.warn('[MODMAIL-V28.4] Handler did not send a reply for', __mmCmd || __mmCid, '— running fallback');
-          if (__mmCmd === 'modmailsetup' && ${v}.guild) {
-            const sub = ${v}.options?.getSubcommand?.(false) || 'status';
-            if (typeof v28EnsureGuildModmail === 'function') {
+          // 4) SELF-HEALING FALLBACK
+          if ((__mmIsTargetCmd || __mmIsTargetComp) && !__mmResponded && !${v}.replied) {
+            console.warn('[MODMAIL-V28.5] Handler did not send a reply for', __mmCmd || __mmCid, '— running fallback');
+            if (__mmCmd === 'modmailsetup' && ${v}.guild && typeof v28EnsureGuildModmail === 'function') {
+              const sub = ${v}.options?.getSubcommand?.(false) || 'status';
               const mm = v28EnsureGuildModmail(${v}.guildId);
               if (sub === 'enable' || sub === 'setup') {
                 const ch = ${v}.options?.getChannel?.('channel') || ${v}.channel;
@@ -387,32 +518,32 @@
               });
               return;
             }
+            await ${v}.editReply({
+              content: '⚠️ Modmail handler finished without output (check bot console for \`[MODMAIL-V28.5]\`).'
+            }).catch(() => {});
+            return;
           }
-          await ${v}.editReply({
-            content: '⚠️ Modmail handler finished without output (subcommand or permission check did not match). Check bot console for \`[MODMAIL-V28.4]\`.'
-          }).catch(() => {});
-          return;
-        }
 
-        if (__mmHandled || __mmIsTargetCmd || __mmIsTargetComp) return;
-      }
-    } catch (__mmV284Err) {
-      console.error('[MODMAIL-V28.4 ERROR]', __mmV284Err);
-      const __errMsg = '❌ Modmail error: ' + String(__mmV284Err?.message || __mmV284Err).slice(0, 300);
-      try {
-        if (${v}.deferred || ${v}.replied) {
-          await ${v}.editReply({ content: __errMsg, embeds: [], components: [] });
-        } else {
-          await ${v}.reply({ content: __errMsg });
+          if (__mmHandled || __mmIsTargetCmd || __mmIsTargetComp) return;
         }
-      } catch {}
-      return;
+      } catch (__mmV285Err) {
+        console.error('[MODMAIL-V28.5 ERROR]', __mmV285Err);
+        const __errMsg = '❌ Modmail error: ' + String(__mmV285Err?.message || __mmV285Err).slice(0, 300);
+        try {
+          if (${v}.deferred || ${v}.replied) {
+            await ${v}.editReply({ content: __errMsg, embeds: [], components: [] });
+          } else {
+            await ${v}.reply({ content: __errMsg });
+          }
+        } catch {}
+        return;
+      }
     }
-    /* PARLEY_V28_4_MODMAIL_ROUTER_END */`;
+    /* PARLEY_V28_5_MODMAIL_ROUTER_END */`;
   }
 
   const NEW_ELIGIBLE_SERVERS_FN = `async function v28GetEligibleModmailServers(userId) {
-  /* PARLEY_MODMAIL_FIX_V28_4 */
+  /* PARLEY_MODMAIL_FIX_V28_5 */
   v28EnsureGlobalModmail();
   const hist = db.modmailUserHistory[userId] || {};
   const enabledGuilds = [];
@@ -494,17 +625,99 @@
   return results.slice(0, 25);
 }`;
 
+  function findTargets(code) {
+    const targets = [];
+    const seenBrace = new Set();
+    let strategy = 'None';
+
+    function pushTarget(openBracePos, asyncInsertPos, hasAsync, varName, label) {
+      if (seenBrace.has(openBracePos)) return;
+      seenBrace.add(openBracePos);
+      targets.push({ openBracePos, asyncInsertPos, hasAsync, varName, label });
+    }
+
+    // Strategy A: Inline listener (any client variable, .on/.once/.addListener, optional Discord. prefix, sync or async, named or anonymous)
+    const inlineRe = /([a-zA-Z_$][a-zA-Z0-9_$]*\.(?:on|once|addListener)\(\s*(?:[a-zA-Z_$][a-zA-Z0-9_$.]*\.)?(?:Events\.InteractionCreate|['"`]interactionCreate['"`])\s*,\s*)(async\b\s*)?(function(?:\s+[a-zA-Z_$][a-zA-Z0-9_$]*)?\s*\(\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\)|\(\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\)\s*=>|([a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>)\s*\{/g;
+    let m;
+    while ((m = inlineRe.exec(code)) !== null) {
+      const openBracePos = m.index + m[0].length - 1;
+      const asyncInsertPos = m.index + m[1].length;
+      const hasAsync = Boolean(m[2]);
+      const varName = m[4] || m[5] || m[6] || 'interaction';
+      pushTarget(openBracePos, asyncInsertPos, hasAsync, varName, 'Inline listener');
+    }
+    if (targets.length) strategy = 'Inline Listener';
+
+    // Strategy B: Referenced handler function passed to .on/.once/.addListener
+    if (!targets.length) {
+      const reserved = new Set(['async', 'function', 'new', 'void', 'return', 'await', 'console', 'true', 'false', 'null']);
+      const refRe = /[a-zA-Z_$][a-zA-Z0-9_$]*\.(?:on|once|addListener)\(\s*(?:[a-zA-Z_$][a-zA-Z0-9_$.]*\.)?(?:Events\.InteractionCreate|['"`]interactionCreate['"`])\s*,\s*(?:(?:async\b\s*)?(?:\(\s*[a-zA-Z_$][a-zA-Z0-9_$]*[^)]*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>\s*)?(?:void\s+)?([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(?:\([^)]*\))?\s*\)/g;
+      const fnNames = new Set();
+      while ((m = refRe.exec(code)) !== null) {
+        const name = m[1];
+        if (name && !reserved.has(name)) fnNames.add(name);
+      }
+      for (const fnName of fnNames) {
+        const escaped = fnName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const declRe = new RegExp('(async\\b\\s*)?function\\s+' + escaped + '\\s*\\(\\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\\)\\s*\\{', 'g');
+        while ((m = declRe.exec(code)) !== null) {
+          pushTarget(m.index + m[0].length - 1, m.index, Boolean(m[1]), m[2], 'Referenced fn ' + fnName);
+        }
+        const varRe = new RegExp('(?:const|let|var)\\s+' + escaped + '\\s*=\\s*(async\\b\\s*)?(function(?:\\s+[a-zA-Z_$][a-zA-Z0-9_$]*)?\\s*\\(\\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\\)|\\(\\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\\)\\s*=>|([a-zA-Z_$][a-zA-Z0-9_$]*)\\s*=>)\\s*\\{', 'g');
+        while ((m = varRe.exec(code)) !== null) {
+          const eqIdx = m[0].indexOf('=') + 1;
+          const afterEq = m[0].slice(eqIdx);
+          const leadingWs = (afterEq.match(/^\s*/) || [''])[0].length;
+          pushTarget(m.index + m[0].length - 1, m.index + eqIdx + leadingWs, Boolean(m[1]), m[3] || m[4] || m[5], 'Referenced var ' + fnName);
+        }
+      }
+      if (targets.length) strategy = 'Referenced Handler';
+    }
+
+    // Strategy C: Object / event-module loader ({ name: Events.InteractionCreate, async execute(interaction) { ... } })
+    if (!targets.length) {
+      const modRe = /name\s*:\s*(?:[a-zA-Z_$][a-zA-Z0-9_$.]*\.)?(?:Events\.InteractionCreate|['"`]interactionCreate['"`])[\s\S]{0,240}?(async\b\s*)?(execute|run|handler|listener)\s*\(\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\)\s*\{/g;
+      while ((m = modRe.exec(code)) !== null) {
+        const kwIdx = m.index + m[0].lastIndexOf(m[1] ? (m[1] + m[2]) : m[2]);
+        pushTarget(m.index + m[0].length - 1, kwIdx, Boolean(m[1]), m[3], 'Object event loader');
+      }
+      if (targets.length) strategy = 'Event Module';
+    }
+
+    // Strategy D: [CMD-WATCHDOG] Anchor Fallback (walks scope stack backward, skips setTimeout/if/try/etc.)
+    if (!targets.length) {
+      const wdIdx = code.indexOf('[CMD-WATCHDOG]');
+      if (wdIdx !== -1) {
+        const stack = getEnclosingBlocks(code, wdIdx);
+        for (let i = stack.length - 1; i >= 0; i--) {
+          const openPos = stack[i];
+          const before = code.slice(Math.max(0, openPos - 220), openPos);
+          const fnTailRe = /(async\b\s*)?(function(?:\s+[a-zA-Z_$][a-zA-Z0-9_$]*)?\s*\(\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\)|\(\s*([a-zA-Z_$][a-zA-Z0-9_$]*)[^)]*\)\s*=>|([a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>)\s*$/;
+          const fm = fnTailRe.exec(before);
+          if (!fm) continue;
+          const varName = fm[3] || fm[4] || fm[5];
+          const tailBeforeFn = before.slice(0, fm.index);
+          // Skip setTimeout / setInterval / Promise callbacks
+          if (/\b(?:setTimeout|setInterval|setImmediate|queueMicrotask)\s*\(\s*$/.test(tailBeforeFn)) continue;
+          if (/^(err|error|e|resolve|reject|t|timer)$/.test(varName)) continue;
+          const windowBody = code.slice(openPos, Math.min(code.length, openPos + 4000));
+          if (windowBody.includes('.deferred') || windowBody.includes('.replied') || windowBody.includes('.commandName') || windowBody.includes('isChatInputCommand')) {
+            const asyncInsertPos = Math.max(0, openPos - 220) + fm.index;
+            pushTarget(openPos, asyncInsertPos, Boolean(fm[1]), varName, '[CMD-WATCHDOG] anchor');
+            strategy = 'WATCHDOG Anchor';
+            break;
+          }
+        }
+      }
+    }
+
+    return { targets, strategy };
+  }
+
   function applyPatch(raw) {
     let code = raw;
     let fixes = 0;
-    let listenersPatched = 0;
     logList.innerHTML = '';
-
-    // Diagnostics before patching
-    const hasWatchdog = code.includes('[CMD-WATCHDOG]');
-    const hasV28Handler = /function\s+handleParleyV28Interaction/.test(code);
-    const hasModmailSetup = /modmailsetup/.test(code);
-    addLog('info', `<strong>Diagnostics:</strong> <code>[CMD-WATCHDOG]</code>: <strong>${hasWatchdog ? 'Found' : 'Not found'}</strong> • <code>handleParleyV28Interaction</code>: <strong>${hasV28Handler ? 'Found' : 'Missing'}</strong> • <code>modmailsetup</code>: <strong>${hasModmailSetup ? 'Found' : 'Missing'}</strong>`);
 
     // 1. Repair broken installSafeInteractionWebhookGuard declaration if present
     const brokenGuardRe = /function\s+installSafeInteractionWebhookGuard\s*\(\s*interaction\s*\)\s*\/\*[\s\S]*?PARLEY_V28_EARLY_DM_ROUTER[\s\S]*?\}\s*\{/;
@@ -514,35 +727,37 @@
       addLog('ok', '<strong>Repaired broken function declaration:</strong> Cleaned misplaced <code>PARLEY_V28_EARLY_DM_ROUTER</code> inside <code>installSafeInteractionWebhookGuard</code>.');
     }
 
-    // 2. Strip any previous v28.3 or v28.4 injected blocks for clean idempotency
-    code = code.replace(/\s*\/\* PARLEY_V28_3_MODMAIL_ROUTER_START \*\/[\s\S]*?\/\* PARLEY_V28_3_MODMAIL_ROUTER_END \*\/\s*/g, '\n');
-    code = code.replace(/\s*\/\* PARLEY_V28_4_MODMAIL_ROUTER_START \*\/[\s\S]*?\/\* PARLEY_V28_4_MODMAIL_ROUTER_END \*\/\s*/g, '\n');
+    // 2. Strip any prior v28.3 / v28.4 / v28.5 router blocks for clean idempotency
+    code = code.replace(/\s*\/\* PARLEY_V28_[345]_MODMAIL_ROUTER_START \*\/[\s\S]*?\/\* PARLEY_V28_[345]_MODMAIL_ROUTER_END \*\/\s*/g, '\n');
 
-    // 3. Find ALL InteractionCreate listeners (client.on / client.once, Events.InteractionCreate or 'interactionCreate', arrow or function)
-    const listenerRe = /client\.(?:on|once)\(\s*(?:Events\.InteractionCreate|['"]interactionCreate['"])\s*,\s*async\s*(?:function\s*\(\s*([a-zA-Z0-9_$]+)\s*\)|\(\s*([a-zA-Z0-9_$]+)\s*\)\s*=>|([a-zA-Z0-9_$]+)\s*=>)\s*\{/g;
-    const matches = [];
-    let m;
-    while ((m = listenerRe.exec(code)) !== null) {
-      const varName = m[1] || m[2] || m[3] || 'interaction';
-      matches.push({ start: m.index, end: m.index + m[0].length, varName });
-    }
-
-    if (matches.length > 0) {
-      // Patch in reverse order so character offsets remain valid
-      for (let i = matches.length - 1; i >= 0; i--) {
-        const item = matches[i];
-        // If installSafeInteractionWebhookGuard(varName) appears right at the top (within 350 chars), insert right after it
-        const headSlice = code.slice(item.end, item.end + 350);
-        const guardCallRe = new RegExp('installSafeInteractionWebhookGuard\\(\\s*' + item.varName + '\\s*\\)\\s*;?');
+    // 3. Locate handler targets across all 4 strategies
+    const { targets, strategy } = findTargets(code);
+    if (targets.length > 0) {
+      // Patch in reverse offset order
+      targets.sort((a, b) => b.openBracePos - a.openBracePos);
+      for (const t of targets) {
+        const headSlice = code.slice(t.openBracePos + 1, t.openBracePos + 400);
+        const guardCallRe = new RegExp('installSafeInteractionWebhookGuard\\(\\s*' + t.varName + '\\s*\\)\\s*;?');
         const gm = guardCallRe.exec(headSlice);
-        const insertPos = gm ? (item.end + gm.index + gm[0].length) : item.end;
-        code = code.slice(0, insertPos) + buildV284Router(item.varName) + code.slice(insertPos);
-        listenersPatched++;
+        const insertPos = gm ? (t.openBracePos + 1 + gm.index + gm[0].length) : (t.openBracePos + 1);
+
+        // Insert router FIRST (higher index), then prepend `async ` if needed (lower index)
+        code = code.slice(0, insertPos) + buildV285Router(t.varName) + code.slice(insertPos);
+        if (!t.hasAsync) {
+          code = code.slice(0, t.asyncInsertPos) + 'async ' + code.slice(t.asyncInsertPos);
+        }
         fixes++;
       }
-      addLog('ok', `<strong>Injected v28.4 Instant-ACK + Reply-Bridge Router</strong> into <strong>${listenersPatched}</strong> <code>InteractionCreate</code> listener(s). <code>/modmailsetup</code>, <code>/modmail</code>, <code>/dmstatus</code>, and <code>v28_mm_*</code> now defer in &lt;5ms.`);
+      const lineSummary = targets.map((t) => {
+        const ln = raw.slice(0, t.openBracePos).split('\n').length;
+        return `<code>${t.label}</code> (var <code>${t.varName}</code>, ~line ${ln})`;
+      }).join(', ');
+      addLog(
+        strategy === 'WATCHDOG Anchor' ? 'warn' : 'ok',
+        `<strong>Injected v28.5 Instant-ACK + Reply-Bridge Router</strong> via <strong>${strategy}</strong> into ${targets.length} handler(s): ${lineSummary}.`
+      );
     } else {
-      addLog('err', '<strong>No <code>InteractionCreate</code> listener matched!</strong> Your file may use a custom event loader. Let me know the line around <code>[CMD-WATCHDOG]</code>.');
+      addLog('err', '<strong>Still could not locate any InteractionCreate or [CMD-WATCHDOG] handler.</strong> Click <strong>Copy Diagnostics</strong> above and paste it into chat so I can patch your exact structure.');
     }
 
     // 4. Upgrade v28GetEligibleModmailServers to fast parallel + 2.0s cap
@@ -571,28 +786,37 @@
       }
     }
 
-    // 6. Syntax verification via V8 parser
+    // 6. Syntax verification (skip false failure on ESM import/export)
+    const isEsm = /^\s*(?:import|export)\s/m.test(code);
     let syntaxOk = false;
-    try {
-      new Function(code);
-      syntaxOk = true;
-      stSyntax.textContent = 'PASS (0 Errors)';
-      stSyntax.className = 'v ok';
-      addLog('ok', '<strong>JavaScript Syntax Check Passed:</strong> Verified clean with zero syntax errors.');
-    } catch (synErr) {
-      stSyntax.textContent = 'FAILED';
-      stSyntax.className = 'v err';
-      addLog('err', '<strong>Syntax Check Error:</strong> <code>' + String(synErr.message).replace(/</g, '&lt;') + '</code>');
+    if (isEsm) {
+      syntaxOk = targets.length > 0;
+      stSyntax.textContent = 'ESM (Skip)';
+      stSyntax.className = 'v warn';
+      addLog('warn', 'File uses ES modules (<code>import/export</code>), so run <code>node --check yourfile.js</code> to verify syntax.');
+    } else {
+      try {
+        new Function(code);
+        syntaxOk = true;
+        stSyntax.textContent = 'PASS (0 Errors)';
+        stSyntax.className = 'v ok';
+        addLog('ok', '<strong>JavaScript Syntax Check Passed:</strong> Verified clean with zero syntax errors.');
+      } catch (synErr) {
+        stSyntax.textContent = 'FAILED';
+        stSyntax.className = 'v err';
+        addLog('err', '<strong>Syntax Check Error:</strong> <code>' + String(synErr.message).replace(/</g, '&lt;') + '</code>');
+      }
     }
 
     stFile.textContent = sourceName;
-    stListeners.textContent = String(listenersPatched);
-    stFixes.textContent = String(fixes);
+    stStrategy.textContent = strategy;
+    stStrategy.className = 'v ' + (targets.length ? (strategy === 'WATCHDOG Anchor' ? 'warn' : 'ok') : 'err');
+    stListeners.textContent = String(targets.length);
     reportCard.classList.remove('hidden');
 
     patchedCode = code;
-    btnDownload.disabled = !syntaxOk;
-    btnCopy.disabled = !syntaxOk;
+    btnDownload.disabled = !(syntaxOk && targets.length > 0);
+    btnCopy.disabled = !(syntaxOk && targets.length > 0);
   }
 
   function handleFile(file) {
@@ -601,8 +825,12 @@
     const reader = new FileReader();
     reader.onload = () => {
       sourceCode = String(reader.result || '');
+      diagText = buildDiagnostics(sourceCode);
+      inspectPre.textContent = diagText;
+      inspectCard.classList.remove('hidden');
+
       dropTitle.textContent = '📄 Loaded: ' + sourceName + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
-      dropSub.textContent = 'Ready — click "Apply v28.4 Watchdog & Modmail Fix" below.';
+      dropSub.textContent = 'Line Inspector loaded below — click "Apply v28.5 Watchdog & Modmail Fix".';
       btnPatch.disabled = false;
       btnReset.disabled = false;
       btnDownload.disabled = true;
@@ -623,14 +851,24 @@
 
   btnPatch.addEventListener('click', () => { if (sourceCode) applyPatch(sourceCode); });
 
+  btnCopyDiag.addEventListener('click', async () => {
+    if (!diagText) return;
+    try {
+      await navigator.clipboard.writeText(diagText);
+      const old = btnCopyDiag.textContent;
+      btnCopyDiag.textContent = '✅ Copied!';
+      setTimeout(() => { btnCopyDiag.textContent = old; }, 1600);
+    } catch {}
+  });
+
   btnDownload.addEventListener('click', () => {
     if (!patchedCode) return;
-    const base = sourceName.replace(/\.js$/i, '').replace(/-v28-\d+-fixed$/i, '');
+    const base = sourceName.replace(/\.(js|mjs|cjs|txt)$/i, '').replace(/-v28-\d+-fixed$/i, '');
     const blob = new Blob([patchedCode], { type: 'application/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = base + '-v28-4-fixed.js';
+    a.download = base + '-v28-5-fixed.js';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -650,13 +888,15 @@
   btnReset.addEventListener('click', () => {
     sourceCode = '';
     patchedCode = '';
+    diagText = '';
     fileInput.value = '';
     dropTitle.textContent = '📂 Click or Drag & Drop your Parley Bot JS file here';
-    dropSub.textContent = '100% local in browser • Auto-diagnoses listeners & verifies JS syntax before download';
+    dropSub.textContent = '100% local in browser • Inspects lines immediately & verifies JS syntax before download';
     btnPatch.disabled = true;
     btnDownload.disabled = true;
     btnCopy.disabled = true;
     btnReset.disabled = true;
+    inspectCard.classList.add('hidden');
     reportCard.classList.add('hidden');
   });
 })();
